@@ -36,7 +36,7 @@ each book. The chooser suggests options based on a new book's language.
 Missing lookups offer matching words and dictionary actions when available.
 Swipe to read long definitions. The optional dictionary toolbar is off by
 default. Touch HD 3 waits 250 ms before looking up a newly selected word.
-Search stays visible in the Reader menu.
+In-book search keeps its match-navigation controls visible on touch models.
 
 New in 1.0.9
 ------------

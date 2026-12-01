@@ -13,7 +13,7 @@ Pro, Era and InkPad 4; see the compatibility and testing details below.
 Release **1.0.10** adds 12 dictionary downloads, remembers the dictionary for each
 book and offers useful actions when a lookup has no match. Long definitions
 scroll in the dictionary window, and the optional web toolbar is off by default.
-In-book Search stays visible in the Reader menu. See the [release notes](docs/releases/1.0.10.md).
+In-book search keeps its match-navigation controls visible. See the [release notes](docs/releases/1.0.10.md).
 
 It provides one shared ARMv7 Linux executable and install ZIP for
 22 Linux model profiles, including the five firmware-qualified models below.
@@ -131,7 +131,7 @@ List enabled targets with `python3 tools/targets.py --list`.
 
 The first run downloads approximately 1.1 GB of pinned SDK/firmware archives,
 verifies their SHA-256 hashes, prepares the Linux build environment, builds the
-ARM executable, and runs all twenty-four ARM/QEMU regression groups and package
+ARM executable, and runs all 34 ARM/QEMU regression groups and package
 checks. No remote build server or connected PocketBook is required.
 
 Artifacts are written to `dist/`:
@@ -165,7 +165,7 @@ export POCKETBOOK_SDK="$PWD/work/sdk/SDK-B288-6.10"
 bash tools/build-touch-hd3.sh
 ```
 
-The script builds the ARM application, keeps debug symbols, runs twenty-three ARM/QEMU
+The script builds the ARM application, keeps debug symbols, runs 34 ARM/QEMU
 regression groups and checks packaging evidence before producing
 `dist/coolreader-touch-hd3-fw6.11.2001-dev.zip` and its SHA-256 file.
 Set `CR3_REVISION` to label a candidate and `CR3_BUILD_DIR` to use another build
