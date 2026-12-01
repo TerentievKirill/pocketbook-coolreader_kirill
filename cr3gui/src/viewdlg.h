@@ -66,7 +66,7 @@ public:
 
     bool findText( lString32 pattern, int origin, int direction );
 
-    int findPagesText( lString32 pattern, int origin, int direction );
+    int findPagesText(const lString32 &pattern, int origin, int direction, int fromPage = -1);
 
 	bool findInDictionary( lString32 pattern );
 
@@ -79,7 +79,8 @@ public:
     virtual bool getTitleRect(lvRect &rc);
     virtual bool getStatusRect(lvRect &rc);
     virtual bool getScrollRect(lvRect &rc);
-    CRViewDialog(CRGUIWindowManager * wm, lString32 title, lString8 text, lvRect rect, bool showScroll, bool showFrame );
+    CRViewDialog(CRGUIWindowManager * wm, lString32 title, lString8 text, lvRect rect,
+                 bool showScroll, bool showFrame, bool noDefaultDocument = false );
 
     virtual bool onCommand( int command, int params = 0 );
 };

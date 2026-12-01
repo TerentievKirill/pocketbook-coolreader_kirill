@@ -29,6 +29,9 @@
 #include "dictionary_download.h"
 #endif
 #endif
+#ifdef POCKETBOOK_FW6
+#include "pb_file_associations.h"
+#endif
 
 #include <cri18n.h>
 
@@ -1097,6 +1100,100 @@ public:
     virtual int onSelect() { getWindowManager()->activateWindow(this); return 1; }
 };
 
+#ifdef POCKETBOOK_FW6
+class CRDefaultReaderItem : public CRMenuItem {
+    const unsigned &_selection;
+    lString32 _formats;
+public:
+    CRDefaultReaderItem(CRMenu *menu, const unsigned &selection, pbassoc::Group group,
+                        const char *label, const char *formats)
+        : CRMenuItem(menu, static_cast<int>(group), label, LVImageSourceRef(), LVFontRef()),
+          _selection(selection), _formats(formats) {}
+    lString32 getSubmenuValue() override { return _formats; }
+    CheckState getCheckState() const override
+    {
+        const auto group = static_cast<unsigned>(_id);
+        const unsigned selected = _selection & group;
+        if (selected == group)
+            return CheckState::Checked;
+        return selected ? CheckState::Mixed : CheckState::Unchecked;
+    }
+};
+
+class CRDefaultReaderMenu : public CRSettingsGroupMenu {
+    unsigned _selection = 0;
+
+    bool onItemSelect(int item, int) override
+    {
+        if (item < 0 || item >= getItems().length())
+            return false;
+        const auto group = static_cast<unsigned>(getItems()[item]->getId());
+        if (group == pbassoc::Group::All)
+            _selection = _selection == group ? 0u : group;
+        else
+            _selection ^= group;
+        requestFullRedraw();
+        return true;
+    }
+
+    void applySelection()
+    {
+        if (!_selection) {
+            closeMenu(0);
+            return;
+        }
+        const auto result = pbassoc::makeDefault(_selection,
+            lString32(U"/mnt/ext1/system/config/extensions.cfg"),
+            lString32(U"/ebrmain/config/extensions.cfg"));
+        switch (result) {
+        case pbassoc::Result::Updated:
+            Message(ICON_INFORMATION, "CoolReader", _("CoolReader is now the default for the selected formats."), 2500);
+            break;
+        case pbassoc::Result::AlreadyDefault:
+            Message(ICON_INFORMATION, "CoolReader", _("CoolReader is already the default for the selected formats."), 2500);
+            break;
+        case pbassoc::Result::Error:
+            Message(ICON_WARNING, "CoolReader", _("Could not save file associations."), 3000);
+            requestFullRedraw();
+            return;
+        }
+        closeMenu(0);
+    }
+public:
+    int onSelect() override
+    {
+        _selection = 0;
+        return CRSettingsGroupMenu::onSelect();
+    }
+    bool onCommand(int command, int params) override
+    {
+        if (command == MCMD_OK ||
+            ((command == DCMD_BUTTON_PRESSED || command == DCMD_BUTTON_PRESSED_LONG) &&
+             params == BTN_SETTINGS_DONE)) {
+            applySelection();
+            return true;
+        }
+        return CRMenu::onCommand(command, params);
+    }
+
+    CRDefaultReaderMenu(CRMenu *parent, int id, LVFontRef valueFont)
+        : CRSettingsGroupMenu(parent->getWindowManager(), parent, id,
+            _("Default reader"), _("Choose which formats open in CoolReader"), valueFont)
+    {
+        using pbassoc::Group;
+        setSkinName(lString32("#settings"));
+        setAccelerators(parent->getAccelerators());
+        addItem(new CRDefaultReaderItem(this, _selection, Group::All, _("All supported formats"), ""));
+        addItem(new CRDefaultReaderItem(this, _selection, Group::FictionBook, _("FictionBook"), "FB2, FB3, FB2.ZIP, FBZ"));
+        addItem(new CRDefaultReaderItem(this, _selection, Group::Epub, _("EPUB"), ""));
+        addItem(new CRDefaultReaderItem(this, _selection, Group::Documents, _("Office documents"), "DOC, DOCX, ODT, RTF"));
+        addItem(new CRDefaultReaderItem(this, _selection, Group::Web, _("Web and help"), "HTM, HTML, XHTML, CHM"));
+        addItem(new CRDefaultReaderItem(this, _selection, Group::Palm, _("Mobipocket and Palm"), "MOBI, PRC, PDB"));
+        addItem(new CRDefaultReaderItem(this, _selection, Group::Text, _("Plain text"), "TXT, TCR, PML"));
+    }
+};
+#endif
+
 class CRSettingsFontSample : public CRMenuItem {
     CRPropRef _preferences;
 public:
@@ -2025,6 +2122,7 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
     if (controlSettingsMenu) mainMenu->addItem(controlSettingsMenu);
     mainMenu->addItem(advancedMenu);
 #ifdef POCKETBOOK_FW6
+    mainMenu->addItem(new CRDefaultReaderMenu(mainMenu, _menuItemId++, valueFont));
     mainMenu->addItem(pbCreateDictionaryDownloadsMenu(mainMenu, _menuItemId++));
 #endif
     mainMenu->addItem(aboutMenu);
