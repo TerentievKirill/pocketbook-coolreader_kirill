@@ -6,6 +6,7 @@
 #include <regex.h>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace PbDictionary {
 // Suggestion rows are plain text, regardless of the dictionary's storage format.
@@ -54,6 +55,81 @@ public:
     bool present() const { return _present; }
     const char *word() const { return _word.c_str(); }
     const char *translation() const { return _translation.c_str(); }
+};
+// While the list is open, the backend cursor stays on the last displayed entry.
+// Move from there instead of looking up a boundary word that may have duplicates.
+class EntryPages {
+    using Step = int (*)(char **, char **);
+    Step next, previous;
+    std::vector<ArticleSnapshot> page;
+    bool earlier = false, later = false;
+
+    static ArticleSnapshot step(Step move) {
+        char *word = nullptr, *translation = nullptr;
+        if (move(&word, &translation) && word && *word)
+            return ArticleSnapshot(word, translation);
+        return ArticleSnapshot();
+    }
+    static bool hasNeighbor(Step away, Step back) {
+        if (!step(away).present())
+            return false;
+        step(back);
+        return true;
+    }
+public:
+    EntryPages(Step next, Step previous) : next(next), previous(previous) {}
+    const std::vector<ArticleSnapshot> &entries() const { return page; }
+
+    void start(const ArticleSnapshot &first, int count, bool positioned) {
+        page.assign(1, first);
+        earlier = later = false;
+        if (!positioned)
+            return;
+        earlier = hasNeighbor(previous, next);
+        while (static_cast<int>(page.size()) < count) {
+            ArticleSnapshot entry = step(next);
+            if (!entry.present())
+                return;
+            page.push_back(entry);
+        }
+        later = hasNeighbor(next, previous);
+    }
+    bool nextPage(int count) {
+        if (!later)
+            return false;
+        ArticleSnapshot first = step(next);
+        if (!first.present()) {
+            later = false;
+            return false;
+        }
+        start(first, count, true);
+        return true;
+    }
+    bool previousPage(int count) {
+        if (!earlier)
+            return false;
+        for (size_t i = 1; i < page.size(); ++i)
+            if (!step(previous).present())
+                return false;
+        std::vector<ArticleSnapshot> preceding;
+        while (static_cast<int>(preceding.size()) < count) {
+            ArticleSnapshot entry = step(previous);
+            if (!entry.present())
+                break;
+            preceding.push_back(entry);
+        }
+        earlier = false;
+        if (preceding.empty())
+            return false;
+        if (static_cast<int>(preceding.size()) == count)
+            earlier = hasNeighbor(previous, next);
+        later = true;
+        // Return the cursor to the last row of the previous page.
+        for (size_t i = 1; i < preceding.size(); ++i)
+            step(next);
+        page.assign(preceding.rbegin(), preceding.rend());
+        return true;
+    }
 };
 class RedirectPatterns {
     regex_t patterns[2];

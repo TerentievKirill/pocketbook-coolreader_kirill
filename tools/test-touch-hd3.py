@@ -32,6 +32,19 @@ out = build / 'arm-regressions'
 out.mkdir(exist_ok=True)
 from stardict_test_fixtures import create as create_stardict_fixtures
 create_stardict_fixtures(out)
+dictionary_storage = out / 'dictionary-storage'
+shutil.rmtree(dictionary_storage, ignore_errors=True)
+for source, folder, name, omitted in [
+    ('plain', 'incoming', 'Copied over USB', ()),
+    ('compressed', 'applications/koreader/data/dict/shared', 'Shared with KOReader', ()),
+    ('plain', 'system/dictionaries/incomplete', 'Incomplete copy', ('test.dict',)),
+    ('plain', 'system/dictionaries/no-synonyms', 'Copy missing synonyms', ('test.syn',)),
+]:
+    target_folder = dictionary_storage / folder
+    shutil.copytree(out / 'stardict-fixtures' / source, target_folder,
+                    ignore=shutil.ignore_patterns(*omitted))
+    info = target_folder / 'test.ifo'
+    info.write_text(info.read_text().replace('bookname=Test dictionary', 'bookname=' + name))
 makeflags = (build / 'crengine/CMakeFiles/crengine.dir/flags.make').read_text()
 def flags(name, contents=makeflags):
     return shlex.split(re.search(r'^' + name + r' = (.*)$', contents, re.M).group(1))
@@ -196,7 +209,7 @@ for name, sources, engine, arguments in [
     ('web-tls', ['tests/web-tls.cpp', 'cr3gui/src/web.cpp', 'cr3gui/src/web_transfer.cpp'], True, [tls_url, out / 'trusted.crt', out / 'untrusted.crt', out]),
     ('dictionary-browser', ['tests/dictionary-browser.cpp'], True, []),
     ('dictionary-safety', ['tests/dictionary-safety.cpp'], True, []),
-    ('native-dictionary-api', ['tests/native-dictionary-api.cpp', 'cr3gui/src/pb_dictionary_engine.cpp', 'cr3gui/src/stardict.cpp'], True, []),
+    ('native-dictionary-api', ['tests/native-dictionary-api.cpp', 'cr3gui/src/pb_dictionary_engine.cpp', 'cr3gui/src/stardict.cpp'], True, [dictionary_storage]),
     ('dictionary-download', ['tests/dictionary-download.cpp', 'cr3gui/src/stardict.cpp', 'cr3gui/src/stardict_install.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', out, build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('stardict', ['tests/stardict.cpp', 'cr3gui/src/stardict.cpp', 'cr3gui/src/stardict_install.cpp'], True, [out]),
     ('history-persistence', ['tests/history-persistence.cpp'], True, [out]),
@@ -211,7 +224,8 @@ for name, sources, engine, arguments in [
         fixture = out / 'native-dictionary-fixture.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',
                         'tests/native-dictionary-api-library.c', '-o', str(fixture)], check=True)
-        test_options = options + ['-DCR3_NATIVE_DICTIONARY_LIBRARY="' + str(fixture) + '"']
+        test_options = options + ['-DCR3_NATIVE_DICTIONARY_LIBRARY="' + str(fixture) + '"',
+                                  '-DCR3_DICTIONARY_STORAGE="' + str(dictionary_storage) + '"']
     if name in ('settings-editor', 'reader-screens'):
         # The real menu must exercise the application's OTA/touch feature flags.
         app_flags = (build / 'cr3gui/CMakeFiles/cr3-pb.app.dir/flags.make').read_text()

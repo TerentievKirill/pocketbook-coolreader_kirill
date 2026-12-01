@@ -2713,3 +2713,69 @@ msgstr "[Переносы по мягким дефисам]"
 #, c-format
 msgid "%.1f MB"
 msgstr "%.1f МБ"
+
+msgid "French dictionaries"
+msgstr "Словари французского языка"
+
+msgid "German dictionaries"
+msgstr "Словари немецкого языка"
+
+msgid "Polish dictionaries"
+msgstr "Словари польского языка"
+
+msgid "Spanish dictionaries"
+msgstr "Словари испанского языка"
+
+msgid "French definitions"
+msgstr "Толковый словарь французского языка"
+
+msgid "German definitions"
+msgstr "Толковый словарь немецкого языка"
+
+msgid "Polish definitions"
+msgstr "Толковый словарь польского языка"
+
+msgid "Spanish definitions"
+msgstr "Толковый словарь испанского языка"
+
+msgid "English → French"
+msgstr "Английский → французский"
+
+msgid "English → German"
+msgstr "Английский → немецкий"
+
+msgid "English → Polish"
+msgstr "Английский → польский"
+
+msgid "English → Spanish"
+msgstr "Английский → испанский"
+
+msgid "French → English"
+msgstr "Французский → английский"
+
+msgid "German → English"
+msgstr "Немецкий → английский"
+
+msgid "Polish → English"
+msgstr "Польский → английский"
+
+msgid "Spanish → English"
+msgstr "Испанский → английский"
+
+msgid "Dictionary toolbar"
+msgstr "Панель инструментов словаря"
+
+msgid "Tap the dictionary name to try another dictionary."
+msgstr "Нажмите на название словаря, чтобы выбрать другой."
+
+msgid "Try $1"
+msgstr "Попробовать: $1"
+
+msgid "Edit word"
+msgstr "Изменить слово"
+
+msgid "Download $1"
+msgstr "Загрузить: $1"
+
+msgid "Suggested for this book"
+msgstr "Рекомендуется для этой книги"

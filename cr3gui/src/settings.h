@@ -109,6 +109,7 @@ enum MainMenuItems_t {
     mm_ShowFrontlightBrightness,
     mm_ShowFrontlightTemperature,
     mm_Version,
+    mm_DictionaryToolbar,
     mm_Last
 };
 

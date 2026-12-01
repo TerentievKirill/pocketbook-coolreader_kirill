@@ -50,14 +50,25 @@ directions of English/Russian, English/Czech and Russian/Czech translation.
 Each item shows its download size and whether it is installed. Downloads can
 be cancelled, are verified before installation and keep existing files intact.
 Once installed, open Dictionary and tap its name at the top to select a pack;
-no restart is needed. The dictionary picker also has Get dictionaries.
-The lookup window has labeled Search, Entries, Pick word, Google, Wikipedia
-and Close controls. Tap an entire entry row to open its definition; use the
-Previous and Next buttons below the list to browse more entries.
+no restart is needed. CoolReader remembers the dictionary you choose for each
+book. On the first lookup in a book with no saved choice, the picker suggests
+an installed dictionary that matches the book language when one is available.
+The dictionary picker also has Get dictionaries.
+Enable Settings > Controls > Dictionary toolbar to show Search, Entries, Pick
+word, Google and Wikipedia in the lookup window. The toolbar is off by default.
+Tap an entry row to open its definition. Swipe up or down within a long
+definition to change pages, or tap the lower or upper half. The dictionary
+header shows your position when the definition spans multiple pages. Suggestions
+match the beginning of the word or a related form listed by the dictionary. If
+there are no matches, use Edit word or try a dictionary for the lookup language.
+If a suitable dictionary is available for download, you can start the download
+from the same panel.
 Packs are stored in system/dictionaries. To install your own StarDict dictionary,
-copy its whole folder there: .ifo, .idx (or .idx.gz), .dict (or .dict.dz), and
-optional .syn files. Dictionaries in applications/koreader/data/dict are also
-recognized, so CoolReader and KOReader can share the same files. Text and HTML
+extract the archive and copy its whole folder there. Keep the .ifo, .idx (or
+.idx.gz), .dict (or .dict.dz), and any .syn or .syn.gz files together. Open
+Dictionary and tap its name to refresh the picker and select the copied pack.
+Dictionaries in applications/koreader/data/dict are also recognized, so
+CoolReader and KOReader can share the same files. Text and HTML
 definitions are supported; audio and external dictionary media are not installed.
 Factory-protected dictionaries can
 remain unavailable to third-party apps; downloading a pack avoids that limit.

@@ -1947,6 +1947,11 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
                                "cr3_option_ctrl_pinch_zoom", valueFont, PROP_CTRL_PINCH_ZOOM, on_off_option);
         #endif
     }
+#ifdef CR_POCKETBOOK
+    props->setStringDef(PROP_POCKETBOOK_DICT_TOOLBAR, "0");
+    createSettingsMenuItem(controlSettingsMenu, mm_DictionaryToolbar, _("Dictionary toolbar"),
+                           "", valueFont, PROP_POCKETBOOK_DICT_TOOLBAR, on_off_option);
+#endif
     if ( !controlSettingsMenu->getItems().empty()) {
         controlSettingsMenu->reconfigure( 0 );
 

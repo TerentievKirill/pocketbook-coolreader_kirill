@@ -15,6 +15,9 @@ int main(int argc, char **argv) {
     CHECK(pbdevice::modelNumber("PocketBook 632 (PB632)") == "632");
     CHECK(pbdevice::modelNumber(" PB743g ") == "743G");
     CHECK(pbdevice::modelNumber(NULL).empty());
+    CHECK(pbdevice::dictionarySelectionDelay("PocketBook Touch HD 3 (PB632)") == 250);
+    CHECK(pbdevice::dictionarySelectionDelay("PB629") == 1000);
+    CHECK(pbdevice::dictionarySelectionDelay(NULL) == 1000);
     CHECK(pbdevice::identify("PocketBook 634") != NULL);
     CHECK(!pbdevice::supported("PB634", "U634.6.9.850"));
     CHECK(!pbdevice::supported("PB1030", "U1030.6.11.1437"));

@@ -14,24 +14,18 @@ static time_t lastPaint = 0;
 static const char *directory = FLASHDIR "/system/dictionaries";
 static const char *temporary = FLASHDIR "/system/dictionaries/.coolreader-download.part";
 }
-static const char *dictionaryLabel(const cr3dict::Entry &entry) {
-    if (!strcmp(entry.label, "Czech definitions")) return _("Czech definitions");
-    if (!strcmp(entry.label, "Czech → English")) return _("Czech → English");
-    if (!strcmp(entry.label, "Czech → Russian")) return _("Czech → Russian");
-    if (!strcmp(entry.label, "English definitions")) return _("English definitions");
-    if (!strcmp(entry.label, "English → Czech")) return _("English → Czech");
-    if (!strcmp(entry.label, "English → Russian")) return _("English → Russian");
-    if (!strcmp(entry.label, "Russian definitions")) return _("Russian definitions");
-    if (!strcmp(entry.label, "Russian → Czech")) return _("Russian → Czech");
-    if (!strcmp(entry.label, "Russian → English")) return _("Russian → English");
-    if (!strcmp(entry.label, "Ukrainian definitions")) return _("Ukrainian definitions");
-    return entry.label;
+const char *pbDictionaryDownloadLabel(const cr3dict::Entry &entry) {
+    return _(entry.label);
 }
 static const char *dictionaryLanguageTitle(const char *language) {
     if (!strcmp(language, "English")) return _("English dictionaries");
     if (!strcmp(language, "Russian")) return _("Russian dictionaries");
     if (!strcmp(language, "Ukrainian")) return _("Ukrainian dictionaries");
     if (!strcmp(language, "Czech")) return _("Czech dictionaries");
+    if (!strcmp(language, "French")) return _("French dictionaries");
+    if (!strcmp(language, "German")) return _("German dictionaries");
+    if (!strcmp(language, "Polish")) return _("Polish dictionaries");
+    if (!strcmp(language, "Spanish")) return _("Spanish dictionaries");
     return language;
 }
 static void dictionaryPoll();
@@ -80,7 +74,7 @@ static void dictionaryStart() {
     dictui::state = dictui::Downloading; dictui::lastPaint = 0;
     dictui::transfer.reset(new WebTransfer());
     pbRestoreUpdateScreen();
-    OpenProgressbar(ICON_INFORMATION, _("Download dictionary"), dictionaryLabel(entry), 0, dictionaryCancel);
+    OpenProgressbar(ICON_INFORMATION, _("Download dictionary"), pbDictionaryDownloadLabel(entry), 0, dictionaryCancel);
     dictui::progressOpen = true;
     if (!dictui::transfer->start(entry.url, dictui::temporary, entry.size)) {
         error = dictui::transfer->error(); dictionaryFail(error); return;
@@ -100,15 +94,39 @@ static void dictionaryOffer() {
         dictionaryReset(); dictionaryResult(ICON_INFORMATION, _("Ready to use offline. Open Dictionary, then tap its name to select this dictionary.")); return;
     }
     dictui::state = dictui::Confirming;
-    std::string text = std::string(dictionaryLabel(entry)) + "\n" + cr3dict::sizeLabel(entry.size) +
+    std::string text = std::string(pbDictionaryDownloadLabel(entry)) + "\n" + cr3dict::sizeLabel(entry.size) +
         "\n\n" + _("Free download. Connect to Wi-Fi to install; use offline afterwards.") +
         "\n\n" + entry.credit;
     Dialog(ICON_INFORMATION, _("Download dictionary"), text.c_str(), _("Download"), _("Cancel"), dictionaryConfirm);
 }
-static void dictionarySchedule(const cr3dict::Entry &entry) {
+void pbOfferDictionaryDownload(const cr3dict::Entry &entry) {
     if (pbDictionaryDownloadBusy()) return;
     dictui::selected = &entry; dictui::state = dictui::Scheduled;
     SetHardTimer("Dictionary_offer", dictionaryOffer, 150);
+}
+bool pbDictionaryDownloadInstalled(const cr3dict::Entry &entry) {
+    return cr3dict::installed(dictui::directory, entry);
+}
+const cr3dict::Entry *pbSuggestedDictionaryDownload(const dictview::DictionaryPreference &preference) {
+    if (preference.source.empty()) return nullptr;
+    const cr3dict::Entry *choice = nullptr;
+    int best = 0;
+    for (const auto &entry : cr3dict::catalog) {
+        if (strcmp(entry.format, "stardict")) continue;
+        lString32 filename(entry.filename), pair;
+        if (filename.startsWith(U"reader-")) {
+            lString32 language = filename.substr(7, 2);
+            pair = language + U"-" + language;
+        } else if (filename.startsWith(U"wikdict-")) {
+            pair = filename.substr(8, 5);
+        }
+        int score = preference.score(pair);
+        if (score > best && !pbDictionaryDownloadInstalled(entry)) {
+            best = score;
+            choice = &entry;
+        }
+    }
+    return choice;
 }
 static void dictionaryPoll() {
     if (dictui::state == dictui::Verifying && dictui::installation) {
@@ -118,7 +136,7 @@ static void dictionaryPoll() {
         if (!dictui::installation->succeeded()) {
             std::string error = dictui::installation->error(); dictionaryFail(error); return;
         }
-        std::string name = dictionaryLabel(*dictui::selected);
+        std::string name = pbDictionaryDownloadLabel(*dictui::selected);
         dictionaryReset();
         dictionaryResult(ICON_INFORMATION, name + "\n\n" +
             _("Dictionary installed. Open Dictionary and tap its name at the top to select it. No restart is needed."));
@@ -131,7 +149,7 @@ static void dictionaryPoll() {
     if (done || now != dictui::lastPaint) {
         unsigned long long bytes = dictui::transfer->received();
         int percent = static_cast<int>(bytes * 100 / entry.size);
-        std::string label = std::string(dictionaryLabel(entry)) + "\n" +
+        std::string label = std::string(pbDictionaryDownloadLabel(entry)) + "\n" +
             cr3dict::sizeLabel(bytes) + " / " + cr3dict::sizeLabel(entry.size);
         UpdateProgressbar(label.c_str(), percent > 100 ? 100 : percent);
         dictui::lastPaint = now;
@@ -151,7 +169,7 @@ class CRDictionaryDownloadItem : public CRMenuItem {
     const cr3dict::Entry &_entry;
 public:
     CRDictionaryDownloadItem(CRMenu *parent, int id, const cr3dict::Entry &entry)
-        : CRMenuItem(parent, id, Utf8ToUnicode(dictionaryLabel(entry)), LVImageSourceRef(), LVFontRef()), _entry(entry) {}
+        : CRMenuItem(parent, id, Utf8ToUnicode(pbDictionaryDownloadLabel(entry)), LVImageSourceRef(), LVFontRef()), _entry(entry) {}
     virtual lString32 getSubmenuValue() {
         return cr3dict::installed(dictui::directory, _entry) ? lString32(_("Installed")) :
             Utf8ToUnicode((std::string(_("Download")) + " · " + cr3dict::sizeLabel(_entry.size)).c_str());
@@ -160,7 +178,7 @@ public:
         if (_menu && _menu->isSettingsEditor()) CRMenuItem::Draw(buf,rc,skin,valueSkin,selected);
         else { dictview::entry(buf,skin,rc,_label,getSubmenuValue(),selected); _itemDirty=false; }
     }
-    virtual int onSelect() { dictionarySchedule(_entry); return 1; }
+    virtual int onSelect() { pbOfferDictionaryDownload(_entry); return 1; }
 };
 class CRDictionaryDownloadsMenu : public CRMenu {
     const char *_language;
@@ -173,16 +191,25 @@ public:
                  LVFontRef(),parent->getValueFont(),CRPropRef()), _language(language),_format(format) {
         setSkinName(lString32("#settings")); setAccelerators(parent->getAccelerators());
         if (!language) {
-            const char *languages[]={"English","Russian","Ukrainian","Czech"};
-            for (int i=0;i<4;++i) addItem(new CRDictionaryDownloadsMenu(this,i,languages[i]));
+            const char *languages[] = {"English", "Russian", "Ukrainian", "Czech",
+                                       "French", "German", "Polish", "Spanish"};
+            int id = 0;
+            for (const char *source : languages)
+                addItem(new CRDictionaryDownloadsMenu(this, id++, source));
         } else {
-            for (unsigned i=0;i<sizeof(cr3dict::catalog)/sizeof(cr3dict::catalog[0]);++i) {
-                const cr3dict::Entry &entry=cr3dict::catalog[i];
-                std::string prefix=std::string(language)+" ";
-                if (!strcmp(entry.format,format) && !strncmp(entry.label,prefix.c_str(),prefix.size()))
-                    addItem(new CRDictionaryDownloadItem(this,i,entry));
+            const std::string prefix = std::string(language) + " ";
+            bool hasPocketBook = false;
+            for (unsigned i = 0; i < sizeof(cr3dict::catalog) / sizeof(cr3dict::catalog[0]); ++i) {
+                const cr3dict::Entry &entry = cr3dict::catalog[i];
+                if (strncmp(entry.label, prefix.c_str(), prefix.size()))
+                    continue;
+                if (!strcmp(entry.format, format))
+                    addItem(new CRDictionaryDownloadItem(this, i, entry));
+                if (!strcmp(entry.format, "pocketbook"))
+                    hasPocketBook = true;
             }
-            if (!strcmp(format,"stardict")) addItem(new CRDictionaryDownloadsMenu(this,100,language,"pocketbook"));
+            if (hasPocketBook && !strcmp(format, "stardict"))
+                addItem(new CRDictionaryDownloadsMenu(this, 100, language, "pocketbook"));
         }
         reconfigure(0);
     }

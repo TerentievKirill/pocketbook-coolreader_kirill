@@ -24,7 +24,7 @@ def create(out):
             raw = body.encode()
             index += word.encode() + b'\0' + struct.pack('>QI' if wide else '>II', len(data), len(raw))
             data += raw
-        synonyms = [('houses', 'house'), ('kočky', 'kočka'), ('дома', 'дом'), ('слова', 'слово')]
+        synonyms = [('houses', 'house'), ('kočka', 'house'), ('kočky', 'kočka'), ('residence', 'house'), ('дома', 'дом'), ('слова', 'слово')]
         syn = bytearray()
         if records == words:
             for alias, target in synonyms:
@@ -56,6 +56,8 @@ def create(out):
     plain = make('plain')
     make('compressed', compressed=True)
     make('wide', wide=True)
+    make('prefixes', records=[('plan', 'a proposal'), ('planet', 'a world'), ('planetary', 'of a planet'),
+                             ('zebra', 'an animal')])
     make('fields', sequence='tm', records=[('word', 'phonetic\0<meaning>')])
     make('typed', sequence='', records=[('word', 'h<b>rich</b>\0mplain\0')])
     for name in ('bad-size', 'bad-offset', 'bad-synonym', 'truncated-index', 'bad-order', 'bad-version'):

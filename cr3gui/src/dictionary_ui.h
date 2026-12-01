@@ -2,19 +2,22 @@
 #define CR3_DICTIONARY_UI_H
 #include "crgui.h"
 #include <algorithm>
+#include <cstdlib>
 
 namespace dictview {
-inline int titleHeight(const lvRect &window) {
-    return std::min(window.height()/2,window.width()>=1000?144:112);
+inline int titleHeight(const lvRect &window, bool showToolbar) {
+    const int row = std::min(window.height()/4, window.width() >= 1000 ? 72 : 56);
+    return showToolbar ? 2 * row : row;
 }
 // The same rectangles drive painting and touch input, in every orientation.
 struct Header {
     lvRect buttons[7];
-    explicit Header(const lvRect &rc) {
-        int middle = rc.top + rc.height()/2;
+    Header(const lvRect &rc, bool showToolbar) {
+        int middle = showToolbar ? rc.top + rc.height()/2 : rc.bottom;
         int closeWidth = std::max(80, rc.width()/7);
         buttons[0] = lvRect(rc.left,rc.top,rc.right-closeWidth,middle);
         buttons[1] = lvRect(rc.right-closeWidth,rc.top,rc.right,middle);
+        if (!showToolbar) return;
         const int order[] = {6,4,5,2,3};
         for (int i=0;i<5;++i)
             buttons[order[i]] = lvRect(rc.left+rc.width()*i/5,middle,rc.left+rc.width()*(i+1)/5,rc.bottom);
@@ -24,16 +27,50 @@ struct Header {
         return -1;
     }
 };
-struct Entries {
-    lvRect area, previous, next;
-    int count;
-    explicit Entries(const lvRect &rc) : area(rc) {
-        int footer = std::min(rc.width()>=1000?72:48, std::max(36,rc.height()/4));
-        area.bottom -= footer;
-        count = std::max(1,area.height()/(rc.width()>=1000?96:76));
-        previous = lvRect(rc.left,area.bottom,rc.left+rc.width()/2,rc.bottom);
-        next = lvRect(previous.right,area.bottom,rc.right,rc.bottom);
+enum class TouchAction { None, Tap, PreviousPage, NextPage };
+class TouchGesture {
+    lvPoint origin;
+    int threshold = 0;
+    bool active = false, inArticle = false, moved = false, cancelled = false;
+
+public:
+    bool captured() const { return active; }
+    void begin(lvPoint point, bool inBody, const lvRect &panel) {
+        origin = point;
+        active = true;
+        inArticle = inBody;
+        moved = cancelled = false;
+        threshold = std::max(24, std::min(48, std::min(panel.width(), panel.height()) / 12));
     }
+    void move(lvPoint point) {
+        moved = moved || std::max(std::abs(point.x - origin.x), std::abs(point.y - origin.y)) > threshold / 3;
+    }
+    void cancel() { cancelled = true; }
+    void reset() { active = false; }
+    TouchAction release(lvPoint point) {
+        if (!active)
+            return TouchAction::None;
+        reset();
+        if (cancelled)
+            return TouchAction::None;
+        int dy = point.y - origin.y;
+        if (inArticle && std::abs(dy) >= threshold && std::abs(dy) > std::abs(point.x - origin.x))
+            return dy < 0 ? TouchAction::NextPage : TouchAction::PreviousPage;
+        move(point);
+        return moved ? TouchAction::None : TouchAction::Tap;
+    }
+};
+inline lString32 articlePosition(int page, int pageCount, int visiblePages) {
+    int screens = (pageCount + visiblePages - 1) / visiblePages;
+    if (screens <= 1)
+        return lString32();
+    return lString32::itoa(std::min(screens, std::max(0, page) / visiblePages + 1)) + U" / " + lString32::itoa(screens);
+}
+struct Entries {
+    lvRect area;
+    int count;
+    explicit Entries(const lvRect &rc) : area(rc),
+        count(std::max(1,rc.height()/(rc.width()>=1000?96:76))) {}
     lvRect row(int i) const { return lvRect(area.left,area.top+area.height()*i/count,area.right,area.top+area.height()*(i+1)/count); }
     int hit(int x,int y,int available) const {
         if (!area.isPointInside(lvPoint(x,y))) return -1;
@@ -67,15 +104,30 @@ inline void dropdown(LVDrawBuf &buf,const lvRect &rc) {
     int x=rc.right-24, y=(rc.top+rc.bottom)/2-4;
     for (int row=0;row<8;++row) buf.FillRect(x-8+row,y+row,x+8-row,y+row+1,0);
 }
-inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lString32 &caption,int selected,bool active) {
+inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lString32 &caption,int selected,bool active,bool showToolbar,
+                   const lString32 &position = lString32()) {
     skin->draw(buf,rc);
-    Header layout(rc);
+    Header layout(rc,showToolbar);
     const char *labels[]={"",_("Close"),_("Google"),_("Wikipedia"),_("Entries"),_("Pick word"),_("Search")};
-    int size=std::max(14,std::min(rc.width()>=1000?30:24,rc.height()/4));
+    int size=std::max(14,std::min(rc.width()>=1000?30:24,layout.buttons[0].height()/2));
     for (int i=0;i<7;++i) {
         const lvRect &r=layout.buttons[i];
+        if (r.isEmpty()) continue;
         lvRect text(r);
-        if (i==0) text.right-=36;
+        if (i == 0) {
+            text.right -= 36;
+            if (!position.empty()) {
+                int pageSize = std::max(14, size - 6);
+                LVFontRef positionFont = font(pageSize);
+                if (!positionFont.isNull()) {
+                    lvRect positionRect(text);
+                    int width = positionFont->getTextWidth(position.c_str(), position.length()) + 20;
+                    positionRect.left = std::max(text.left + text.width()/2, text.right - width);
+                    label(buf, skin, positionRect, position, pageSize, false, true);
+                    text.right = positionRect.left;
+                }
+            }
+        }
         label(buf,skin,text,i==0?caption:lString32(labels[i]),size,i==0,i!=0);
         if (i==0) dropdown(buf,r);
         buf.FillRect(r.left,r.bottom-1,r.right,r.bottom,0);
@@ -108,20 +160,155 @@ inline lString32 entrySummary(lString32 text) {
     if (start) text=text.substr(start);
     return text;
 }
-inline void navigation(LVDrawBuf &buf,CRRectSkinRef skin,const Entries &layout) {
-    buf.FillRect(layout.previous,0xffffff); buf.FillRect(layout.next,0xffffff);
-    label(buf,skin,layout.previous,lString32(_("‹ Previous")),24,false,true);
-    label(buf,skin,layout.next,lString32(_("Next ›")),24,false,true);
-    buf.FillRect(layout.area.left,layout.area.bottom,layout.area.right,layout.area.bottom+1,0);
-    buf.FillRect(layout.next.left,layout.next.top,layout.next.left+1,layout.next.bottom,0);
-}
-inline lString32 name(lString32 raw) {
-    lString32 plain=raw; plain.replace(U" (StarDict)",U"");
-    const char *codes[]={"cs-cs","cs-en","cs-ru","en-en","en-cs","en-ru","ru-ru","ru-cs","ru-en","uk-uk"};
-    const char *original[]={"reader.dict CS","čeština-English FreeDict+WikDict dictionary","čeština-Русский FreeDict+WikDict dictionary","reader.dict EN","English-čeština FreeDict+WikDict dictionary","English-Русский FreeDict+WikDict dictionary (en-ru)","reader.dict RU","Русский-čeština FreeDict+WikDict dictionary","Русский-English FreeDict+WikDict dictionary (ru-en)","reader.dict UK"};
-    const char *names[]={_("Czech definitions"),_("Czech → English"),_("Czech → Russian"),_("English definitions"),_("English → Czech"),_("English → Russian"),_("Russian definitions"),_("Russian → Czech"),_("Russian → English"),_("Ukrainian definitions")};
-    for (int i=0;i<10;++i) if (plain==lString32("ReaderTools ")+codes[i] || plain==lString32(original[i])) return lString32(names[i]);
+inline lString32 name(lString32 raw, const char **code = nullptr) {
+    if (code) *code = nullptr;
+    int suffix = raw.pos(U" (StarDict)");
+    lString32 plain = suffix < 0 ? raw : raw.substr(0, suffix);
+    const struct {
+        const char *code;
+        const char *original;
+        const char *label;
+    } names[] = {
+        {"cs-cs", "reader.dict CS", _("Czech definitions")},
+        {"cs-en", "čeština-English FreeDict+WikDict dictionary", _("Czech → English")},
+        {"cs-ru", "čeština-Русский FreeDict+WikDict dictionary", _("Czech → Russian")},
+        {"de-de", "reader.dict DE", _("German definitions")},
+        {"de-en", "Deutsch-English FreeDict+WikDict dictionary (de-en)", _("German → English")},
+        {"en-en", "reader.dict EN", _("English definitions")},
+        {"en-cs", "English-čeština FreeDict+WikDict dictionary", _("English → Czech")},
+        {"en-de", "English-Deutsch FreeDict+WikDict dictionary (en-de)", _("English → German")},
+        {"en-es", "English-español FreeDict+WikDict dictionary (en-es)", _("English → Spanish")},
+        {"en-fr", "English-français FreeDict+WikDict dictionary (en-fr)", _("English → French")},
+        {"en-pl", "English-język polski FreeDict+WikDict dictionary (en-pl)", _("English → Polish")},
+        {"en-ru", "English-Русский FreeDict+WikDict dictionary (en-ru)", _("English → Russian")},
+        {"es-es", "reader.dict ES", _("Spanish definitions")},
+        {"es-en", "español-English FreeDict+WikDict dictionary (es-en)", _("Spanish → English")},
+        {"fr-fr", "reader.dict FR", _("French definitions")},
+        {"fr-en", "français-English FreeDict+WikDict dictionary (fr-en)", _("French → English")},
+        {"pl-pl", "reader.dict PL", _("Polish definitions")},
+        {"pl-en", "język polski-English FreeDict+WikDict dictionary (pl-en)", _("Polish → English")},
+        {"ru-ru", "reader.dict RU", _("Russian definitions")},
+        {"ru-cs", "Русский-čeština FreeDict+WikDict dictionary", _("Russian → Czech")},
+        {"ru-en", "Русский-English FreeDict+WikDict dictionary (ru-en)", _("Russian → English")},
+        {"uk-uk", "reader.dict UK", _("Ukrainian definitions")},
+    };
+    for (const auto &name : names) {
+        if (plain == lString32("ReaderTools ") + name.code || plain == lString32(name.original)) {
+            if (code) *code = name.code;
+            return lString32(name.label);
+        }
+    }
     return raw;
 }
+inline bool relevantSuggestion(lString32 query, lString32 headword) {
+    query.lowercase();
+    headword.lowercase();
+    return !query.empty() && headword.startsWith(query);
+}
+inline lString8 bookDictionaryKey(const lString32 &filename) {
+    if (filename.empty()) return lString8();
+    const lString8 bytes = UnicodeToUtf8(filename);
+    const char digits[] = "0123456789abcdef";
+    lString8 key("cr3.pocketbook.book.dictionary.");
+    for (int i = 0; i < bytes.length(); ++i) {
+        unsigned char byte = static_cast<unsigned char>(bytes[i]);
+        key << digits[byte >> 4] << digits[byte & 15];
+    }
+    return key;
+}
+inline lString32 primaryLanguage(lString32 language) {
+    language.lowercase();
+    int sep = language.pos(U"-");
+    if (sep < 0) sep = language.pos(U"_");
+    if (sep >= 0) language = language.substr(0, sep);
+    if (language == "eng") return lString32("en");
+    if (language == "ces" || language == "cze") return lString32("cs");
+    if (language == "deu" || language == "ger") return lString32("de");
+    if (language == "spa") return lString32("es");
+    if (language == "fra" || language == "fre") return lString32("fr");
+    if (language == "pol") return lString32("pl");
+    if (language == "rus") return lString32("ru");
+    if (language == "ukr") return lString32("uk");
+    return language;
+}
+inline lString32 queryLanguage(lString32 word, lString32 bookLanguage, const lString32 &from, const lString32 &to) {
+    word.lowercase();
+    bool latin = false, cyrillic = false, russian = false, ukrainian = false;
+    for (int i = 0; i < word.length(); ++i) {
+        lChar32 ch = word[i];
+        latin |= (ch >= U'a' && ch <= U'z') || ((ch >= 0x00c0 && ch <= 0x024f) && (lGetCharProps(ch) & CH_PROP_ALPHA));
+        cyrillic |= ch >= 0x0400 && ch <= 0x052f;
+        russian |= ch == U'ы' || ch == U'э' || ch == U'ё' || ch == U'ъ';
+        ukrainian |= ch == U'і' || ch == U'ї' || ch == U'є' || ch == U'ґ';
+    }
+    if (latin == cyrillic || (russian && ukrainian)) return lString32();
+    if (russian || ukrainian) return lString32(russian ? "ru" : "uk");
+    for (const lString32 &language : {primaryLanguage(bookLanguage), from, to}) {
+        if (cyrillic ? (language == "ru" || language == "uk") :
+            (language == "en" || language == "cs" || language == "de" ||
+             language == "es" || language == "fr" || language == "pl"))
+            return language;
+    }
+    return lString32();
+}
+struct DictionaryPreference {
+    lString32 current, from, to, source, preferred;
+    DictionaryPreference(const lString32 &book, const lString32 &ui)
+        : source(primaryLanguage(book)), preferred(primaryLanguage(ui)) {}
+    DictionaryPreference(const lString32 &word, const lString32 &book, const lString32 &ui, const lString32 &selected) {
+        const char *code = nullptr;
+        name(selected, &code);
+        if (code) current = lString32(code);
+        from = current.substr(0, 2);
+        to = current.substr(3, 2);
+        source = queryLanguage(word, book, from, to);
+        preferred = primaryLanguage(ui);
+    }
+    int score(const lString32 &pair) const {
+        if (source.empty() || pair == current || pair.substr(0, 2) != source) return 0;
+        lString32 target = pair.substr(3, 2);
+        if (source == to && target == from && from != to) return 10;
+        if (target == to && target != source) return 8;
+        if (target == preferred && target != source) return 6;
+        if (target == source) return 4;
+        return 2;
+    }
+};
+inline int suggestDictionary(const DictionaryPreference &preference, char **installed, int count, int selected) {
+    if (preference.source.empty()) return -1;
+    int choice = -1, best = 0;
+    for (int i = 0; i < count; ++i) {
+        if (i == selected) continue;
+        const char *code = nullptr;
+        lString32 raw = Utf8ToUnicode(installed[i]);
+        name(raw, &code);
+        if (!code) continue;
+        int score = preference.score(lString32(code));
+        if (score && raw.pos(U" (StarDict)") >= 0) ++score;
+        if (score > best) {
+            best = score;
+            choice = i;
+        }
+    }
+    return choice;
+}
+struct MissLayout {
+    lvRect message, suggestion, edit;
+    MissLayout(lvRect body, bool hasSuggestion) {
+        const int row = std::min(body.width() >= 1000 ? 62 : 52, body.height() / (hasSuggestion ? 3 : 2));
+        message = lvRect(body.left, body.top, body.right, body.top + row);
+        if (hasSuggestion)
+            suggestion = lvRect(body.left, message.bottom, body.right, message.bottom + row);
+        const int top = hasSuggestion ? suggestion.bottom : message.bottom;
+        edit = lvRect(body.left, top, body.right, top + row);
+    }
+};
+inline void missAction(LVDrawBuf &buf, CRRectSkinRef skin, const lvRect &rc, const lString32 &text, bool selected) {
+    if (rc.isEmpty()) return;
+    buf.FillRect(rc.left + 10, rc.top, rc.right - 10, rc.top + 1, 0xaaaaaa);
+    label(buf, skin, rc, text, std::min(28, rc.height()/2), true);
+    if (selected) buf.InvertRect(rc.left + 2, rc.top + 2, rc.right - 2, rc.bottom - 2);
+}
+
 }
 #endif

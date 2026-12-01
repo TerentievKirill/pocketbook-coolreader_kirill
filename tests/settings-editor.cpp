@@ -1,5 +1,6 @@
 #include "../cr3gui/src/settings.h"
 #include "../cr3gui/src/reader_menu.h"
+#include "../cr3gui/src/cr3pocketbook.h"
 #include "lvdocviewprops.h"
 #include "lvrend.h"
 #include "testutil.h"
@@ -79,6 +80,14 @@ static int check(const char *skin,const char *out) {
     CHECK(root->getItems()[6]->getLabel()=="About & updates");
     CHECK(child(root,6)->getItems().length()==3);
     CHECK(!root->settingsChanged());
+    CHECK(!staged->getBoolDef(PROP_POCKETBOOK_DICT_TOOLBAR, true));
+    CRMenu *controls = child(root,3);
+    CRMenu *dictionaryToolbar = nullptr;
+    for (int i=0;i<controls->getItems().length();++i) {
+        if (controls->getItems()[i]->getLabel()=="Dictionary toolbar")
+            dictionaryToolbar = static_cast<CRMenu *>(controls->getItems()[i]);
+    }
+    CHECK(dictionaryToolbar && dictionaryToolbar->getItems().length()==2);
     for (int rotated=0;rotated<2;++rotated) {
         wm.reconfigure(rotated?1448:1072,rotated?1072:1448,rotated?CR_ROTATE_ANGLE_90:CR_ROTATE_ANGLE_0);
         root->reconfigure(CRGUI_CONFIGURE_FLAG_SCREEN_ORIENTATION);

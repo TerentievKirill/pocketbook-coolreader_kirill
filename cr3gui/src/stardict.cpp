@@ -21,11 +21,12 @@ static uint32_t be32(const unsigned char *p) { return uint32_t(p[0])<<24 | uint3
 static unsigned le16(const unsigned char *p) { return p[0] | unsigned(p[1])<<8; }
 static uint32_t le32(const unsigned char *p) { return le16(p) | uint32_t(le16(p+2))<<16; }
 static bool ends(const std::string &s, const std::string &tail) { return s.size()>=tail.size() && s.compare(s.size()-tail.size(),tail.size(),tail)==0; }
-static int ci(const char *a, const char *b) {
+static int ci(const char *a, const char *b, bool prefix = false) {
     for (;;++a,++b) {
         unsigned x=static_cast<unsigned char>(*a),y=static_cast<unsigned char>(*b);
         if (x>='A'&&x<='Z') x+=32;
         if (y>='A'&&y<='Z') y+=32;
+        if (prefix && !y) return 0;
         if (x!=y || !x) return x<y ? -1 : x>y ? 1 : 0;
     }
 }
@@ -50,6 +51,21 @@ static bool metadata(const std::string &path, std::map<std::string,std::string> 
     }
     return (out["version"]=="2.4.2"||out["version"]=="3.0.0")&&!out["bookname"].empty()&&out["bookname"].size()<512;
 }
+static bool readableFile(const std::string &path) {
+    struct stat64 st;
+    return !stat64(path.c_str(), &st) && S_ISREG(st.st_mode) && !access(path.c_str(), R_OK);
+}
+static bool hasDictionaryFiles(const std::string &base, const std::map<std::string,std::string> &info) {
+    if ((!readableFile(base + ".idx") && !readableFile(base + ".idx.gz")) ||
+        (!readableFile(base + ".dict") && !readableFile(base + ".dict.dz")))
+        return false;
+    auto synonyms = info.find("synwordcount");
+    if (synonyms == info.end())
+        return true;
+    uint64_t count;
+    return number(synonyms->second, count) &&
+        (!count || readableFile(base + ".syn") || readableFile(base + ".syn.gz"));
+}
 static void scan(const std::string &dir,int depth,std::vector<Info> &out) {
     if(depth>5||out.size()>=512)return;
     DIR *d=opendir(dir.c_str());if(!d)return;
@@ -58,7 +74,9 @@ static void scan(const std::string &dir,int depth,std::vector<Info> &out) {
         std::string path=dir+"/"+name;struct stat64 st;if(lstat64(path.c_str(),&st))continue;
         if(S_ISDIR(st.st_mode))scan(path,depth+1,out);
         else if(S_ISREG(st.st_mode)&&ends(name,".ifo")) {
-            std::map<std::string,std::string> m;if(metadata(path,m))out.push_back({m["bookname"],path});
+            std::map<std::string,std::string> m;
+            if (metadata(path, m) && hasDictionaryFiles(path.substr(0, path.size() - 4), m))
+                out.push_back({m["bookname"], path});
         }
         if(out.size()>=512)break;
     }
@@ -208,9 +226,24 @@ static bool fields(const std::string &input,const std::string &sequence,std::str
     }
     return sequence.empty()||typeIndex==sequence.size();
 }
+struct QueryVariant {
+    explicit QueryVariant(const std::string &text) : text(text) {}
+    std::string text;
+    uint64_t firstWord = 0, firstSynonym = 0;
+    bool located = false;
+};
 class Dictionary::Impl {
 public:
     Index index,syn;Data data;std::string sequence,failure;uint64_t cursor=0;bool hasSyn=false;
+    void locate(QueryVariant &query) const {
+        if (query.located) return;
+        query.firstWord = index.lower(query.text);
+        if (hasSyn) query.firstSynonym = syn.lower(query.text);
+        query.located = true;
+    }
+    bool lookup(const std::string &query, bool exact, std::string &word, std::string &html,
+                std::vector<Suggestion> *suggestions, unsigned limit);
+    std::vector<Suggestion> suggest(std::vector<QueryVariant> &variants, unsigned limit);
     bool article(uint64_t i,std::string &word,std::string &html) {
         auto r=index.at(i);if(!r.word)return false;std::string raw;
         if(!data.read(r.offset,r.size,raw)||!fields(raw,sequence,html))return false;
@@ -236,21 +269,146 @@ bool Dictionary::open(const std::string &path) {
     } else if(meta.count("synwordcount")&&(!number(meta["synwordcount"],synonyms)||synonyms))return false;
     d.failure.clear();return true;
 }
-bool Dictionary::lookup(const std::string &query,bool exact,std::string &word,std::string &html) {
-    auto &d=*impl;if(!d.failure.empty()||query.empty()||query.size()>1024)return false;
-    std::vector<std::string> variants{query};lString32 q=Utf8ToUnicode(query.c_str());q.lowercase();variants.push_back(UnicodeToUtf8(q).c_str());
-    q.uppercase();variants.push_back(UnicodeToUtf8(q).c_str());q.lowercase();if(!q.empty()){lString32 first=q.substr(0,1);first.uppercase();q=first+q.substr(1);variants.push_back(UnicodeToUtf8(q).c_str());}
-    std::set<uint64_t> records;
-    for(auto &v:variants) {
-        uint64_t n=d.index.lower(v);for(unsigned count=0;n<d.index.size()&&count<64&&ci(d.index.at(n).word,v.c_str())==0;++n,++count)records.insert(n);
-        if(d.hasSyn){n=d.syn.lower(v);for(unsigned count=0;n<d.syn.size()&&count<64&&ci(d.syn.at(n).word,v.c_str())==0;++n,++count)records.insert(d.syn.at(n).offset);}
-        if(!records.empty())break;
+static std::vector<QueryVariant> caseVariants(const std::string &query) {
+    std::vector<QueryVariant> variants;
+    variants.emplace_back(query);
+    if (std::none_of(query.begin(), query.end(), [](unsigned char ch) { return ch >= 0x80; }))
+        return variants;
+    auto add = [&](const lString32 &form) {
+        std::string bytes = UnicodeToUtf8(form).c_str();
+        for (const auto &variant : variants)
+            if (ci(variant.text.c_str(), bytes.c_str()) == 0) return;
+        variants.emplace_back(bytes);
+    };
+    lString32 word = Utf8ToUnicode(query.c_str());
+    word.lowercase();
+    add(word);
+    lString32 upper = word;
+    upper.uppercase();
+    add(upper);
+    if (!word.empty()) {
+        lString32 first = word.substr(0, 1);
+        first.uppercase();
+        add(first + word.substr(1));
     }
-    if(records.empty()&&!exact){uint64_t n=d.index.lower(query);if(n<d.index.size())records.insert(n);}
-    html.clear();bool found=false;
-    for(uint64_t n:records){std::string term,body;if(!d.article(n,term,body))continue;if(!found)word=term;if(html.size()+body.size()>articleLimit)break;if(found)html+="<hr/>";html+=body;found=true;}
+    return variants;
+}
+bool Dictionary::Impl::lookup(const std::string &query,bool exact,std::string &word,std::string &html,
+                              std::vector<Suggestion> *suggestions, unsigned limit) {
+    auto &d=*this;
+    if (suggestions) suggestions->clear();
+    if (!d.failure.empty() || query.empty() || query.size() > 1024) return false;
+    auto variants = caseVariants(query);
+    std::set<uint64_t> records;
+    const uint64_t noHeadword = d.index.size();
+    uint64_t headword = noHeadword;
+    for (auto &variant : variants) {
+        locate(variant);
+        const std::string &text = variant.text;
+        bool sameCase = false;
+        uint64_t n = variant.firstWord;
+        for (unsigned count = 0; n < d.index.size() && count < 64; ++n, ++count) {
+            const char *term = d.index.at(n).word;
+            if (ci(term, text.c_str()) != 0)
+                break;
+            if (headword == noHeadword)
+                headword = n;
+            if (!sameCase && text == term) {
+                headword = n;
+                sameCase = true;
+            }
+            records.insert(n);
+        }
+        if (d.hasSyn) {
+            n = variant.firstSynonym;
+            for (unsigned count = 0; n < d.syn.size() && count < 64; ++n, ++count) {
+                auto entry = d.syn.at(n);
+                if (ci(entry.word, text.c_str()) != 0)
+                    break;
+                records.insert(entry.offset);
+            }
+        }
+        if (!records.empty())
+            break;
+    }
+    if (records.empty() && !exact) {
+        uint64_t n = variants.front().firstWord;
+        if (n < d.index.size())
+            records.insert(n);
+    }
+    // An inflection can also be the headword of a separate article.
+    std::vector<uint64_t> ordered(records.begin(), records.end());
+    auto primary = std::find(ordered.begin(), ordered.end(), headword);
+    if (primary != ordered.end())
+        std::rotate(ordered.begin(), primary, primary + 1);
+    html.clear();
+    bool found = false;
+    for (uint64_t n : ordered) {
+        std::string term, body;
+        if (!d.article(n, term, body))
+            continue;
+        if (!found)
+            word = term;
+        if (html.size() + body.size() > articleLimit)
+            break;
+        if (found)
+            html += "<hr/>";
+        html += body;
+        found = true;
+    }
+    if (found && headword != noHeadword && word == d.index.at(headword).word)
+        d.cursor = headword;
     if(found&&html.empty())html="<p>This entry contains no displayable text.</p>";
+    if (!found && suggestions && limit)
+        *suggestions = suggest(variants, limit);
     return found;
+}
+
+std::vector<Suggestion> Dictionary::Impl::suggest(std::vector<QueryVariant> &variants, unsigned limit) {
+    std::vector<Suggestion> matches;
+    auto &d = *this;
+    const auto cursor = d.cursor;
+    std::vector<lString32> seen;
+    auto collect = [&](const Index &index, bool synonyms) {
+        for (auto &variant : variants) {
+            if (matches.size() >= limit) break;
+            locate(variant);
+            uint64_t n = synonyms ? variant.firstSynonym : variant.firstWord;
+            for (unsigned scanned = 0; n < index.size() && scanned < 64 && matches.size() < limit; ++n, ++scanned) {
+                auto entry = index.at(n);
+                if (ci(entry.word, variant.text.c_str(), true) != 0)
+                    break;
+                uint64_t record = synonyms ? entry.offset : n;
+                lString32 key = Utf8ToUnicode(d.index.at(record).word);
+                key.lowercase();
+                if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
+                Suggestion suggestion;
+                if (d.article(record, suggestion.word, suggestion.definition)) {
+                    suggestion.match = entry.word;
+                    seen.push_back(key);
+                    matches.push_back(std::move(suggestion));
+                }
+            }
+        }
+    };
+    collect(d.index, false);
+    if (d.hasSyn && matches.size() < limit)
+        collect(d.syn, true);
+    d.cursor = cursor;
+    return matches;
+}
+bool Dictionary::lookup(const std::string &query, bool exact, std::string &word, std::string &html) {
+    return impl->lookup(query, exact, word, html, nullptr, 0);
+}
+bool Dictionary::lookupWithSuggestions(const std::string &query, std::string &word, std::string &html,
+                                       std::vector<Suggestion> &suggestions, unsigned limit) {
+    return impl->lookup(query, true, word, html, &suggestions, limit);
+}
+std::vector<Suggestion> Dictionary::suggest(const std::string &query, unsigned limit) {
+    if (!impl->failure.empty() || !limit || query.empty() || query.size() > 1024)
+        return {};
+    auto variants = caseVariants(query);
+    return impl->suggest(variants, limit);
 }
 bool Dictionary::move(int direction,std::string &word,std::string &html) {
     auto &d=*impl;if(!d.failure.empty()||(direction<0&&!d.cursor)||(direction>0&&d.cursor+1>=d.index.size()))return false;
