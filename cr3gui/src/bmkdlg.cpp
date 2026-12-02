@@ -33,7 +33,7 @@ void CRBookmarkMenuItem::Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin,
     if (_menu && _menu->isSettingsEditor()) {
         _label = lString32(_("Page $1 ($2%)"));
         _label.replaceIntParam(1, _page + 1);
-        _label.replaceParam(2, lString32::itoa(_bookmark->getPercent()/100));
+        _label.replaceIntParam(2, _bookmark->getPercent() / 100);
         _label << "  " << _bookmark->getTitleText();
         _menu->drawSettingsItem(*this, buf, rc, selected);
         return;
@@ -54,7 +54,7 @@ void CRBookmarkMenuItem::Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin,
     }
     lString32 postext(_("Page $1 ($2%)"));
     postext.replaceIntParam(1, _page+1);
-    postext.replaceParam(2, lString32::itoa( _bookmark->getPercent()/100 ) << "." << fmt::decimal(_bookmark->getPercent()%100));
+    postext.replaceIntParam(2, _bookmark->getPercent() / 100);
     postext << "  " << _bookmark->getTitleText();
     skin->drawText( buf, posRect, postext );
     if ( !text.empty() )

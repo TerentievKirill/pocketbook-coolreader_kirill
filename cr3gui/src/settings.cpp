@@ -31,6 +31,7 @@
 #endif
 #ifdef POCKETBOOK_FW6
 #include "pb_file_associations.h"
+#include "pb_ui_language.h"
 #endif
 
 #include <cri18n.h>
@@ -1004,11 +1005,11 @@ void CRSettingsMenu::createStyleMenuItems(CRMenu * menu, LVFontRef valueFont, co
         {_("1.5 of line height"), "margin-left: 1.5em"},
         {_("2 of line height"), "margin-left: 2em"},
         {_("4 of line height"), "margin-left: 4em"},
-        {_("5% of line width"), "margin-left: 5%"},
-        {_("10% of line width"), "margin-left: 10%"},
-        {_("15% of line width"), "margin-left: 15%"},
-        {_("20% of line width"), "margin-left: 20%"},
-        {_("30% of line width"), "margin-left: 30%"},
+        {/* xgettext:no-c-format */ _("5% of line width"), "margin-left: 5%"},
+        {/* xgettext:no-c-format */ _("10% of line width"), "margin-left: 10%"},
+        {/* xgettext:no-c-format */ _("15% of line width"), "margin-left: 15%"},
+        {/* xgettext:no-c-format */ _("20% of line width"), "margin-left: 20%"},
+        {/* xgettext:no-c-format */ _("30% of line width"), "margin-left: 30%"},
         {NULL, NULL}
     };
 
@@ -1020,11 +1021,11 @@ void CRSettingsMenu::createStyleMenuItems(CRMenu * menu, LVFontRef valueFont, co
         {_("1.5 of line height"), "margin-right: 1.5em"},
         {_("2 of line height"), "margin-right: 2em"},
         {_("4 of line height"), "margin-right: 4em"},
-        {_("5% of line width"), "margin-right: 5%"},
-        {_("10% of line width"), "margin-right: 10%"},
-        {_("15% of line width"), "margin-right: 15%"},
-        {_("20% of line width"), "margin-right: 20%"},
-        {_("30% of line width"), "margin-right: 30%"},
+        {/* xgettext:no-c-format */ _("5% of line width"), "margin-right: 5%"},
+        {/* xgettext:no-c-format */ _("10% of line width"), "margin-right: 10%"},
+        {/* xgettext:no-c-format */ _("15% of line width"), "margin-right: 15%"},
+        {/* xgettext:no-c-format */ _("20% of line width"), "margin-right: 20%"},
+        {/* xgettext:no-c-format */ _("30% of line width"), "margin-right: 30%"},
         {NULL, NULL}
     };
     createStyleMenuItem(menu, valueFont, _("Text alignment"), "cr3_style_text_align",
@@ -2120,6 +2121,18 @@ CRSettingsMenu::CRSettingsMenu( CRGUIWindowManager * wm, CRPropRef newProps, int
     mainMenu->addItem(pageMenu);
     mainMenu->addItem(screenMenu);
     if (controlSettingsMenu) mainMenu->addItem(controlSettingsMenu);
+#ifdef POCKETBOOK_FW6
+    props->setStringDef(pbuilanguage::property,
+        pbuilanguage::readPreference(pbuilanguage::preferencePath(STATEPATH)).c_str());
+    item_def_t languages[sizeof(pbuilanguage::choices) / sizeof(pbuilanguage::choices[0]) + 2] = {
+        {_("Device language"), pbuilanguage::system},
+    };
+    int languageIndex = 1;
+    for (const auto &language : pbuilanguage::choices)
+        languages[languageIndex++] = {language.name, language.code};
+    createSettingsMenuItem(mainMenu, _menuItemId++, _("Interface language"), "",
+                           valueFont, pbuilanguage::property, languages);
+#endif
     mainMenu->addItem(advancedMenu);
 #ifdef POCKETBOOK_FW6
     mainMenu->addItem(new CRDefaultReaderMenu(mainMenu, _menuItemId++, valueFont));

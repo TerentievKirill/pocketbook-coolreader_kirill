@@ -56,7 +56,7 @@ network/UI callbacks; physical-reader Wi-Fi and touch testing remain separate.
 
 Build families are declared in `config/targets/*.json`: `pb632-fw6` retains the
 Touch HD 3 configuration; `pocketbook-armv7-softfp` produces one experimental
-shared package for five known models with separately pinned validation firmware. See
+shared package for six known models with separately pinned validation firmware. See
 [device candidates and admission checks](DEVICE-SUPPORT.md) for expansion status.
 
 ```sh
@@ -263,10 +263,12 @@ OTA dismissal restores the visible menu without changing its page or selection.
 
 ## Reading performance candidate
 
-FW6 builds prepare the next page after 350 ms of inactivity following a screen
-paint or handled event. The weak timer runs once, on the UI thread, and skips
-background tasks, standby, native dialogs and menus. It uses the existing
-two-image cache, without increasing its capacity or enabling engine threads.
+FW6 builds prepare a neighboring page after 150 ms of inactivity following a
+screen paint or handled event. They prioritize the latest reading direction
+and wait another 350 ms after preparing that page before preparing the other
+neighbor. The weak timer prepares at most one page per callback on the UI
+thread and skips background tasks, standby, native dialogs and menus. It uses
+the existing nearby-page cache.
 Only an already painted single-page layout is eligible; scroll/two-page modes
 and the final page are skipped. Layout, selection and settings changes retain
 the engine's existing cache invalidation. Speculative work can still delay an

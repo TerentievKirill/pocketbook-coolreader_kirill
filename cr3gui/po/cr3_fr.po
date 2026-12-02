@@ -501,11 +501,11 @@ msgstr "Grand retrait droit"
 
 #: ../src/settings.cpp:844
 msgid "Small outdent"
-msgstr "Léger retrait droit"
+msgstr "Petit retrait négatif"
 
 #: ../src/settings.cpp:845
 msgid "Big outdent"
-msgstr "Grand retrait gauche"
+msgstr "Grand retrait négatif"
 
 #: ../src/settings.cpp:851
 msgid "[Default sans-serif font]"
@@ -594,7 +594,7 @@ msgstr "Souligner"
 
 #: ../src/settings.cpp:922
 msgid "Line through"
-msgstr "Ligne au travers"
+msgstr "Barré"
 
 #: ../src/settings.cpp:923
 msgid "Overline"
@@ -874,71 +874,71 @@ msgstr "Ne pas utiliser de mises à jour rapides"
 
 #: ../src/settings.cpp:1299
 msgid "Full updates every 2 pages"
-msgstr "Mise à jour complète toutes les 2 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 2 pages"
 
 #: ../src/settings.cpp:1300
 msgid "Full updates every 3 pages"
-msgstr "Mise à jour complète toutes les 3 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 3 pages"
 
 #: ../src/settings.cpp:1301
 msgid "Full updates every 4 pages"
-msgstr "Mise à jour complète toutes les 4 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 4 pages"
 
 #: ../src/settings.cpp:1302
 msgid "Full updates every 5 pages"
-msgstr "Mise à jour complète toutes les 5 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 5 pages"
 
 #: ../src/settings.cpp:1303
 msgid "Full updates every 6 pages"
-msgstr "Mise à jour complète toutes les 6 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 6 pages"
 
 #: ../src/settings.cpp:1304
 msgid "Full updates every 7 pages"
-msgstr "Mise à jour complète toutes les 7 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 7 pages"
 
 #: ../src/settings.cpp:1305
 msgid "Full updates every 8 pages"
-msgstr "Mise à jour complète toutes les 8 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 8 pages"
 
 #: ../src/settings.cpp:1306
 msgid "Full updates every 9 pages"
-msgstr "Mise à jour complète toutes les 9 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 9 pages"
 
 #: ../src/settings.cpp:1307
 msgid "Full updates every 10 pages"
-msgstr "Mise à jour complète toutes les 10 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 10 pages"
 
 #: ../src/settings.cpp:1308
 msgid "Full updates every 14 pages"
-msgstr "Mise à jour complète toutes les 14 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 14 pages"
 
 #: ../src/settings.cpp:1309
 msgid "Full updates every 20 pages"
-msgstr "Mise à jour complète toutes les 20 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 20 pages"
 
 #: ../src/settings.cpp:1310
 msgid "Full updates every 25 pages"
-msgstr "Mise à jour complète toutes les 25 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 25 pages"
 
 #: ../src/settings.cpp:1311
 msgid "Full updates every 30 pages"
-msgstr "Mise à jour complète toutes les 30 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 30 pages"
 
 #: ../src/settings.cpp:1312
 msgid "Full updates every 35 pages"
-msgstr "Mise à jour complète toutes les 35 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 35 pages"
 
 #: ../src/settings.cpp:1313
 msgid "Full updates every 40 pages"
-msgstr "Mise à jour complète toutes les 40 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 40 pages"
 
 #: ../src/settings.cpp:1314
 msgid "Full updates every 45 pages"
-msgstr "Mise à jour complète toutes les 45 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 45 pages"
 
 #: ../src/settings.cpp:1315
 msgid "Full updates every 50 pages"
-msgstr "Mise à jour complète toutes les 50 pages"
+msgstr "Rafraîchissement complet de l’écran toutes les 50 pages"
 
 #: ../src/settings.cpp:1320
 msgid "Turbo mode disabled"
@@ -1195,7 +1195,7 @@ msgstr "Épaississement police "
 
 #: ../src/settings.cpp:1568
 msgid "Tracking"
-msgstr "Traçage"
+msgstr "Espacement des caractères"
 
 #: ../src/settings.cpp:1570
 msgid "Font Gamma"
@@ -1207,7 +1207,7 @@ msgstr "Polices contenues dans le document"
 
 #: ../src/settings.cpp:1575
 msgid "Fallback font face"
-msgstr "Repli de la police"
+msgstr "Police de secours"
 
 #: ../src/settings.cpp:1581
 msgid "Formatting settings"
@@ -1933,3 +1933,798 @@ msgstr "Thème système customisé appliqué. CR3 va redémarrer."
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
 msgstr "Thème système par défaut restauré. CR3 va redémarrer."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Tous les formats pris en charge"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Choisir les formats à ouvrir avec CoolReader"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "CoolReader est déjà le lecteur par défaut pour les formats sélectionnés."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "CoolReader est désormais le lecteur par défaut pour les formats sélectionnés."
+
+msgid "Could not save file associations."
+msgstr "Impossible d’enregistrer les associations de fichiers."
+
+msgid "Default reader"
+msgstr "Lecteur par défaut"
+
+msgid "Dictionary toolbar"
+msgstr "Barre d’outils du dictionnaire"
+
+msgid "Download $1"
+msgstr "Télécharger $1"
+
+msgid "Edit word"
+msgstr "Modifier le mot"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket et Palm"
+
+msgid "Office documents"
+msgstr "Documents bureautiques"
+
+msgid "Plain text"
+msgstr "Texte brut"
+
+msgid "Suggested for this book"
+msgstr "Suggéré pour ce livre"
+
+msgid "Try $1"
+msgstr "Essayer $1"
+
+msgid "Web and help"
+msgstr "Web et aide"
+
+msgid "French dictionaries"
+msgstr "Dictionnaires de français"
+
+msgid "German dictionaries"
+msgstr "Dictionnaires d’allemand"
+
+msgid "Polish dictionaries"
+msgstr "Dictionnaires de polonais"
+
+msgid "Spanish dictionaries"
+msgstr "Dictionnaires d’espagnol"
+
+msgid "French definitions"
+msgstr "Définitions en français"
+
+msgid "German definitions"
+msgstr "Définitions en allemand"
+
+msgid "Polish definitions"
+msgstr "Définitions en polonais"
+
+msgid "Spanish definitions"
+msgstr "Définitions en espagnol"
+
+msgid "English → French"
+msgstr "Anglais → français"
+
+msgid "English → German"
+msgstr "Anglais → allemand"
+
+msgid "English → Polish"
+msgstr "Anglais → polonais"
+
+msgid "English → Spanish"
+msgstr "Anglais → espagnol"
+
+msgid "French → English"
+msgstr "Français → anglais"
+
+msgid "German → English"
+msgstr "Allemand → anglais"
+
+msgid "Polish → English"
+msgstr "Polonais → anglais"
+
+msgid "Spanish → English"
+msgstr "Espagnol → anglais"
+
+msgid "Refresh, orientation and status line"
+msgstr "Rafraîchissement, orientation et barre d’état"
+
+msgid "Show frontlight brightness"
+msgstr "Afficher la luminosité de l’éclairage frontal"
+
+msgid "Show frontlight icon"
+msgstr "Afficher l’icône de l’éclairage frontal"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Afficher la température de couleur de l’éclairage frontal (%)"
+
+msgid "Screen & sleep"
+msgstr "Écran et veille"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Dictionaries"
+msgstr "Dictionnaires"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Entries"
+msgstr "Entrées"
+
+msgid "Installed"
+msgstr "Installé"
+
+msgid "Pick word"
+msgstr "Choisir un mot"
+
+msgid ""
+"\n"
+"Firmware: "
+msgstr ""
+"\n"
+"Firmware: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"La version installée reste inchangée."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Un fichier de dictionnaire est trop gros pour ce lecteur."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr ""
+"Un dictionnaire avec ce nom existe déjà. Votre fichier existant a été "
+"conservé."
+
+msgid "About & updates"
+msgstr "À propos et mises à jour"
+
+msgid "About CoolReader"
+msgstr "À propos de CoolReader"
+
+msgid "Additional reader action"
+msgstr "Autre commande de lecture"
+
+msgid "Advanced"
+msgstr "Avancé"
+
+msgid "An insecure update URL was rejected."
+msgstr "Une URL de mise à jour non sécurisée a été rejetée."
+
+msgid "Book and application information"
+msgstr "Informations sur les livres et les applications"
+
+msgid "Button shortcuts"
+msgstr "Raccourcis de boutons"
+
+msgid "Buttons, taps and gestures"
+msgstr "Boutons, touches et gestes"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Changes apply on Done"
+msgstr "Les modifications s'appliquent le 1er janvier 2019"
+
+msgid "Check for updates"
+msgstr "Rechercher des mises à jour"
+
+msgid "Check for updates automatically"
+msgstr "Rechercher automatiquement des mises à jour"
+
+msgid "Checking and installing..."
+msgstr "Vérification et installation..."
+
+msgid "Checking for updates..."
+msgstr "Recherche de mises à jour..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"La somme de contrôle ne correspond pas. Le téléchargement est peut-être "
+"corrompu. Réessayez."
+
+msgid "Choose an action"
+msgstr "Choisir une action"
+
+msgid "Choose dictionary"
+msgstr "Choisir un dictionnaire"
+
+msgid "Connecting to the download server..."
+msgstr "Connexion au serveur de téléchargement..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader OTA Mise à jour"
+
+msgid "Could not check for updates."
+msgstr "Impossible de vérifier les mises à jour."
+
+msgid "Could not check for updates.\n"
+msgstr "Impossible de vérifier les mises à jour.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Impossible d'effacer le téléchargement non terminé. Vérifiez le stockage du "
+"lecteur."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Impossible de terminer le téléchargement sécurisé. Vérifiez votre connexion "
+"et réessayez."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Impossible de créer les fichiers temporaires. Vérifiez l’espace libre et "
+"l’accès au stockage USB."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr ""
+"Impossible de créer des dossiers de préparation. Vérifiez le stockage libre."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr ""
+"Impossible de créer le dossier du dictionnaire. Vérifiez le stockage du "
+"lecteur."
+
+msgid "Could not download the dictionary."
+msgstr "Impossible de télécharger le dictionnaire."
+
+msgid "Could not download the update."
+msgstr "Impossible de télécharger la mise à jour."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Impossible de terminer l'installation du dictionnaire."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Impossible de terminer l'installation du dictionnaire. Vérifiez le stockage "
+"du lecteur et réessayez."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Impossible de terminer l'enregistrement des fichiers du dictionnaire."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"Impossible de terminer l'enregistrement du téléchargement. Vérifiez le "
+"stockage disponible."
+
+msgid "Could not initialize the network connection."
+msgstr "Impossible d'initialiser la connexion réseau."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Impossible de préparer le dossier du dictionnaire."
+
+msgid "Could not read the downloaded package."
+msgstr "Impossible de lire le paquet téléchargé."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr ""
+"Impossible d'enregistrer les fichiers de dictionnaire. Vérifiez le stockage "
+"du lecteur."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"Impossible d'enregistrer la position de lecture et les signets. Les "
+"modifications peuvent être perdues."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Impossible d'enregistrer les paramètres. Les modifications peuvent être "
+"perdues lorsque CoolReader se ferme."
+
+msgid "Could not save staging files. Check free storage."
+msgstr ""
+"Impossible d'enregistrer les fichiers de préparation. Vérifiez le stockage "
+"libre."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"Impossible d'enregistrer le téléchargement. Vérifiez l'espace de stockage "
+"disponible et l'accès au stockage."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Impossible d’enregistrer la mise à jour préparée. Vérifiez l’espace disponible.\n"
+"La version installée reste inchangée."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr ""
+"Impossible de planifier le redémarrage. Redémarrer CoolReader manuellement."
+
+msgid "Could not start the download.\n"
+msgstr "Impossible de démarrer le téléchargement.\n"
+
+msgid "Could not start the network connection."
+msgstr "Impossible de démarrer la connexion réseau."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Impossible de décompresser ou d'enregistrer la mise à jour. Vérifiez le "
+"stockage disponible et réessayez de télécharger."
+
+msgid "Could not unpack the dictionary."
+msgstr "Impossible de décompresser le dictionnaire."
+
+msgid "Could not write staging files. Check free storage."
+msgstr ""
+"Impossible d'écrire les fichiers de préparation. Vérifiez le stockage libre."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Impossible de se connecter à Wi-Fi. Vérifiez les paramètres réseau du "
+"lecteur et réessayez."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"Impossible de se connecter à Wi-Fi. Le dictionnaire est toujours disponible "
+"hors ligne."
+
+msgid "Couldn't find the browser binary @"
+msgstr "Impossible de trouver l'exécutable du navigateur à @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "Impossible de trouver l'exécutable front light à @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "Impossible de trouver l'exécutable réseau à @"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"Vous n'avez pas pu ouvrir le navigateur PocketBook. votre dictionnaire est "
+"encore ouvert; veuillez essayer à nouveau."
+
+msgid "Czech definitions"
+msgstr "Définitions en tchèque"
+
+msgid "Czech dictionaries"
+msgstr "Dictionnaires de tchèque"
+
+msgid "Czech → English"
+msgstr "Tchèque → anglais"
+
+msgid "Czech → Russian"
+msgstr "Tchèque → russe"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Le dictionnaire est installé. Ouvrez « Dictionnaire », puis touchez son nom "
+"en haut pour le sélectionner. Il est inutile de redémarrer."
+
+msgid "Done applies changes"
+msgstr "Done applique les modifications"
+
+msgid "Download cancelled."
+msgstr "Téléchargement annulé."
+
+msgid "Download dictionary"
+msgstr "Télécharger un dictionnaire"
+
+msgid "Downloading $1: $2 KB"
+msgstr "Téléchargement de $1: $2"
+
+msgid "Downloads install immediately"
+msgstr "Les dictionnaires s’installent dès la fin du téléchargement"
+
+msgid "Empty TOC"
+msgstr "La table des matières est vide"
+
+msgid "English definitions"
+msgstr "Définitions en anglais"
+
+msgid "English dictionaries"
+msgstr "Dictionnaires d’anglais"
+
+msgid "English → Czech"
+msgstr "Anglais → tchèque"
+
+msgid "English → Russian"
+msgstr "Anglais → russe"
+
+msgid "Enter a page number"
+msgstr "Entrez le numéro de page"
+
+msgid "Extra bold"
+msgstr "Extra-gras"
+
+msgid "Extra heavy"
+msgstr "Extra-noir"
+
+msgid "Find text in this book"
+msgstr "Rechercher du texte dans ce livre"
+
+msgid "Font & text"
+msgstr "Police et texte"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Taille, poids et espacement de la police"
+
+msgid "Font sample"
+msgstr "Aperçu de la police"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Échantillon de police (à l'échelle)"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Police, mise en page, contrôles et dictionnaires"
+
+msgid "For other PocketBook apps too"
+msgstr "Aussi pour les autres applications de PocketBook"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Téléchargement gratuit. Connectez-vous au Wi-Fi pour installer le "
+"dictionnaire. Vous pourrez ensuite l’utiliser hors ligne."
+
+msgid "Free downloads · use offline"
+msgstr "Téléchargements gratuits · utilisation hors ligne"
+
+msgid "Free · works offline"
+msgstr "Gratuit · fonctionne hors ligne"
+
+msgid "Get dictionaries"
+msgstr "Télécharger des dictionnaires"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Noir"
+
+msgid "Help with reading and controls"
+msgstr "Aide à la lecture et aux contrôles"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Version installée : $1\n"
+"Version disponible : $2\n"
+"Télécharger cette mise à jour ? Vos réglages et votre historique de lecture seront conservés. Une fois la mise à jour vérifiée, vous pourrez choisir quand redémarrer."
+
+msgid "Jump to a chapter"
+msgstr "Aller à un chapitre"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Conservez une copie préparée pour la prochaine séance de lecture"
+
+msgid "Later"
+msgstr "Plus tard"
+
+msgid "Line spacing"
+msgstr "Interligne"
+
+msgid "Look up a word"
+msgstr "Recherchez un mot"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Marges, césure et notes de bas de page"
+
+msgid "Mark the current page"
+msgstr "Marquer la page en cours"
+
+msgid "Medium"
+msgstr "Graisse moyenne"
+
+msgid "More tools"
+msgstr "Plus d’outils"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Aucun dictionnaire utilisable n’est disponible. Touchez le nom du "
+"dictionnaire ci-dessus, puis choisissez « Télécharger des dictionnaires »."
+
+msgid "No book to open!"
+msgstr "Pas de livre à ouvrir !"
+
+msgid "No dictionaries installed."
+msgstr "Aucun dictionnaire installé."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Aucune mise à jour pour ce modèle, micrologiciel ou canal.\n"
+"Modèle : "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr ""
+"Pas assez d'espace de stockage libre pour décompresser ce dictionnaire."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Stockage insuffisant. Libérez de l'espace sur le lecteur et réessayez."
+
+msgid "Notes and highlights"
+msgstr "Notes et surlignages"
+
+msgid "Offline"
+msgstr "Hors ligne"
+
+msgid "Page layout"
+msgstr "Mise en page"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Pages, notes, livres récents et aide"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook maison"
+
+msgid "PocketBook versions"
+msgstr "Versions pour PocketBook"
+
+msgid "Prepare book for faster opening"
+msgstr "Préparer le livre pour une ouverture plus rapide"
+
+msgid "Read"
+msgstr "Lire"
+
+msgid "Reader defaults"
+msgstr "Réglages par défaut du lecteur"
+
+msgid "Reader menu"
+msgstr "Menu de lecture"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Le dictionnaire est disponible hors ligne. Ouvrez « Dictionnaire », puis "
+"touchez son nom en haut pour le sélectionner."
+
+msgid "Recent books"
+msgstr "Les livres récents"
+
+msgid "Rendering, document styles and cache"
+msgstr "Rendu, styles de document et cache"
+
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+msgid "Return to a saved place"
+msgstr "Retour à un endroit enregistré"
+
+msgid "Return to the device library"
+msgstr "Revenir à la bibliothèque de l’appareil"
+
+msgid "Review saved passages"
+msgstr "Réviser les passages sauvegardés"
+
+msgid "Russian definitions"
+msgstr "Définitions en russe"
+
+msgid "Russian dictionaries"
+msgstr "Dictionnaires de russe"
+
+msgid "Russian → Czech"
+msgstr "Russe → tchèque"
+
+msgid "Russian → English"
+msgstr "Russe → anglais"
+
+msgid "Save a bookmark"
+msgstr "Enregistrer un signet"
+
+msgid "Save a passage from this page"
+msgstr "Enregistrer un passage de cette page"
+
+msgid "Save reading progress"
+msgstr "Enregistrer la progression de lecture"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Enregistrer le lieu actuel et les signets maintenant"
+
+msgid "See the current button assignments"
+msgstr "Voir les affectations de boutons actuelles"
+
+msgid "Select a word to look up first."
+msgstr "Sélectionnez un mot à rechercher en premier."
+
+msgid "Selected"
+msgstr "Sélectionné"
+
+msgid "Semi-bold"
+msgstr "Demi-gras"
+
+msgid "Slightly heavier"
+msgstr "Un peu plus gras"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Basculer vers un livre récemment ouvert"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Touchez le nom du dictionnaire ci-dessus, puis choisissez « Télécharger des "
+"dictionnaires ». Les téléchargements sont gratuits et les dictionnaires "
+"fonctionnent hors ligne."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "Le navigateur PocketBook n'est pas disponible sur cet appareil."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "L'archive doit contenir un dictionnaire StarDict complet."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "L'archive du dictionnaire contient un nom de fichier non sécurisé."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "L'archive du dictionnaire contient des noms de fichier en conflit."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr ""
+"L'archive du dictionnaire est incomplète ou n'a pas pu être enregistrée."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr ""
+"Le téléchargement du dictionnaire n'a pas pu être vérifié. Veuillez "
+"réessayer."
+
+msgid "The dictionary download is larger than expected."
+msgstr "Le téléchargement du dictionnaire est plus important que prévu."
+
+msgid "The downloaded file could not be checked."
+msgstr "Le fichier téléchargé n'a pas pu être vérifié."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "Le package téléchargé est pour une version différente ou incomplet."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr ""
+"Le package téléchargé n'est pas compatible avec ce lecteur et son "
+"micrologiciel."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr "La demande réseau a échoué. Vérifiez votre connexion et réessayez."
+
+msgid "The server response exceeds the permitted size."
+msgstr "La réponse du serveur dépasse la taille autorisée."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "Le dictionnaire décompressé est trop volumineux pour ce lecteur."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr ""
+"L'archive de mise à jour est invalide ou contient des chemins d'accès non "
+"sécurisés."
+
+msgid "The update server returned HTTP "
+msgstr "Le serveur de mise à jour a renvoyé HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"Le serveur a renvoyé des informations de version invalides ou n’a proposé "
+"aucune mise à jour compatible avec cette liseuse. Réessayez plus tard."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr ""
+"Ce dictionnaire StarDict est incomplet ou utilise un format non pris en "
+"charge."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Ce téléchargement StarDict n'est pas une archive ZIP prise en charge."
+
+msgid "This book"
+msgstr "Ce livre"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr ""
+"Ce dictionnaire est déjà installé. Votre fichier existant a été conservé."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr ""
+"Ce dictionnaire est déjà installé. Vos fichiers existants ont été conservés."
+
+msgid "Ukrainian definitions"
+msgstr "Définitions en ukrainien"
+
+msgid "Ukrainian dictionaries"
+msgstr "Dictionnaires d’ukrainien"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Modèle inconnu ou API de micrologiciel non prise en charge. Voir le guide "
+"inclus."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "La mise à jour a été annulée. La version installée reste inchangée."
+
+msgid "User manual"
+msgstr "Manuel d'utilisation"
+
+msgid "Verifying and preparing the update..."
+msgstr "Vérification et préparation de la mise à jour..."
+
+msgid "Version"
+msgstr "Version"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"La version $1 a été vérifiée et est prête à être installée.\n"
+"Choisissez « Redémarrer maintenant » pour l’installer maintenant ou « Plus tard » pour l’installer au prochain démarrage de CoolReader."
+
+msgid "Version and software updates"
+msgstr "Version et mises à jour logicielles"
+
+msgid "Web lookup"
+msgstr "Recherchez sur le web"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Mot introuvable."
+
+msgid "You have the latest version ($1)."
+msgstr "Vous disposez de la dernière version ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Césure automatique des mots]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Utilisez uniquement des traits d'union souples]"
+
+msgid "Interface language"
+msgstr "Langue de l’interface"
+
+msgid "Device language"
+msgstr "Langue de l’appareil"
+
+msgid "Could not change the interface language."
+msgstr "Impossible de changer la langue de l’interface."

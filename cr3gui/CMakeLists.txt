@@ -1,4 +1,4 @@
-set(CR3_RELEASE_VERSION "1.0.10" CACHE STRING "Stable OTA version (SemVer)")
+set(CR3_RELEASE_VERSION "1.0.11" CACHE STRING "Stable OTA version (SemVer)")
 if(NOT CR3_RELEASE_VERSION MATCHES "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
     message(FATAL_ERROR "CR3_RELEASE_VERSION must be MAJOR.MINOR.PATCH")
 endif()
@@ -78,7 +78,8 @@ endif()
 file(GLOB CR3_TRANSLATION_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
 set(CR3_TRANSLATION_SOURCES ${CR3_SOURCES} ${CR3_TRANSLATION_HEADERS}
     ${CMAKE_SOURCE_DIR}/crengine/src/crgui.cpp
-    ${CMAKE_SOURCE_DIR}/crengine/src/hyphman.cpp)
+    ${CMAKE_SOURCE_DIR}/crengine/src/hyphman.cpp
+    ${CMAKE_SOURCE_DIR}/crengine/src/pocketbook_compat.cpp)
 KWWidgets_CREATE_GETTEXT_TARGETS(
     DOMAIN_NAME "cr3"
     LOCALE_LIST "${LANGUAGES}"

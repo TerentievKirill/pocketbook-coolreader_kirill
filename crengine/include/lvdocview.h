@@ -479,6 +479,7 @@ private:
     /// format of document from cache is known
     virtual void OnCacheFileFormatDetected( doc_format_t fmt );
     void insertBookmarkPercentInfo(int start_page, int end_y, int percent);
+    int getChapterPagesRemaining(int pageIndex, int pageCount);
 
     void updateDocStyleSheet();
 

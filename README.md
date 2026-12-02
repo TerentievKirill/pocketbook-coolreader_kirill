@@ -8,15 +8,15 @@ with adjustable fonts and page layouts, bookmarks, offline StarDict dictionaries
 and Wi-Fi updates. This fork supports compatible firmware on Touch HD 3, Verse, Verse
 Pro, Era and InkPad 4; see the compatibility and testing details below.
 
-[Downloads](https://readertools.eu/coolreader/downloads/) · [Installation](https://readertools.eu/coolreader/installation/) · [Manual](https://readertools.eu/coolreader/manual/) · [Release 1.0.10](https://github.com/dderugin/pocketbook-coolreader/releases/tag/v1.0.10)
+[Downloads](https://readertools.eu/coolreader/downloads/) · [Installation](https://readertools.eu/coolreader/installation/) · [Manual](https://readertools.eu/coolreader/manual/) · [Release 1.0.11](https://github.com/dderugin/pocketbook-coolreader/releases/tag/v1.0.11)
 
-Release **1.0.10** adds 12 dictionary downloads, remembers the dictionary for each
-book and offers useful actions when a lookup has no match. Long definitions
-scroll in the dictionary window, and the optional web toolbar is off by default.
-In-book search keeps its match-navigation controls visible. See the [release notes](docs/releases/1.0.10.md).
+Release **1.0.11** adds a language picker in Settings, completes the shipped
+interface translations, and fixes the chapter countdown and battery display.
+InkPad Color 3 firmware passes the shared package's software checks.
+See the [release notes](docs/releases/1.0.11.md).
 
-It provides one shared ARMv7 Linux executable and install ZIP for
-22 Linux model profiles, including the five firmware-qualified models below.
+The shared ARMv7 Linux executable and install ZIP cover
+22 Linux model profiles, including the six firmware-qualified models below.
 The additional profiles are experimental and share the OTA channel; see the
 [expanded device list and limits](DEVICE-SUPPORT.md#expanded-linux-device-profiles).
 Firmware snapshots used for verification:
@@ -28,6 +28,7 @@ Firmware snapshots used for verification:
 | Verse Pro / PB634 | U634.6.10.3425 |
 | Era / PB700 | U700.6.10.3209 |
 | InkPad 4 / PB743G | U743g.6.11.1683 |
+| InkPad Color 3 / PB743K3 | U743k3.6.10.2854 |
 
 Thirty-four ARM regression groups and thirteen
 software probes on each additional firmware pass; interactive hardware testing

@@ -30,6 +30,7 @@
 #include "pbcheckpoint.h"
 #include "lvperf.h"
 #include "pb_device_profile.h"
+#include "pb_ui_language.h"
 #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
 #include "pbquickmenu.h"
 #endif
@@ -137,6 +138,19 @@ std::clock_t last_drawTemporaryZoom;
 
 void setCustomSystemTheme();
 void removeCustomSystemTheme();
+
+static lString32 pocketBookManual(const lString8 &language)
+{
+    for (const lString8 &code : {language, lString8("en")}) {
+        const lString32 file = U"cr3-manual-" + Utf8ToUnicode(code) + U".fb2";
+        for (const char *directory : {USERDATA "/share/cr3/manual/", USERDATA2 "/share/cr3/manual/"}) {
+            const lString32 path = lString32(directory) + file;
+            if (LVFileExists(path))
+                return path;
+        }
+    }
+    return lString32::empty_str;
+}
 
 static const char *def_menutext[9] = {
     "@Goto_page", "@Exit", "@Search",
@@ -274,6 +288,8 @@ private :
     lString32 _fileName;
     int _keepOrientation;
     lString8  _lang;
+    lString8  _deviceLanguage;
+    lString8  _languagePreference;
     lString8  _pbDictionary;
     bool _ready_sent;
     bool createFile(char *fName);
@@ -289,6 +305,7 @@ public:
     void setFileName( lString32 fn) { _fileName = fn; }
     int getKeepOrientation() { return _keepOrientation; }
     const char *getLang() { return _lang.c_str(); }
+    bool setInterfaceLanguage(const lString8 &choice, bool save);
     const char *getDictionary() { return _pbDictionary.c_str(); }
     void saveState(int cpage, int npages);
 
@@ -339,14 +356,45 @@ CRPocketBookGlobals::CRPocketBookGlobals(char *fileName)
 #ifdef POCKETBOOK_FW6
     fprintf(stderr, "[cr3-fw6-r5] OpenConfig returned %p\n", (void *)gc);
 #endif
-    _lang = ReadString(gc, const_cast<char *>("language"), const_cast<char *>("en"));
-    CRLog::trace("language=%s", _lang.c_str());
-    if (_lang == "ua")
-        _lang = "uk";
-    crCurrentLang = lString32(_lang.c_str());
+    _deviceLanguage = pbuilanguage::deviceLanguage(
+        lString8(ReadString(gc, const_cast<char *>("language"), const_cast<char *>("en"))));
     _keepOrientation = ReadInt(gc, const_cast<char *>("keeporient"), 0);
     _pbDictionary = ReadString(gc, const_cast<char *>("dictionary"), const_cast<char *>(""));
     CloseConfig(gc);
+    setInterfaceLanguage(pbuilanguage::readPreference(pbuilanguage::preferencePath(STATEPATH)), false);
+}
+
+bool CRPocketBookGlobals::setInterfaceLanguage(const lString8 &choice, bool save)
+{
+    if (choice == _languagePreference)
+        return true;
+    if (choice != pbuilanguage::system && !pbuilanguage::supported(choice))
+        return false;
+
+    lString8 language = choice == pbuilanguage::system ? _deviceLanguage : choice;
+    const lString32 primary(USERDATA2 "/share/cr3/i18n/");
+    const lString32 fallback(USERDATA "/share/cr3/i18n/");
+    auto catalog = pbuilanguage::openCatalog(language, primary, fallback);
+    if (language != "en" && !catalog) {
+        if (save && choice != pbuilanguage::system)
+            return false;
+        if (language != _deviceLanguage) {
+            language = _deviceLanguage;
+            catalog = pbuilanguage::openCatalog(language, primary, fallback);
+        }
+        if (!catalog)
+            language = "en";
+    }
+    if (save && !pbuilanguage::savePreference(pbuilanguage::preferencePath(STATEPATH), choice))
+        return false;
+
+    _languagePreference = choice;
+    if (language != _lang) {
+        CRI18NTranslator::setTranslator(catalog.release());
+        _lang = language;
+        crCurrentLang = Utf8ToUnicode(_lang);
+    }
+    return true;
 }
 
 bool CRPocketBookGlobals::createFile(char *fName)
@@ -870,7 +918,10 @@ void CRPocketBookScreen::flush( bool full )
         return;
     }
     if ( !_front.isNull() && !_updateRect.isEmpty() && !full ) {
-        lvRect rc = pbSyncScreenRegion(*_canvas, *_front, _updateRect, _update_gray);
+        // The reading screen uses a soft or full refresh regardless of pixel shades.
+        const bool reading = main_win == CRPocketBookWindowManager::instance->getTopVisibleWindow();
+        lvRect rc = pbSyncScreenRegion(*_canvas, *_front, _updateRect, _update_gray,
+                                       !reading && !forcePartialBwUpdates);
         if ( rc.isEmpty() ) {
             // no actual changes
             _updateRect.clear();
@@ -1968,6 +2019,44 @@ private:
     bool m_saveForceSoft;
     bool m_bmFromSkin;
     lString32 m_link;
+#ifdef POCKETBOOK_FW6
+    void applyInterfaceLanguage()
+    {
+        lString32 choice;
+        if (_newProps.isNull() || !_newProps->getString(pbuilanguage::property, choice))
+            return;
+
+        // The settings editor stages this choice with the other settings, but
+        // the preference is shared by all books and saved separately.
+        CRPropRef interfaceProps = LVCreatePropsContainer();
+        interfaceProps->setString(pbuilanguage::property, choice);
+        _newProps = _newProps - interfaceProps;
+        if (!pbGlobals)
+            return;
+
+        const lString8 previous(pbGlobals->getLang());
+        if (!pbGlobals->setInterfaceLanguage(UnicodeToUtf8(choice), true)) {
+            Message(ICON_WARNING, "CoolReader", _("Could not change the interface language."), 3000);
+            return;
+        }
+        const lString8 current(pbGlobals->getLang());
+        if (previous == current)
+            return;
+
+        delete _dictDlg;
+        _dictDlg = nullptr;
+        if (m_bmFromSkin)
+            free(_bm3x3);
+        _bm3x3 = nullptr;
+        m_bmFromSkin = false;
+        _helpFile = pocketBookManual(current);
+        // Skin fonts are selected using the current language, including the
+        // Chinese fallback. Rebuild the skin before opening another menu.
+        const lString32 skin = _wm->getSkinFilePath();
+        if (!skin.empty())
+            _wm->loadSkin(skin);
+    }
+#endif
     void freeContents()
     {
         for (int i = 0; i < _tocLength; i++) {
@@ -2023,8 +2112,10 @@ protected:
             } else
                 _bm3x3 = GetResource(const_cast<char*>(PB_QUICK_MENU_BMP_ID), NULL);
 
-            if (_bm3x3 == NULL)
+            if (_bm3x3 == NULL) {
                 _bm3x3 = NewBitmap(128, 128);
+                m_bmFromSkin = true;
+            }
             CRGUIAcceleratorTableRef menuItems = _wm->getAccTables().get(lString32("quickMenuItems"));
             int count = 0;
             if ( !menuItems.isNull() && menuItems->length()>1 ) {
@@ -2488,6 +2579,11 @@ public:
         #endif
 
         switch(command) {
+#ifdef POCKETBOOK_FW6
+        case MCMD_SETTINGS_APPLY:
+            applyInterfaceLanguage();
+            break;
+#endif
         case PB_CMD_MAIN_MENU:
             OpenMainMenu();
             return true;
@@ -4844,22 +4940,6 @@ void launchBrowser(lString32 url) {
 }
 
 
-static void loadPocketBookTranslation(const char *lang) {
-    if (!lang || !lang[0]) return;
-    // set translator
-    CRLog::info("Current language is %s, looking for translation file", lang);
-    lString32 mofilename = USERDATA"/share/cr3/i18n/" + lString32(lang) + ".mo";
-    lString32 mofilename2 = USERDATA2"/share/cr3/i18n/" + lString32(lang) + ".mo";
-    CRMoFileTranslator * t = new CRMoFileTranslator();
-    if ( t->openMoFile( mofilename2 ) || t->openMoFile( mofilename ) ) {
-        CRLog::info("translation file %s.mo found", lang);
-        CRI18NTranslator::setTranslator( t );
-    } else {
-        CRLog::info("translation file %s.mo not found", lang);
-        delete t;
-    }
-}
-
 int InitDoc(const char *exename, char *fileName)
 {
     LVPerfScope initTiming("startup.init-document");
@@ -4886,17 +4966,6 @@ int InitDoc(const char *exename, char *fileName)
     fprintf(stderr, "[cr3-fw6-r5] InitDoc: global configuration\n");
 #endif
     pbGlobals = new CRPocketBookGlobals(fileName);
-    char manual_file[512] = USERDATA"/share/c3/manual/cr3-manual-en.fb2";
-    {
-        const char *lang = pbGlobals->getLang();
-
-        if ( lang && lang[0] ) {
-            loadPocketBookTranslation(lang);
-            sprintf( manual_file, USERDATA"/share/cr3/manual/cr3-manual-%s.fb2", lang );
-            if ( !LVFileExists( lString32(manual_file).c_str() ) )
-                sprintf( manual_file, USERDATA2"/share/cr3/manual/cr3-manual-%s.fb2", lang );
-        }
-    }
 
     const lChar32 * ini_fname = U"cr3.ini";
 #ifdef SEPARATE_INI_FILES
@@ -5119,8 +5188,7 @@ int InitDoc(const char *exename, char *fileName)
         main_win->getDocView()->setBackgroundColor(0xFFFFFF);
         main_win->getDocView()->setTextColor(0x000000);
         main_win->getDocView()->setFontSize( 20 );
-        if (manual_file[0])
-            main_win->setHelpFile( lString32( manual_file ) );
+        main_win->setHelpFile(pocketBookManual(lString8(pbGlobals->getLang())));
         if (!main_win->loadDefaultCover(lString32(CONFIGPATH"/cr3/cr3_def_cover.png")))
             if (!main_win->loadDefaultCover(lString32(USERDATA2"/share/cr3/cr3_def_cover.png")))
                 main_win->loadDefaultCover(lString32(USERDATA"/share/cr3/cr3_def_cover.png"));
@@ -5433,7 +5501,7 @@ static void prefetchPageTimer() {
     int direction = prefetchDirection.direction();
     // One page per idle callback; return to input handling between neighbors.
     if (view->prepareAdjacentPage(direction))
-        SetWeakTimer("PagePrefetch", prefetchPageTimer, 150);
+        SetWeakTimer("PagePrefetch", prefetchPageTimer, 350);
     else
         view->prepareAdjacentPage(-direction);
 }
@@ -5443,7 +5511,7 @@ static void schedulePagePrefetch() {
         LVDocView *view = main_win->getDocView();
         if (view->IsDrawed())
             prefetchDirection.observe(view->getDocument(), view->getCurPage());
-        SetWeakTimer("PagePrefetch", prefetchPageTimer, 350);
+        SetWeakTimer("PagePrefetch", prefetchPageTimer, 150);
     }
 }
 static void coverPreparationTimer() {
@@ -6442,7 +6510,6 @@ int main(int argc, char **argv)
 #endif
     if (argc < 2 || strlen(argv[1]) == 0 ) {
         CRPocketBookGlobals startupGlobals(argv[0]);
-        loadPocketBookTranslation(startupGlobals.getLang());
         Message(ICON_WARNING,  const_cast<char*>("CoolReader"), const_cast<char*>(_("No book to open!")), 2000);
         printf("No book to open!\n");
         return 1;

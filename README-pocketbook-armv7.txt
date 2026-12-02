@@ -2,7 +2,7 @@ CoolReader for PocketBook - shared ARMv7 Linux package
 =================================================================
 
 One application executable provides 22 Linux device profiles, including the
-five firmware-qualified models below. Runtime device
+six firmware-qualified models below. Runtime device
 profiles select display defaults. This package is a laboratory-tested candidate;
 its current binary has NOT been tested on a physical reader.
 
@@ -12,10 +12,11 @@ Models and firmware snapshots used for verification:
   Verse Pro / PB634    U634.6.10.3425
   Era / PB700         U700.6.10.3209
   InkPad 4 / PB743G   U743g.6.11.1683
+  InkPad Color 3 / PB743K3   U743k3.6.10.2854
 
 Experimental USB profiles: PB618, PB619, PB627, PB628, PB631, PB633,
 PB634K3, PB700K3, PB710, PB740, PB740-2, PB740-3, PB741, PB743C,
-PB743K3, PB970 and PB1040. These need firmware and hardware validation;
+PB970 and PB1040. These need firmware and hardware validation;
 they share the automatic update channel. Color screens display grayscale.
 InkPad One requires a separate hard-float build; Android models require an
 Android application and cannot run this package.
@@ -28,6 +29,14 @@ are allowed; compatible system libraries remain necessary. This package requires
 modern ARM Linux soft-float userland; it is not an Android, ARM64 or hard-float
 build. Older PocketBook firmware may not supply its required system libraries.
 The compiled CPU baseline is ARMv7-A, NEON/VFPv3, softfp calling convention.
+
+New in 1.0.11
+-------------
+Choose the interface language in Settings. The choice is applied on Done and
+saved across restarts. Shipped translations cover the current interface.
+Reading and battery percentages remain visible with the chapter countdown.
+The battery percentage appears next to the icon, and percentages are whole numbers.
+InkPad Color 3 passes software checks on U743k3.6.10.2854.
 
 New in 1.0.10
 -------------
