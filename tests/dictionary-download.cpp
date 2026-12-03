@@ -120,6 +120,14 @@ static void checkArticleGestures() {
     CHECK(dictview::articlePosition(0,4,1)=="1 / 4");
     CHECK(dictview::articlePosition(1,4,1)=="2 / 4");
     CHECK(dictview::articlePosition(4,5,2)=="3 / 3");
+    const lvRect caption(0,811,920,883);
+    const dictview::PageNavigation single(caption,0,1,1);
+    CHECK(single.previous.isEmpty() && single.counter.isEmpty() && single.next.isEmpty());
+    const dictview::PageNavigation first(caption,0,5,2), last(caption,4,5,2);
+    CHECK(first.position=="1 / 3" && !first.canGoBack && first.canGoForward);
+    CHECK(last.position=="3 / 3" && last.canGoBack && !last.canGoForward);
+    CHECK(first.previous.right==first.counter.left && first.counter.right==first.next.left);
+    CHECK(first.previous.left>caption.left+36 && first.next.right==caption.right);
 }
 static void checkDictionarySuggestions() {
     char *packs[] = {
@@ -291,7 +299,23 @@ static int check(const char *font, const char *skin, const char *out) {
         CHECK(entries.hit(width/2,body.bottom,entries.count)==-1);
         CHECK(entries.hit(width/2,entries.row(0).top,0)==-1);
         CRWindowSkinRef window=wm.getSkin()->getWindowSkin(U"#dict");
-        dictview::header(canvas,window->getTitleSkin(),title,lString32("English → Russian"),4,true,true);
+        const dictview::PageNavigation navigation(header.buttons[0],1,3,1);
+        dictview::header(canvas,window->getTitleSkin(),title,lString32("English → Russian"),4,true,true,
+                         navigation, false, false, true);
+        for (const lvRect &button : {navigation.previous,navigation.next})
+            CHECK(canvas.GetPixel((button.left+button.right)/2,(button.top+button.bottom)/2)<128);
+        const int lineHeight = navigation.counter.height() / 3;
+        for (int line = 0; line < 3; ++line) {
+            bool hasText = false;
+            const int start = navigation.counter.top + line * lineHeight;
+            for (int y = start + 2; y < start + lineHeight - 2 && !hasText; ++y)
+                for (int x = navigation.counter.left + 10; x < navigation.counter.right - 10; ++x)
+                    if (canvas.GetPixel(x, y) < 128) {
+                        hasText = true;
+                        break;
+                    }
+            CHECK(hasText);
+        }
         for (int i=0;i<entries.count;++i) {
             lvRect row=entries.row(i);
             dictview::entry(canvas,window->getClientSkin(),row,lString32(i==0?"medicine":"medicine ball"),

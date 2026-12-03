@@ -2742,3 +2742,9 @@ msgstr "Мова пристрою"
 
 msgid "Could not change the interface language."
 msgstr "Не вдалося змінити мову інтерфейсу."
+
+msgid "Definition"
+msgstr "Значення"
+
+msgid "Swipe ↑↓"
+msgstr "Проведіть ↑↓"

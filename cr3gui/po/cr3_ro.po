@@ -2722,3 +2722,9 @@ msgstr "Limba dispozitivului"
 
 msgid "Could not change the interface language."
 msgstr "Nu s-a putut schimba limba interfeței."
+
+msgid "Definition"
+msgstr "Definiție"
+
+msgid "Swipe ↑↓"
+msgstr "Glisați ↑↓"

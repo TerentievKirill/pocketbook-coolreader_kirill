@@ -2701,3 +2701,9 @@ msgstr "Seadme keel"
 
 msgid "Could not change the interface language."
 msgstr "Kasutajaliidese keelt ei õnnestunud muuta."
+
+msgid "Definition"
+msgstr "Tähendus"
+
+msgid "Swipe ↑↓"
+msgstr "Libista ↑↓"

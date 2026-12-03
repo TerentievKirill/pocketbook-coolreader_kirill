@@ -220,7 +220,9 @@ static bool fields(const std::string &input,const std::string &sequence,std::str
         if(type>='a'&&type<='z') {
             std::string text=input.substr(pos,n);
             if(!html.empty())html+="<br/>";
-            if(type=='h'||type=='g'||type=='x')html+=text;else html+=escape(text);
+            if (type == 'h' || type == 'g' || type == 'x') html += text;
+            else if (type == 't') html += "<i>" + escape(text) + "</i>";
+            else html += escape(text);
         }
         pos+=n;if(!last&&!(type>='A'&&type<='Z'))++pos;
     }

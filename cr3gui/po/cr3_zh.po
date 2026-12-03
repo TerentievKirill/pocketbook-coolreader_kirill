@@ -2662,3 +2662,9 @@ msgstr "设备语言"
 
 msgid "Could not change the interface language."
 msgstr "无法更改界面语言。"
+
+msgid "Definition"
+msgstr "释义"
+
+msgid "Swipe ↑↓"
+msgstr "滑动 ↑↓"

@@ -159,6 +159,8 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
     for pattern in ('*.zip', '*.fb2', '*.epub'):
         for path in fixtures.glob(pattern):
             shutil.copy2(path, scratch / path.name)
+    fb2_fixtures = scratch / 'fb2-regressions'
+    shutil.copytree(fixtures / fb2_fixtures.name, fb2_fixtures, dirs_exist_ok=True)
     source = Path(__file__).resolve().parent.parent
     fonts = tree / 'fonts'
     regular = fonts / 'DejaVuSans.ttf'
@@ -172,7 +174,7 @@ def probe_regressions(build, runtime, tree, output, qemu, profile):
         ('document-render', [regular, bold, fonts / 'DroidSans.ttf',
                              source / profile['package']['assets'] / 'cr3-defaults.ini', source / 'cr3gui/data/hyph',
                              scratch / 'regression-章节.epub', source / 'cr3gui/data/fb2.css',
-                             scratch / 'linked-styles.epub', source / 'cr3gui/data/epub.css']),
+                             scratch / 'linked-styles.epub', source / 'cr3gui/data/epub.css', fb2_fixtures]),
         ('skin-language-symbol', [regular, bold, build / 'cr3gui/pb631fw5.cr3skin', scratch]),
         ('frontlight-status', [regular, scratch]), ('standby-frontlight', []),
     ]

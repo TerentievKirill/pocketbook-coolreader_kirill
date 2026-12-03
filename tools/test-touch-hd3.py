@@ -390,7 +390,9 @@ for name, sources, engine, arguments in [
     if name == 'reader-input':
         # This regression includes the event handler and supplies its own InkView stubs.
         objects = sorted((build / 'cr3gui/CMakeFiles/cr3-pb.app.dir').rglob('*.o'))
-        command += [p for p in objects if p.name != 'cr3pocketbook.cpp.o']
+        command += ['-DCR3_DICTIONARY_STORAGE="' + str(out / 'stardict-fixtures/scroll-storage') + '"',
+                    'cr3gui/src/pb_dictionary_engine.cpp']
+        command += [p for p in objects if p.name not in ('cr3pocketbook.cpp.o', 'pb_dictionary_engine.cpp.o')]
         command += ['-Wl,--wrap=_ZN9LVDocView14getNodeByPointE7lvPointb']
     if engine:
         command += ['-Wl,--exclude-libs,ALL', '-Wl,--start-group'] + libraries + ['-Wl,--end-group', '-linkview'] + ['-l' + name for name in dependencies['runtime']]

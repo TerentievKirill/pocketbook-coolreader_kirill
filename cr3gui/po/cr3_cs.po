@@ -2732,3 +2732,9 @@ msgstr "Jazyk zařízení"
 
 msgid "Could not change the interface language."
 msgstr "Jazyk rozhraní se nepodařilo změnit."
+
+msgid "Definition"
+msgstr "Definice"
+
+msgid "Swipe ↑↓"
+msgstr "Přejeďte ↑↓"

@@ -2727,3 +2727,9 @@ msgstr "Nepavyko pakeisti sąsajos kalbos."
 #, fuzzy
 #~ msgid "Go to cite"
 #~ msgstr "Atversti puslapį"
+
+msgid "Definition"
+msgstr "Apibrėžtis"
+
+msgid "Swipe ↑↓"
+msgstr "Braukite ↑↓"

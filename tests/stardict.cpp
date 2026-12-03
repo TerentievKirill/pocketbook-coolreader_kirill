@@ -54,7 +54,7 @@ int main(int argc,char **argv) {
     CHECK(prefixes.suggest("plan", 1).size()==1);
     CHECK(prefixes.suggest("planez", 8).empty());
     stardict::Dictionary fields;CHECK(fields.open(root+"/stardict-fixtures/fields/test.ifo"));
-    CHECK(fields.lookup("word",true,word,body)&&body.find("phonetic")!=std::string::npos&&body.find("&lt;meaning&gt;")!=std::string::npos);
+    CHECK(fields.lookup("word",true,word,body)&&body.find("<i>phonetic</i>")!=std::string::npos&&body.find("&lt;meaning&gt;")!=std::string::npos);
     stardict::Dictionary typed;CHECK(typed.open(root+"/stardict-fixtures/typed/test.ifo"));
     CHECK(typed.lookup("word",true,word,body)&&body.find("<b>rich</b>")!=std::string::npos&&body.find("plain")!=std::string::npos);
     CHECK(stardict::discover(root+"/stardict-fixtures/plain").size()==1);

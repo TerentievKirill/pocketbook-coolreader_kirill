@@ -27,12 +27,19 @@ inline int titleHeight(const lvRect &window, bool showToolbar) {
 // The same rectangles drive painting and touch input, in every orientation.
 struct Header {
     lvRect buttons[7];
-    Header(const lvRect &rc, bool showToolbar) {
+    Header(const lvRect &rc, bool showToolbar, bool showEntries = false) {
         int middle = showToolbar ? rc.top + rc.height()/2 : rc.bottom;
         int closeWidth = std::max(80, rc.width()/7);
         buttons[0] = lvRect(rc.left,rc.top,rc.right-closeWidth,middle);
         buttons[1] = lvRect(rc.right-closeWidth,rc.top,rc.right,middle);
-        if (!showToolbar) return;
+        if (!showToolbar) {
+            if (showEntries) {
+                const int width = std::min(buttons[0].width() / 3, std::max(90, rc.width() / 6));
+                buttons[4] = lvRect(buttons[0].right - width, rc.top, buttons[0].right, middle);
+                buttons[0].right -= width;
+            }
+            return;
+        }
         const int order[] = {6,4,5,2,3};
         for (int i=0;i<5;++i)
             buttons[order[i]] = lvRect(rc.left+rc.width()*i/5,middle,rc.left+rc.width()*(i+1)/5,rc.bottom);
@@ -46,14 +53,14 @@ enum class TouchAction { None, Tap, PreviousPage, NextPage };
 class TouchGesture {
     lvPoint origin;
     int threshold = 0;
-    bool active = false, inArticle = false, moved = false, cancelled = false;
+    bool active = false, inScrollableArea = false, moved = false, cancelled = false;
 
 public:
     bool captured() const { return active; }
-    void begin(lvPoint point, bool inBody, const lvRect &panel) {
+    void begin(lvPoint point, bool scrollable, const lvRect &panel) {
         origin = point;
         active = true;
-        inArticle = inBody;
+        inScrollableArea = scrollable;
         moved = cancelled = false;
         threshold = std::max(24, std::min(48, std::min(panel.width(), panel.height()) / 12));
     }
@@ -69,18 +76,38 @@ public:
         if (cancelled)
             return TouchAction::None;
         int dy = point.y - origin.y;
-        if (inArticle && std::abs(dy) >= threshold && std::abs(dy) > std::abs(point.x - origin.x))
+        if (inScrollableArea && std::abs(dy) >= threshold && std::abs(dy) > std::abs(point.x - origin.x))
             return dy < 0 ? TouchAction::NextPage : TouchAction::PreviousPage;
         move(point);
         return moved ? TouchAction::None : TouchAction::Tap;
     }
 };
 inline lString32 articlePosition(int page, int pageCount, int visiblePages) {
-    int screens = (pageCount + visiblePages - 1) / visiblePages;
-    if (screens <= 1)
+    if (visiblePages <= 0 || pageCount <= visiblePages)
         return lString32();
+    int screens = (pageCount + visiblePages - 1) / visiblePages;
     return lString32::itoa(std::min(screens, std::max(0, page) / visiblePages + 1)) + U" / " + lString32::itoa(screens);
 }
+struct PageNavigation {
+    lvRect previous, counter, next;
+    lString32 position;
+    bool canGoBack = false, canGoForward = false;
+
+    PageNavigation() = default;
+    PageNavigation(const lvRect &caption, int page, int pageCount, int visiblePages)
+        : PageNavigation(caption, visiblePages > 0 && page > 0, visiblePages > 0 && page + visiblePages < pageCount,
+                         articlePosition(page, pageCount, visiblePages)) {}
+    PageNavigation(const lvRect &caption, bool back, bool forward, const lString32 &label = lString32())
+        : position(label), canGoBack(back), canGoForward(forward) {
+        const int button = std::min((caption.width() - 36) / 8, caption.height());
+        if ((!back && !forward) || button <= 0)
+            return;
+        const int left = caption.right - button * 4;
+        previous = lvRect(left, caption.top, left + button, caption.bottom);
+        next = lvRect(caption.right - button, caption.top, caption.right, caption.bottom);
+        counter = lvRect(previous.right, caption.top, next.left, caption.bottom);
+    }
+};
 struct Entries {
     lvRect area;
     int count;
@@ -119,10 +146,45 @@ inline void dropdown(LVDrawBuf &buf,const lvRect &rc) {
     int x=rc.right-24, y=(rc.top+rc.bottom)/2-4;
     for (int row=0;row<8;++row) buf.FillRect(x-8+row,y+row,x+8-row,y+row+1,0);
 }
+inline void pageArrow(LVDrawBuf &buf, lvRect rect, bool down, bool enabled) {
+    rect.shrinkBy(lvRect(4, 6, 4, 6));
+    if (rect.isEmpty()) return;
+    const lUInt32 color = enabled ? 0x000000 : 0xaaaaaa;
+    buf.DrawFrame(rect, color, 1);
+    const int size = std::min(10, std::min(rect.width() / 4, rect.height() / 4));
+    const int x = (rect.left + rect.right) / 2;
+    const int y = (rect.top + rect.bottom - size) / 2;
+    for (int row = 0; row < size; ++row) {
+        const int half = down ? size - row - 1 : row;
+        buf.FillRect(x - half, y + row, x + half + 1, y + row + 1, color);
+    }
+}
+inline void pageCaption(LVDrawBuf &buf, CRRectSkinRef skin, const PageNavigation &navigation,
+                        int size, bool browsingEntries, bool touchSupported) {
+    lvRect row = navigation.counter;
+    const lString32 title = Utf8ToUnicode(browsingEntries ? _("Entries") : _("Definition"));
+    const bool showSwipe = !browsingEntries && touchSupported;
+    const int lines = 1 + (!navigation.position.empty() ? 1 : 0) + (showSwipe ? 1 : 0);
+    const int lineHeight = row.height() / lines;
+    if (lineHeight <= 0) return;
+    row.bottom = row.top + lineHeight;
+    label(buf, skin, row, title, std::min(size, lineHeight), true, true);
+    if (!navigation.position.empty()) {
+        row.top = row.bottom;
+        row.bottom += lineHeight;
+        label(buf, skin, row, navigation.position, std::min(size, lineHeight), false, true);
+    }
+    if (showSwipe) {
+        row.top = row.bottom;
+        row.bottom += lineHeight;
+        label(buf, skin, row, Utf8ToUnicode(_("Swipe ↑↓")), std::min(size - 2, lineHeight), false, true);
+    }
+}
 inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lString32 &caption,int selected,bool active,bool showToolbar,
-                   const lString32 &position = lString32()) {
+                   const PageNavigation &navigation = PageNavigation(), bool showEntries = false,
+                   bool browsingEntries = false, bool touchSupported = false) {
     skin->draw(buf,rc);
-    Header layout(rc,showToolbar);
+    Header layout(rc,showToolbar,showEntries);
     const char *labels[]={"",_("Close"),_("Google"),_("Wikipedia"),_("Entries"),_("Pick word"),_("Search")};
     int size=std::max(14,std::min(rc.width()>=1000?30:24,layout.buttons[0].height()/2));
     for (int i=0;i<7;++i) {
@@ -130,21 +192,16 @@ inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lStr
         if (r.isEmpty()) continue;
         lvRect text(r);
         if (i == 0) {
-            text.right -= 36;
-            if (!position.empty()) {
-                int pageSize = std::max(14, size - 6);
-                LVFontRef positionFont = font(pageSize);
-                if (!positionFont.isNull()) {
-                    lvRect positionRect(text);
-                    int width = positionFont->getTextWidth(position.c_str(), position.length()) + 20;
-                    positionRect.left = std::max(text.left + text.width()/2, text.right - width);
-                    label(buf, skin, positionRect, position, pageSize, false, true);
-                    text.right = positionRect.left;
-                }
+            if (!navigation.previous.isEmpty()) {
+                text.right = navigation.previous.left;
+                pageCaption(buf, skin, navigation, std::max(14, size - 9), browsingEntries, touchSupported);
+                pageArrow(buf, navigation.previous, false, navigation.canGoBack);
+                pageArrow(buf, navigation.next, true, navigation.canGoForward);
             }
+            dropdown(buf, text);
+            text.right -= 36;
         }
         label(buf,skin,text,i==0?caption:lString32(labels[i]),size,i==0,i!=0);
-        if (i==0) dropdown(buf,r);
         buf.FillRect(r.left,r.bottom-1,r.right,r.bottom,0);
         if (i!=0) buf.FillRect(r.left,r.top,r.left+1,r.bottom,0);
         if (active && selected==i) buf.InvertRect(r.left+2,r.top+2,r.right-2,r.bottom-2);

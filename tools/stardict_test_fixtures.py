@@ -58,6 +58,10 @@ def create(out):
     make('wide', wide=True)
     make('prefixes', records=[('plan', 'a proposal'), ('planet', 'a world'), ('planetary', 'of a planet'),
                              ('zebra', 'an animal')])
+    make('scroll-storage/system/dictionaries/navigation', records=[
+        ('anchor', '<p>A long definition continues across several pages.</p>' * 30),
+        *((f'word{i:02}', f'<p>Definition {i:02}.</p>') for i in range(12)),
+    ])
     make('fields', sequence='tm', records=[('word', 'phonetic\0<meaning>')])
     make('typed', sequence='', records=[('word', 'h<b>rich</b>\0mplain\0')])
     for name in ('bad-size', 'bad-offset', 'bad-synonym', 'truncated-index', 'bad-order', 'bad-version'):

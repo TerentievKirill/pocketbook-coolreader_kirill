@@ -2725,3 +2725,9 @@ msgstr "Idioma del dispositivo"
 
 msgid "Could not change the interface language."
 msgstr "No se pudo cambiar el idioma de la interfaz."
+
+msgid "Definition"
+msgstr "Definición"
+
+msgid "Swipe ↑↓"
+msgstr "Deslice ↑↓"

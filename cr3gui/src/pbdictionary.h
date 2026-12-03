@@ -3,12 +3,79 @@
 #include "lvstring.h"
 #include "lvutf8.h"
 #include "lvxmlutils.h"
+#include <cstring>
 #include <regex.h>
 #include <set>
 #include <string>
 #include <vector>
 
 namespace PbDictionary {
+inline void appendArticleText(std::string &out, char c) {
+    switch (c) {
+    case '&': out += "&amp;"; break;
+    case '<': out += "&lt;"; break;
+    case '>': out += "&gt;"; break;
+    default:
+        if (static_cast<unsigned char>(c) >= 32 || c == '\t') out += c;
+        break;
+    }
+}
+
+inline std::string nativeArticleBody(const std::string &text) {
+    const size_t start = text.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos) return {};
+    // SDIC packs can contain authored HTML instead of InkView style markers.
+    const char firstTagChar = text[start + 1];
+    if (text[start] == '<' && ((firstTagChar >= 'a' && firstTagChar <= 'z') || (firstTagChar >= 'A' && firstTagChar <= 'Z'))
+            && text.find('>', start + 1) != std::string::npos)
+        return text;
+
+    std::string out = "<p>";
+    const char *closeStyle = "";
+    const size_t end = text.find_last_not_of(" \t\r\n") + 1;
+    bool lineStart = true;
+    for (size_t i = start; i < end; ++i) {
+        const char c = text[i];
+        if (lineStart && !*closeStyle && (c == '[' || c == '/')) {
+            const size_t close = text.find_first_of(c == '[' ? "]\r\n\1\2\3" : "/\r\n\1\2\3", i + 1);
+            if (close != std::string::npos && text[close] == (c == '[' ? ']' : '/') && close > i + 1 && close - i <= 96
+                    && (c == '[' || close + 1 == end || strchr(" ,;\t\r\n", text[close + 1]))) {
+                out += "<i>";
+                for (; i <= close; ++i) appendArticleText(out, text[i]);
+                out += "</i>";
+                --i;
+                lineStart = false;
+                continue;
+            }
+        }
+        if (c >= 1 && c <= 3) {
+            out += closeStyle;
+            closeStyle = "";
+            if (c == 2) { out += "<i>"; closeStyle = "</i>"; }
+            if (c == 3) { out += "<b>"; closeStyle = "</b>"; }
+        } else if (c == '\n' || c == '\r') {
+            if (c == '\r' && text[i + 1] == '\n') ++i;
+            out += "<br/>";
+            lineStart = true;
+        } else {
+            appendArticleText(out, c);
+            if (c != ' ' && c != '\t') lineStart = false;
+        }
+    }
+    out += closeStyle;
+    out += "</p>";
+    return out;
+}
+
+inline lString8 articleHtml(const char *word, const char *translation, bool formattedHtml) {
+    std::string html = "<html><body><h2 class=\"dict-headword\"><b>";
+    for (const char *c = word ? word : ""; *c; ++c) appendArticleText(html, *c);
+    html += "</b></h2>";
+    if (translation) html += formattedHtml ? translation : nativeArticleBody(translation);
+    html += "</body></html>";
+    return lString8(html.c_str());
+}
+
 // Suggestion rows are plain text, regardless of the dictionary's storage format.
 inline lString32 preview(const char *translation) {
     const size_t limit = 32768;
@@ -79,6 +146,8 @@ class EntryPages {
 public:
     EntryPages(Step next, Step previous) : next(next), previous(previous) {}
     const std::vector<ArticleSnapshot> &entries() const { return page; }
+    bool hasPreviousPage() const { return earlier; }
+    bool hasNextPage() const { return later; }
 
     void start(const ArticleSnapshot &first, int count, bool positioned) {
         page.assign(1, first);

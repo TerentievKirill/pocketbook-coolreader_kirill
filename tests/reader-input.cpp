@@ -303,6 +303,89 @@ static void checkSearch(CRPocketBookWindowManager &wm, CRPocketBookDocView &read
            view.getPageCount(), submission, missSlices, longestPendingSlice);
 }
 
+class TestDictionaryDialog : public CRPbDictionaryDialog {
+public:
+    using CRPbDictionaryDialog::CRPbDictionaryDialog;
+    CRPbDictionaryView &dictionary() { return *_dictView; }
+};
+
+static void checkDictionaryScrolling(CRPocketBookWindowManager &wm, CRPocketBookDocView &reader)
+{
+    reader.getProps()->setString(PROP_POCKETBOOK_DICT, U"Test dictionary (StarDict)");
+    reader.getProps()->setBool(PROP_POCKETBOOK_DICT_TOOLBAR, false);
+    TestDictionaryDialog panel(&wm, &reader, lString8());
+    auto &dictionary = panel.dictionary();
+    lvRect bounds = wm.getScreen()->getRect();
+    bounds.top = bounds.bottom - 330;
+    dictionary.setRect(bounds);
+    dictionary.reconfigure(0);
+    dictionary.translate(U"anchor");
+    dictionary.getDocView()->setFontSize(34);
+    dictionary.draw();
+
+    lvRect title, client;
+    CHECK(dictionary.getTitleRect(title) && dictionary.getClientRect(client));
+    const dictview::Header header(title, false, true);
+    const int rows = dictview::Entries(client).count;
+    CHECK(rows > 1 && rows < 8);
+    const auto tap = [&](const lvRect &rect) {
+        const int x = (rect.left + rect.right) / 2, y = (rect.top + rect.bottom) / 2;
+        CHECK(!rect.isEmpty());
+        CHECK(panel.onTouchEvent(x, y, CRTOUCH_DOWN));
+        CHECK(panel.onTouchEvent(x, y, CRTOUCH_UP));
+    };
+    const auto swipe = [&](bool forward) {
+        const int x = client.left + 40;
+        const int top = client.top + 30, bottom = client.bottom - 30;
+        CHECK(panel.onTouchEvent(x, forward ? bottom : top, CRTOUCH_DOWN));
+        CHECK(panel.onTouchEvent(x, forward ? top : bottom, CRTOUCH_MOVE));
+        CHECK(panel.onTouchEvent(x, forward ? top : bottom, CRTOUCH_UP));
+    };
+    auto &article = *dictionary.getDocView();
+    CHECK(article.getPageCount() > 1 && article.getCurPage() == 0);
+    swipe(true);
+    CHECK(article.getCurPage() == 1 && !dictionary.isArticleListActive());
+    const dictview::PageNavigation definition(header.buttons[0], 1, article.getPageCount(), 1);
+    tap(definition.previous);
+    CHECK(article.getCurPage() == 0);
+
+    const lvRect firstRow = dictview::Entries(client).row(0);
+    const auto checkWord = [&](int index) {
+        char expected[16];
+        std::snprintf(expected, sizeof(expected), "word%02d", index);
+        CHECK(!dictionary.isArticleListActive());
+        CHECK(article.getDocument()->getRootNode()->getText().startsWith(Utf8ToUnicode(expected)));
+    };
+    tap(header.buttons[PB_DICT_ARTICLE_LIST]);
+    CHECK(dictionary.isArticleListActive());
+    swipe(true);
+    tap(firstRow);
+    checkWord(rows - 1);
+
+    dictionary.translate(U"anchor");
+    tap(header.buttons[PB_DICT_ARTICLE_LIST]);
+    CHECK(panel.onCommand(DCMD_PAGEDOWN, 0));
+    const dictview::PageNavigation entries(header.buttons[0], true, true);
+    tap(entries.previous);
+    tap(firstRow);
+    CHECK(!dictionary.isArticleListActive());
+    CHECK(article.getDocument()->getRootNode()->getText().startsWith(U"anchor"));
+
+    dictionary.translate(U"word");
+    CHECK(dictionary.isArticleListActive());
+    const dictview::PageNavigation suggestions(header.buttons[0], 0, 8, rows);
+    tap(suggestions.next);
+    tap(firstRow);
+    checkWord(rows);
+
+    dictionary.translate(U"word");
+    tap(suggestions.next);
+    swipe(false);
+    tap(firstRow);
+    checkWord(0);
+    puts("PASS: definition scrolling, entry browsing, and suggestion scrolling open the expected words");
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 5);
@@ -334,6 +417,7 @@ int main(int argc, char **argv)
     checkPageTurns(*wm, view);
     checkRotation(*wm, *reader);
     checkSearch(*wm, *reader, argv[3]);
+    checkDictionaryScrolling(*wm, *reader);
     CHECK(view.LoadDocument(argv[4]));
     reader->setDirty();
     wm->update(true);

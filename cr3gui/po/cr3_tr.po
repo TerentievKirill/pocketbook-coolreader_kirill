@@ -2697,3 +2697,9 @@ msgstr "Cihaz dili"
 
 msgid "Could not change the interface language."
 msgstr "Arayüz dili değiştirilemedi."
+
+msgid "Definition"
+msgstr "Tanım"
+
+msgid "Swipe ↑↓"
+msgstr "Kaydırın ↑↓"
