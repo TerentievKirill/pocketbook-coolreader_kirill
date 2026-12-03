@@ -25,11 +25,25 @@ CRFullScreenMenu::CRFullScreenMenu(CRGUIWindowManager * wm, int id, const lStrin
     styleReaderMenu(this);
 }
 
+#ifdef CR_POCKETBOOK
+void CRFullScreenMenu::handleContextMenu(int command)
+{
+    auto *wm = _wm;
+    if (command > 0) {
+        auto *event = new CRGUICommandEvent(command, 0);
+        event->setTargetWindow(this);
+        wm->postEvent(event);
+        // Opening a book or following a bookmark can destroy this menu.
+        wm->processPostedEvents();
+    }
+    wm->resetTillUp();
+}
+#endif
+
 lString32 CRFullScreenMenu::getCommandKeyName( int cmd, int param )
 {
     int k, f;
-    bool found = _acceleratorTable->findCommandKey( cmd, param, k, f );
-    if ( !found )
+    if (_acceleratorTable.isNull() || !_acceleratorTable->findCommandKey(cmd, param, k, f))
         return lString32::empty_str;
     return lString32(getKeyName( k, f ));
 }
@@ -38,7 +52,7 @@ lString32 CRFullScreenMenu::getItemNumberKeysName()
 {
     int k9, f9;
     lString32 selKeyName;
-    bool hasKey9 = _acceleratorTable->findCommandKey( MCMD_SELECT_9, 0, k9, f9 );
+    bool hasKey9 = !_acceleratorTable.isNull() && _acceleratorTable->findCommandKey(MCMD_SELECT_9, 0, k9, f9);
     if ( hasKey9 )
         selKeyName = lString32(_("1..9"));
     else

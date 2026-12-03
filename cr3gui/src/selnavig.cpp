@@ -30,7 +30,7 @@ void CRSelNavigationDialog::reconfigure(int)
     lvRect bar = _wm->getScreen()->getRect();
     int height = readerUiDpi() / 4;
     bar.top = bar.bottom;
-    if (_wm->getScreen()->isTouchSupported())
+    if (_searching || _wm->getScreen()->isTouchSupported())
         bar.top -= height;
     _pressedCommand = 0;
     setRect(bar);
@@ -44,13 +44,18 @@ void CRSelNavigationDialog::draw()
     buf.SetTextColor(0x000000);
     LVFontRef font = fontMan->GetFont(_rect.height() * 2 / 5, 600, false,
                                      css_ff_sans_serif, lString8("DejaVu Sans"));
-    const lString32 labels[] = { lString32(U"◀"), lString32(_("Done")), lString32(U"▶") };
+    const lString32 labels[] = { lString32(U"◀"), Utf8ToUnicode(_("Done")), lString32(U"▶") };
     for (int i = 0; i < 3; ++i) {
+        if (_searching && i == 1)
+            continue;
         lvRect button = searchButtonRect(_rect, i);
+        if (_searching && i == 0)
+            button.right = searchButtonRect(_rect, 1).right;
         button.shrinkBy(lvRect(4, 4, 4, 4));
-        buf.DrawFrame(button, 0x000000, 2);
+        if (!_searching || i == 2)
+            buf.DrawFrame(button, 0x000000, 2);
         if (!font.isNull()) {
-            const lString32 &label = labels[i];
+            const lString32 label = _searching ? Utf8ToUnicode(i == 0 ? _("Searching...") : _("Cancel")) : labels[i];
             int width = font->getTextWidth(label.c_str(), label.length());
             font->DrawTextString(&buf, button.left + (button.width() - width) / 2,
                                  button.top + (button.height() - font->getHeight()) / 2,
@@ -72,7 +77,7 @@ bool CRSelNavigationDialog::onTouchEvent(int x, int y, CRGUITouchEventType type)
     int command = 0;
     for (int i = 0; i < 3; ++i) {
         if (searchButtonRect(_rect, i).isPointInside(lvPoint(x, y))) {
-            command = searchCommands[i];
+            command = _searching ? (i == 2 ? MCMD_CANCEL : 0) : searchCommands[i];
             break;
         }
     }

@@ -2154,7 +2154,7 @@ lString32 CRSettingsMenu::getStatusText()
     int applyFlags = 0;
     int cancelKey = 0;
     int cancelFlags = 0;
-    if ( !_acceleratorTable->findCommandKey( MCMD_OK, 0, applyKey, applyFlags )
+    if ( _acceleratorTable.isNull() || !_acceleratorTable->findCommandKey( MCMD_OK, 0, applyKey, applyFlags )
         || !_acceleratorTable->findCommandKey( MCMD_CANCEL, 0, cancelKey, cancelFlags ) )
         return _statusText;
     lString32 pattern(_("Press $1 to change option\n$2 to apply, $3 to cancel"));

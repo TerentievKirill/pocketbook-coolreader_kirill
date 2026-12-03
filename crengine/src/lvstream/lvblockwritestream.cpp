@@ -24,6 +24,7 @@
 #include "crtimerutil.h"
 #include "crlog.h"
 
+#include <algorithm>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -187,6 +188,14 @@ lverror_t LVBlockWriteStream::writeToCache(const void *buf, lvpos_t pos, lvsize_
 #if TRACE_BLOCK_WRITE_STREAM
         CRLog::trace("saving data to existing block %x (%x, %x)", (int)p->block_start, (int)pos, (int)count);
 #endif
+        if (pos == _size) {
+            // Every appended byte is new, including any zero bytes. There is
+            // no need to compare it with the buffer's previous contents.
+            memcpy(p->buf + (pos - p->block_start), buf, count);
+            p->modified_start = std::min(p->modified_start, pos);
+            p->modified_end = p->block_end = _size = pos + count;
+            return LVERR_OK;
+        }
         p->save( (const lUInt8 *)buf, pos, count );
         if ( pos + count > _size )
             _size = pos + count;

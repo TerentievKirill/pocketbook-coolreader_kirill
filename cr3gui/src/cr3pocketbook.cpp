@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
+#include <utility>
 #include <crengine.h>
 #include <crgui.h>
 #include "viewdlg.h"
@@ -117,7 +119,6 @@ bool useDeveloperFeatures;
 bool isStandByMode = false;
 bool ignoreNextTouchRelease = false;
 bool isTouchMenuVisible = false;
-int TM_lastDragPage = 0;
 // ibitmap *screenshot = NULL;
 ibitmap *standByImage = NULL;
 ibitmap *standByLockImage = NULL;
@@ -443,8 +444,6 @@ static int keyPressed = -1;
 static bool exiting = false;
 
 
-char key_buffer[KEY_BUFFER_LEN];
-
 #include <cri18n.h>
 #include "dictionary_ui.h"
 #include "pb_browser.h"
@@ -456,7 +455,7 @@ class CRPocketBookScreen : public CRGUIScreenBase {
 private:
     bool _forceSoft;
     bool _update_gray;
-    bool _searchKeyboardOpen = false;
+    bool _keyboardOpen = false;
     CRGUIWindowBase *m_mainWindow;
     int m_bpp;
     lUInt8 *_buf4bpp;
@@ -500,8 +499,8 @@ public:
         _forceSoft = force;
         return ret;
     }
-    void setSearchKeyboardOpen(bool open) { _searchKeyboardOpen = open; }
-    bool isSearchKeyboardOpen() const { return _searchKeyboardOpen; }
+    void setKeyboardOpen(bool open) { _keyboardOpen = open; }
+    bool isKeyboardOpen() const { return _keyboardOpen; }
     virtual void flush( bool full );
     /// creates compatible canvas of specified size
     virtual LVDrawBuf * createCanvas( int dx, int dy )
@@ -816,26 +815,6 @@ void pageSelector(int page) {
     executeCommand(MCMD_GO_PAGE_APPLY, page);
 }
 
-void searchHandler(char *s)
-{
-    if (s  && *s)
-        executeCommand(MCMD_SEARCH_FINDFIRST, 1);
-    else
-        executeCommand(GCMD_PASS_TO_PARENT, 0);
-}
-
-void goToPageKeyboardHandler(char *s)
-{
-    if (s  && *s) {
-        int page = 0;
-        lString32(s).atoi(page);
-        pageSelector(page);
-    }
-    else {
-        executeCommand(GCMD_PASS_TO_PARENT, 0);
-    }
-}
-
 void tocHandler(long long position)
 {
     executeCommand(MCMD_GO_PAGE_APPLY, position);
@@ -910,8 +889,8 @@ void CRPocketBookScreen::draw(int x, int y, int w, int h)
 void CRPocketBookScreen::flush( bool full )
 {
     LVPerfScope timing("screen.flush");
-    // InkView owns the display until the book search keyboard closes.
-    if (_searchKeyboardOpen)
+    // InkView owns the display until the keyboard closes.
+    if (_keyboardOpen)
         return;
     if ( _updateRect.isEmpty() && !full && !getTurboUpdateEnabled() ) {
         CRLog::trace("CRGUIScreenBase::flush() - update rectangle is empty");
@@ -1025,7 +1004,6 @@ public:
         case PB_QUICK_MENU_SELECT:
         case PB_CMD_ROTATE_ANGLE_SET:
         case MCMD_GO_PAGE_APPLY:
-        case MCMD_SEARCH_FINDFIRST:
         case GCMD_PASS_TO_PARENT:
             _wm->postCommand(command, params);
             _wm->closeWindow( this );
@@ -1055,6 +1033,282 @@ public:
     virtual void activated()
     {
         showWindow();
+    }
+};
+
+class CRPocketBookKeyboardWindow : public CRPocketBookInkViewWindow
+{
+public:
+    enum class Mode { BookSearch, DictionarySearch, PageNumber };
+private:
+    Mode _mode;
+    std::function<void(const lString32 &)> _submit;
+    char _query[KEY_BUFFER_LEN];
+#ifdef POCKETBOOK_FW6
+    lvRect _searchButton;
+    bool _pressed = false;
+
+    void drawSearchButton()
+    {
+        irect keyboard{};
+        GetKeyboardRect(&keyboard);
+        const int size = std::min({keyboard.y, keyboard.w, pbCrFontSize * 2});
+        if (size <= 0)
+            return;
+        _searchButton = lvRect(keyboard.x, keyboard.y - size, keyboard.x + size, keyboard.y);
+        FillArea(_searchButton.left, _searchButton.top, size, size, WHITE);
+        DrawRect(_searchButton.left, _searchButton.top, size, size, BLACK);
+        const int x = _searchButton.left + size * 2 / 5;
+        const int y = _searchButton.top + size * 2 / 5;
+        const int radius = size / 5;
+        DrawCircle(x, y, radius, BLACK);
+        DrawLine(x + radius * 2 / 3, y + radius * 2 / 3, x + radius * 2, y + radius * 2, BLACK);
+        PartialUpdateBW(_searchButton.left, _searchButton.top, size, size);
+    }
+#endif
+
+    static void keyboardDone(char *text)
+    {
+        auto *wm = CRPocketBookWindowManager::instance;
+        auto *window = dynamic_cast<CRPocketBookKeyboardWindow *>(wm->getTopVisibleWindow());
+        if (!window)
+            return;
+
+        lString32 word = text ? Utf8ToUnicode(text) : lString32();
+        word.trim();
+        auto submit = std::move(window->_submit);
+        wm->closeWindow(window);
+        if (word.empty()) {
+            // InkView has painted over the framebuffer independently of our front buffer.
+            wm->update(true);
+        } else {
+            submit(word);
+        }
+    }
+
+    void showWindow() override
+    {
+        _wm->update(false);
+        CRPocketBookScreen::instance->setKeyboardOpen(true);
+        const bool pageNumber = _mode == Mode::PageNumber;
+        const bool dictionary = _mode == Mode::DictionarySearch;
+        const char *title = pageNumber ? "@Page" : "@Search";
+        int flags = pageNumber ? KBD_NUMERIC : 0;
+#ifdef POCKETBOOK_FW6
+        if (!pageNumber && QueryTouchpanel()) {
+            // The native @Search header icon is decorative. Put the submit button
+            // above the keyboard, where InkView can forward its touch events.
+            title = dictionary ? _("Edit word") : _("Search");
+            flags = KBD_PASSEVENTS;
+        }
+#endif
+        if (dictionary)
+            OpenCustomKeyboard(DICKEYBOARD, title, _query, sizeof(_query), flags, keyboardDone);
+        else
+            OpenKeyboard(title, _query, sizeof(_query), flags, keyboardDone);
+#ifdef POCKETBOOK_FW6
+        if (!IsKeyboardOpened())
+            keyboardDone(nullptr);
+        else if (flags == KBD_PASSEVENTS)
+            drawSearchButton();
+#endif
+    }
+
+public:
+    CRPocketBookKeyboardWindow(CRGUIWindowManager *wm, Mode mode, const lString32 &initialText,
+                               std::function<void(const lString32 &)> submit)
+        : CRPocketBookInkViewWindow(wm), _mode(mode), _submit(std::move(submit))
+    {
+        _fullscreen = false;
+        _rect.clear();
+        LVCopyUtf8(_query, sizeof(_query), UnicodeToUtf8(initialText).c_str());
+    }
+
+    void closing() override { CRPocketBookScreen::instance->setKeyboardOpen(false); }
+    bool onCommand(int, int) override { return true; }
+    bool onKeyPressed(int key, int) override
+    {
+#ifdef POCKETBOOK_FW6
+        if (key == IV_KEY_BACK && IsKeyboardOpened())
+            CloseKeyboard();
+#endif
+        return true;
+    }
+    bool onTouch(int x, int y, CRGUITouchEventType event) override
+    {
+#ifdef POCKETBOOK_FW6
+        const bool inside = _searchButton.isPointInside(lvPoint(x, y));
+        if (event == CRTOUCH_DOWN)
+            _pressed = inside;
+        else if (event == CRTOUCH_UP) {
+            const bool submit = _pressed && inside;
+            _pressed = false;
+            if (submit && IsKeyboardOpened()) {
+                // InkView maps code 9 to the current layout's OK key. Its normal
+                // completion callback supplies the live text, including IME edits.
+                SendEvent(GetEventHandler(), EVT_LETTER, 9, 0);
+            }
+        } else if (!inside || event != CRTOUCH_MOVE) {
+            _pressed = false;
+        }
+#endif
+        return true;
+    }
+};
+
+class CRPocketBookSearchWindow : public CRSelNavigationDialog
+{
+    using Status = LVDocView::PageSearchStatus;
+    int _direction = 1;
+    bool _wrapped = false;
+
+    bool wrapSearch()
+    {
+        _wrapped = true;
+        return _mainwin->getDocView()->beginPageSearch(_pattern, -1, _direction, _searchPage);
+    }
+
+    void setSearching(bool searching)
+    {
+        _searching = searching;
+        reconfigure(0);
+    }
+
+    void finishSearch(Status status, int page, bool restoreKeyboard)
+    {
+        auto *wm = _wm;
+        setSearching(false);
+        if (status == Status::Found) {
+            _searchPage = page;
+            _mainwin->setDirty();
+        } else if (_searchPage < 0) {
+            wm->closeWindow(this);
+            wm->update(restoreKeyboard);
+            if (status == Status::NotFound)
+                Message(ICON_INFORMATION, "@Search", "@No_more_matches", 2000);
+            return;
+        } else {
+            _mainwin->setDirty();
+        }
+        wm->update(restoreKeyboard);
+    }
+
+    void runSlice(bool firstSlice, bool restoreKeyboard = false)
+    {
+        int page = -1;
+        Status status = _mainwin->getDocView()->continuePageSearch(page);
+        if (status == Status::NotFound && !_wrapped && wrapSearch())
+            status = Status::Pending;
+        if (status == Status::Pending) {
+            if (firstSlice)
+                _wm->update(restoreKeyboard);
+            SetWeakTimer("BookSearch", searchTimer, 1);
+        } else {
+            finishSearch(status, page, restoreKeyboard);
+        }
+    }
+
+    void beginSearch(int origin, int direction, bool restoreKeyboard)
+    {
+        if (_searching)
+            return;
+        _direction = direction;
+        _wrapped = false;
+        setSearching(true);
+        if (_mainwin->getDocView()->beginPageSearch(_pattern, origin, direction, _searchPage) || wrapSearch())
+            runSlice(true, restoreKeyboard);
+        else
+            finishSearch(Status::NotFound, -1, restoreKeyboard);
+    }
+
+    void moveBy(int direction) override
+    {
+        beginSearch(1, direction, false);
+    }
+
+    void cancelSearch(bool redraw)
+    {
+        if (!_searching)
+            return;
+        auto *wm = _wm;
+        ClearTimer(searchTimer);
+        _mainwin->getDocView()->cancelPageSearch();
+        setSearching(false);
+        if (_searchPage < 0)
+            wm->closeWindow(this);
+        else
+            _mainwin->setDirty();
+        if (redraw)
+            wm->update(false);
+    }
+
+public:
+    CRPocketBookSearchWindow(CRGUIWindowManager *wm, CRViewDialog *mainwin, const lString32 &query)
+        : CRSelNavigationDialog(wm, mainwin, query)
+    {
+    }
+
+    void start() { beginSearch(0, 1, true); }
+
+    static CRPocketBookSearchWindow *top()
+    {
+        auto *wm = CRPocketBookWindowManager::instance;
+        return wm ? dynamic_cast<CRPocketBookSearchWindow *>(wm->getTopVisibleWindow()) : nullptr;
+    }
+
+    static void searchTimer()
+    {
+        auto *window = top();
+        if (!window || !window->_searching)
+            return;
+        if (IsTaskActive() && GetEventHandler() == main_handler && !isStandByMode)
+            window->runSlice(false);
+        else
+            window->cancelSearch(false);
+    }
+
+    static void cancelActiveSearch()
+    {
+        if (auto *window = top())
+            window->cancelSearch(false);
+    }
+
+    void covered() override
+    {
+        if (_searching)
+            ClearTimer(searchTimer);
+    }
+
+    void reactivated() override
+    {
+        if (_searching)
+            SetWeakTimer("BookSearch", searchTimer, 1);
+    }
+
+    void closing() override
+    {
+        if (_searching)
+            _mainwin->getDocView()->cancelPageSearch();
+    }
+
+    bool onKeyPressed(int key, int flags) override
+    {
+        if (_searching && key == IV_KEY_BACK) {
+            auto *event = new CRGUICommandEvent(MCMD_CANCEL, 0);
+            event->setTargetWindow(this);
+            _wm->postEvent(event);
+            return true;
+        }
+        return CRSelNavigationDialog::onKeyPressed(key, flags);
+    }
+
+    bool onCommand(int command, int params) override
+    {
+        if (!_searching)
+            return CRSelNavigationDialog::onCommand(command, params);
+        if (command == MCMD_CANCEL || command == MCMD_OK)
+            cancelSearch(true);
+        return true;
     }
 };
 
@@ -1123,7 +1377,6 @@ public:
             if( y >= bottomY + (int)(bottomH/2) && y < bottomY+bottomH ) {
                 CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): bottom page bar");
                 draggingPage = true;
-                TM_lastDragPage = -1;
             }
             else {
                 draggingPage = false;
@@ -1200,16 +1453,14 @@ public:
             if( draggingPage ) {
                 CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): Dragged page bar");
 
-                if( TM_lastDragPage == -1 )
-                    DrawBottom(true, -1, x);
-
+                auto *doc = main_win->getDocView();
+                const int page = pbQuickMenuPageAt(x, barX1, barW, doc->getPageCount());
                 draggingPage = false;
-
-                if( TM_lastDragPage != main_win->getDocView()->getCurPage() ) {
-                    CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): go to page %d", TM_lastDragPage);
+                if (page > 0 && page != doc->getCurPage() + 1) {
                     SelfCloseNoUpdate();
-                    pageSelector(TM_lastDragPage);
-                    return true;
+                    pageSelector(page);
+                } else {
+                    DrawBottom(true, -1, -1);
                 }
                 return true;
             }
@@ -1220,11 +1471,18 @@ public:
 
                 if( x >= textX-20 && x <= textX+textW+20 ) {
                     CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): progress text");
-                    lString32 pageTmp = lString32::itoa(TM_lastDragPage);
-                    strcpy( key_buffer, UnicodeToUtf8(pageTmp).c_str() );
+                    auto *doc = main_win->getDocView();
+                    const int currentPage = doc->getCurPage() + 1;
+                    auto *wm = _wm;
                     SelfCloseNoUpdate();
-                    CRLog::trace("CRPocketBookQuickMenuWindow::onTouch(): OpenKeyboard(..., KBD_NUMERIC)");
-                    OpenKeyboard(const_cast<char *>("@Page"), key_buffer, KEY_BUFFER_LEN, KBD_NUMERIC, goToPageKeyboardHandler);
+                    wm->activateWindow(new CRPocketBookKeyboardWindow(wm, CRPocketBookKeyboardWindow::Mode::PageNumber,
+                        lString32::itoa(currentPage), [wm, doc](const lString32 &text) {
+                            const int page = pbQuickMenuRequestedPage(text, doc->getPageCount());
+                            if (page > 0)
+                                pageSelector(page);
+                            else
+                                wm->update(true);
+                        }));
                     return true;
                 }
                 return true;
@@ -1321,7 +1579,7 @@ public:
         // Draw by X axis
         if( px > -1 ) {
             drawPosition = min(max(px-barX1,0), barW);
-            curPage = barW == 0 ? 0 : (int)(drawPosition * pageCount / barW);
+            curPage = pbQuickMenuPageAt(px, barX1, barW, pageCount);
             dragging = true;
         }
 
@@ -1395,9 +1653,6 @@ public:
             }
         }
 
-        // Mark page
-        TM_lastDragPage = curPage;
-
         // Draw current position text
         if( dragging || forcePartialBwUpdates || !fontAntiAliasingActivated() ) {
             SetFont(pbCrFont, 0x00000000);
@@ -1417,39 +1672,39 @@ public:
         textX = (int)((ScreenWidth()-textW)/2);
         DrawString( textX, textY, UnicodeToUtf8(progress).c_str() );
 
-        // Draw chapter name
+        // Keep the progress label's hit area when drawing the chapter name.
         lString32 chapterName = main_win->getDocView()->getCurrentChapterName(curPage-1);
-        textW = StringWidth( UnicodeToUtf8(chapterName).c_str() );
+        int chapterWidth = StringWidth( UnicodeToUtf8(chapterName).c_str() );
 
         // Make sure the string isn't going over the screen width
         int initialLength = chapterName.length();
-        while( textW > ScreenWidth()-30 ) {
+        while( chapterWidth > ScreenWidth()-30 ) {
             chapterName.limit(chapterName.length()-1);
-            textW = StringWidth( UnicodeToUtf8(chapterName).c_str() );
+            chapterWidth = StringWidth( UnicodeToUtf8(chapterName).c_str() );
         }
         if( initialLength != chapterName.length() ) {
             chapterName.limit(chapterName.length()-4);
             chapterName.append("...");
-            textW = StringWidth( UnicodeToUtf8(chapterName).c_str() );
+            chapterWidth = StringWidth( UnicodeToUtf8(chapterName).c_str() );
         }
 
         // Draw chapter name / authors - title
         int chapterH = 0;
-        if( textW > 0 ) {
+        if( chapterWidth > 0 ) {
             int plusH = round(textH/2);
             chapterH = textH + plusH;
-            textX = (int)((ScreenWidth()-textW)/2);
+            const int chapterX = (int)((ScreenWidth()-chapterWidth)/2);
             if( dragging ) {
                 FillArea(0, bottomY-chapterH, ScreenWidth(), chapterH, 0x00FFFFFF);
                 FillArea(0, bottomY-chapterH+1, ScreenWidth(), 1, 0x00000000);
             }
             else {
-                FillArea(textX-textH, bottomY-chapterH, textW+(2*textH), chapterH, 0x00FFFFFF);
-                FillArea(textX-textH+1, bottomY-chapterH+1, textW+(2*textH)-2, 1, 0x00000000);
-                FillArea(textX-textH+1, bottomY-chapterH+1, 1, chapterH-1, 0x00000000);
-                FillArea(textX-textH+textW+(2*textH)-2, bottomY-chapterH+1, 1, chapterH-1, 0x00000000);
+                FillArea(chapterX-textH, bottomY-chapterH, chapterWidth+(2*textH), chapterH, 0x00FFFFFF);
+                FillArea(chapterX-textH+1, bottomY-chapterH+1, chapterWidth+(2*textH)-2, 1, 0x00000000);
+                FillArea(chapterX-textH+1, bottomY-chapterH+1, 1, chapterH-1, 0x00000000);
+                FillArea(chapterX-textH+chapterWidth+(2*textH)-2, bottomY-chapterH+1, 1, chapterH-1, 0x00000000);
             }
-            DrawString( textX, bottomY-textH-round(plusH/1.6), UnicodeToUtf8(chapterName).c_str() );
+            DrawString( chapterX, bottomY-textH-round(plusH/1.6), UnicodeToUtf8(chapterName).c_str() );
         }
 
         // Update screen
@@ -1457,7 +1712,7 @@ public:
             if( dragging ) {
                 int upY = bottomY;
                 int upH = bottomH;
-                if( textW > 0 ) {
+                if( chapterWidth > 0 ) {
                     upY -= chapterH;
                     upH += chapterH;
                 }
@@ -1480,7 +1735,6 @@ public:
         CRLog::trace("CRPocketBookQuickMenuWindow::OpenTouchMenu()");
 
         isTouchMenuVisible = true;
-        TM_lastDragPage = -1;
 
         if( fontAntiAliasingActivated() ) {
             DimArea(0, 0, ScreenWidth(), ScreenHeight(), 0x00FFFFFF);
@@ -1592,26 +1846,6 @@ public:
     }
 };
 
-class CRPocketBookSearchWindow : public CRPocketBookInkViewWindow
-{
-public:
-    CRPocketBookSearchWindow( CRGUIWindowManager * wm)
-        : CRPocketBookInkViewWindow( wm )	{}
-    virtual void showWindow()
-    {
-        // Paint the book after closing the reader menu, before InkView saves the background.
-        _wm->update(false, true);
-        CRPocketBookScreen::instance->setSearchKeyboardOpen(true);
-        OpenKeyboard(const_cast<char *>("@Search"), key_buffer, KEY_BUFFER_LEN, 0, searchHandler);
-    }
-    virtual void closing()
-    {
-        CRPocketBookScreen::instance->setSearchKeyboardOpen(false);
-    }
-    virtual bool onTouch(int, int, CRGUITouchEventType) { return true; }
-    virtual bool onKeyPressed(int, int) { return true; }
-};
-
 #ifndef POCKETBOOK_FW6
 class CRPocketBookContentsWindow : public CRPocketBookInkViewWindow
 {
@@ -1653,7 +1887,6 @@ private:
     int _dictIndex;
     int _dictCount;
     lString32 _word;
-    lString32 _searchPattern;
     lString32 _missedWord, _suggestedDictionary;
     lString8 _bookDictionaryKey;
     CRPropRef _dictionaryChoice;
@@ -2011,8 +2244,7 @@ private:
     CRPbDictionaryDialog * _dictDlg;
     bool _rotatetimerset;
     bool _lastturn;
-    int _pausedRotation;
-    bool _pauseRotationTimer;
+    int _pausedRotation = -1;
     int  m_goToPage;
     bool _restore_globOrientation;
     bool m_skipEvent;
@@ -2152,6 +2384,7 @@ protected:
 
     bool rotateApply(int params,  bool saveOrient = true)
     {
+        cancelPausedRotation();
         int orient = GetOrientation();
         if (orient == params)
             return true;
@@ -2299,10 +2532,7 @@ private:
             if( CRTOUCH_DOWN_LONG != evType && abs(finger1.start.x-pt.x) >= ScreenWidth() * MIN_PAGE_TURN_SWIPE_WIDTH &&
                 CRPocketBookDocView::instance->getProps()->getIntDef(PROP_CTRL_PAGE_TURN_SWIPES, 1) == 1 ) {
 
-                if( finger1.start.x-pt.x > 0 )
-                    SendEvent(main_handler, EVT_NEXTPAGE, 0, 0);
-                else
-                    SendEvent(main_handler, EVT_PREVPAGE, 0, 0);
+                _wm->postCommand(finger1.start.x > pt.x ? DCMD_PAGEDOWN : DCMD_PAGEUP, 0);
                 return true;
             }
 
@@ -2312,16 +2542,15 @@ private:
                 int command = 0, param = 0;
                 getCommandForTapZone(tapZone, getProps(), CRTOUCH_DOWN_LONG == evType, command, param);
 
-                ldomXPointer p = _docview->getNodeByPoint( pt );
-                if ( !p.isNull() ) {
-                    if (command == MCMD_DICT) {
-                        lvPoint wordPoint = p.toPoint();
-                        showDictDialog(wordPoint);
-                        return true;
-                    }
-                    if (CRTOUCH_DOWN_LONG == evType || command == MCMD_GO_LINK) {
+                if (command == MCMD_DICT || command == MCMD_GO_LINK || evType == CRTOUCH_DOWN_LONG) {
+                    ldomXPointer p = _docview->getNodeByPoint(pt);
+                    if (!p.isNull()) {
+                        if (command == MCMD_DICT) {
+                            lvPoint wordPoint = p.toPoint();
+                            showDictDialog(wordPoint);
+                            return true;
+                        }
                         m_link = p.getHRef();
-
                         if ( !m_link.empty() ) {
                             if (command != 0 && command != MCMD_GO_LINK) {
                                 if (NULL == link_contextMenu[0].text)
@@ -2525,7 +2754,7 @@ public:
     static CRPocketBookDocView * instance;
     CRPocketBookDocView( CRGUIWindowManager * wm, lString32 dataDir )
         : V3DocViewWin(wm, dataDir, /*noDefaultDocument=*/true), _bm3x3(NULL), _toc(NULL), _tocLength(0), _dictDlg(NULL), _rotatetimerset(false),
-        _lastturn(true), _pauseRotationTimer(false), m_goToPage(-1), _restore_globOrientation(false), m_skipEvent(false),
+        _lastturn(true), m_goToPage(-1), _restore_globOrientation(false), m_skipEvent(false),
         m_bmFromSkin(false)
     {
         instance = this;
@@ -2619,25 +2848,12 @@ public:
         case PB_CMD_ROTATE_ANGLE_SET:
             return rotateApply(params);
         case MCMD_SEARCH:
-            {
-                _searchPattern.clear();
-                CRPocketBookSearchWindow *wnd = new CRPocketBookSearchWindow(_wm);
-                _wm->activateWindow(wnd);
-            }
-            return true;
-        case MCMD_SEARCH_FINDFIRST:
-            _searchPattern += Utf8ToUnicode(key_buffer);
-            if ( !_searchPattern.empty() && params ) {
-                int pageIndex = findPagesText( _searchPattern, 0, 1 );
-                if (pageIndex == -1)
-                    pageIndex = findPagesText( _searchPattern, -1, 1 );
-                if ( pageIndex != -1 ) {
-                    CRSelNavigationDialog * dlg = new CRSelNavigationDialog(_wm, this, _searchPattern, pageIndex);
-                    _wm->activateWindow( dlg );
-                } else
-                    Message(ICON_INFORMATION, const_cast<char*>("@Search"), const_cast<char*>("@No_more_matches"), 2000);
-            }
-            _wm->update(false);
+            _wm->activateWindow(new CRPocketBookKeyboardWindow(_wm, CRPocketBookKeyboardWindow::Mode::BookSearch,
+                lString32(), [this](const lString32 &query) {
+                    auto *window = new CRPocketBookSearchWindow(_wm, this, query);
+                    _wm->activateWindow(window);
+                    window->start();
+                }));
             return true;
         case MCMD_GO_PAGE:
             {
@@ -2887,7 +3103,7 @@ public:
         }
 
         // If there are no TOC entries try setting the section bounds as TOC
-        if( _tocLength < 2 ) {
+        if( _tocLength == 0 ) {
             if( _toc != NULL ) {
                 freeContents();
             }
@@ -2941,7 +3157,7 @@ public:
             }
         }
 
-        if ( _tocLength < 2 ) {
+        if ( _tocLength == 0 ) {
             Message(ICON_INFORMATION, const_cast<char*>("CoolReader"),
                     const_cast<char*>("@No_contents"), 2000);
             return;
@@ -2993,6 +3209,7 @@ public:
     void readingOff()
     {
         CRLog::trace("readingOff()");
+        cancelPausedRotation();
         if (_rotatetimerset) {
             ClearTimer(rotate_timer);
             _rotatetimerset = false;
@@ -3110,46 +3327,83 @@ public:
         }
     }
 
+    void cancelPausedRotation()
+    {
+        if (_pausedRotation < 0)
+            return;
+        _pausedRotation = -1;
+        ClearTimer(paused_rotate_timer);
+    }
+
+private:
+    void refreshAfterRotation(cr_rotate_angle_t orientation)
+    {
+        int width = _wm->getScreen()->getWidth();
+        int height = _wm->getScreen()->getHeight();
+        if ((_wm->getScreenOrientation() ^ orientation) & 1)
+            std::swap(width, height);
+        _wm->reconfigure(width, height, orientation);
+        // A resize already queues a full update. Coalesce before painting.
+        _wm->postEvent(new CRGUIUpdateEvent(true));
+        _wm->processPostedEvents();
+    }
+
+public:
     void onPausedRotation()
     {
-        _pauseRotationTimer = false;
-        int orient = GetOrientation();
-        if (orient != _pausedRotation)
-            SetOrientation(_pausedRotation);
-        cr_rotate_angle_t oldOrientation = CRPocketBookWindowManager::instance->getScreenOrientation();
-        cr_rotate_angle_t newOrientation = pocketbook_orientations[GetOrientation()];
-        CRLog::trace("onPausedRotation(), oldOrient = %d, newOrient = %d", oldOrientation, newOrientation);
-        int dx = _wm->getScreen()->getWidth();
-        int dy = _wm->getScreen()->getHeight();
-        if (oldOrientation == newOrientation)
+        const int requested = _pausedRotation;
+        if (requested < 0)
             return;
-        if ((oldOrientation & 1) == (newOrientation & 1))
-            _wm->reconfigure(dx, dy, newOrientation);
-        else {
-            SetGlobalOrientation(_pausedRotation);
-            _restore_globOrientation = true;
-            _wm->reconfigure(dy, dx, newOrientation);
+        if (exiting || isStandByMode ||
+#ifdef POCKETBOOK_FW6
+                !IsTaskActive() || GetEventHandler() != main_handler ||
+#endif
+                getProps()->getIntDef(PROP_POCKETBOOK_ROTATE_MODE, PB_ROTATE_MODE_180) != PB_ROTATE_MODE_360) {
+            _pausedRotation = -1;
+            return;
         }
-        _wm->update(true);
+        if (GetOrientation() != requested)
+            SetOrientation(requested);
+        _pausedRotation = -1;
+        const int actual = GetOrientation();
+        if (actual < 0 || actual > 3)
+            return;
+        const auto orientation = pocketbook_orientations[actual];
+        const auto previous = _wm->getScreenOrientation();
+        if (previous == orientation)
+            return;
+        if ((previous ^ orientation) & 1) {
+            SetGlobalOrientation(requested);
+            _restore_globOrientation = true;
+        }
+        refreshAfterRotation(orientation);
     }
 
     void onAutoRotation(int par1)
     {
         CRLog::trace("onAutoRotation(%d)", par1);
-        if (par1 < 0 || par1 > 3)
+        if (par1 < 0 || par1 > 3) {
+            cancelPausedRotation();
             return;
-        if (_pauseRotationTimer) {
-            _pauseRotationTimer = false;
-            ClearTimer(paused_rotate_timer);
         }
-        cr_rotate_angle_t oldOrientation = CRPocketBookWindowManager::instance->getScreenOrientation();
+        cr_rotate_angle_t oldOrientation = _wm->getScreenOrientation();
         cr_rotate_angle_t newOrientation = pocketbook_orientations[par1];
         CRLog::trace("onAutoRotation(), oldOrient = %d, newOrient = %d", oldOrientation, newOrientation);
+        int rotate_mode = getProps()->getIntDef(PROP_POCKETBOOK_ROTATE_MODE, PB_ROTATE_MODE_180);
+        const bool axesChanged = (oldOrientation ^ newOrientation) & 1;
+        if (axesChanged && rotate_mode == PB_ROTATE_MODE_360) {
+            // Debounce changes to the candidate, including a return to the current angle.
+            if (_pausedRotation != par1) {
+                cancelPausedRotation();
+                _pausedRotation = par1;
+                SetWeakTimer("ApplyOrientation", paused_rotate_timer, 400);
+            }
+            return;
+        }
+        cancelPausedRotation();
         if (oldOrientation == newOrientation)
             return;
-        CRPropRef props = CRPocketBookDocView::instance->getProps();
-        int rotate_mode = props->getIntDef(PROP_POCKETBOOK_ROTATE_MODE, PB_ROTATE_MODE_180);
-        if (rotate_mode && (oldOrientation & 1) != (newOrientation & 1)) {
+        if (axesChanged) {
             CRLog::trace("rotate_mode && (oldOrientation & 1) != (newOrientation & 1)");
             if (rotate_mode == PB_ROTATE_MODE_180 || rotate_mode > PB_ROTATE_MODE_180_SLOW_PREV_NEXT)
                 return;
@@ -3177,17 +3431,8 @@ public:
             SetAutoPowerOff(0);
             SetAutoPowerOff(1);  // reset auto-power-off timer!
         } else {
-            int dx = _wm->getScreen()->getWidth();
-            int dy = _wm->getScreen()->getHeight();
-            if ((oldOrientation & 1) == (newOrientation & 1)) {
-                SetOrientation(par1);
-                _wm->reconfigure(dx, dy, newOrientation);
-                _wm->update(true);
-            } else {
-                _pausedRotation = par1;
-                SetWeakTimer("RotatePage", paused_rotate_timer, 400);
-                _pauseRotationTimer = true;
-            }
+            SetOrientation(par1);
+            refreshAfterRotation(newOrientation);
         }
     }
     void OnFormatStart()
@@ -3659,11 +3904,12 @@ void CRPbDictionaryView::setCurItem(int index)
 
 void CRPbDictionaryView::searchDictionary()
 {
-    _searchPattern.clear();
-
-    LVCopyUtf8(key_buffer, sizeof(key_buffer), UnicodeToUtf8(_missedWord.empty() ? _word : _missedWord).c_str());
-    // OpenKeyboard(const_cast<char *>("@Search"), key_buffer, KEY_BUFFER_LEN, 0, searchHandler);
-    OpenCustomKeyboard(DICKEYBOARD, const_cast<char *>("@Search"), key_buffer, KEY_BUFFER_LEN, 0, searchHandler);
+    _wm->activateWindow(new CRPocketBookKeyboardWindow(_wm, CRPocketBookKeyboardWindow::Mode::DictionarySearch,
+        _missedWord.empty() ? _word : _missedWord, [this](const lString32 &word) {
+            translate(word);
+            setDirty();
+            _wm->update(true);
+        }));
 }
 
 void CRPbDictionaryView::launchDictBrowser(const char *urlBase) {
@@ -3762,14 +4008,6 @@ bool CRPbDictionaryView::onCommand( int command, int params )
     case PB_CMD_DOWN:
         command = DCMD_PAGEDOWN;
         break;
-    case MCMD_SEARCH_FINDFIRST:
-        _searchPattern += Utf8ToUnicode(key_buffer);
-        if ( !_searchPattern.empty() && params ) {
-            translate(_searchPattern);
-            setDirty();
-            _parent->Update();
-        }
-        return true;
     default:
         break;
     }
@@ -4302,35 +4540,10 @@ CRPbDictionaryDialog::CRPbDictionaryDialog( CRGUIWindowManager * wm, CRViewDialo
         _dictView->getDocView()->setStyleSheet(css);
     int fs = _docview->getDocProps()->getIntDef( PROP_FONT_SIZE, 22 );
     _dictView->getDocView()->setFontSize(fs);
-    setAccelerators( acc );
+    setAccelerators(dictview::withPageKeys(acc, CRPocketBookDocView::instance->getAccelerators()));
     CRPropRef props = CRPocketBookDocView::instance->getProps();
     _autoTranslate = props->getBoolDef(PROP_POCKETBOOK_DICT_AUTO_TRANSLATE, true);
     _wordTranslated = _dictViewActive = false;
-    CRGUIAcceleratorTableRef mainAcc = CRPocketBookDocView::instance->getAccelerators();
-    if (!mainAcc.isNull()) {
-        int upKey = 0, upFlags = 0;
-        int downKey = 0, downFlags = 0;
-        int leftKey = 0, leftFlags = 0;
-        int rightKey = 0, rightFlags = 0;
-        int key = 0, keyFlags = 0;
-        _acceleratorTable->findCommandKey(PB_CMD_UP, 0, upKey, upFlags);
-        _acceleratorTable->findCommandKey(PB_CMD_DOWN, 0, downKey, downFlags);
-        _acceleratorTable->findCommandKey(PB_CMD_LEFT, 0, leftKey, leftFlags);
-        _acceleratorTable->findCommandKey(PB_CMD_RIGHT, 0, rightKey, rightFlags);
-
-#define PB_CHECK_DICT_KEYS(key, flags)\
-        (!((key == upKey && flags == upFlags) || (key = downKey && flags == downFlags) ||\
-           (key == leftKey && flags == leftFlags) || (key == rightKey && flags == rightFlags)))
-
-        if (mainAcc->findCommandKey(DCMD_PAGEUP, 0, key, keyFlags)) {
-            if (PB_CHECK_DICT_KEYS(key, keyFlags))
-                _acceleratorTable->add(key, keyFlags, DCMD_PAGEUP, 0);
-        }
-        if (mainAcc->findCommandKey(DCMD_PAGEDOWN, 0, key, keyFlags)) {
-            if (PB_CHECK_DICT_KEYS(key, keyFlags))
-                _acceleratorTable->add(key, keyFlags, DCMD_PAGEDOWN, 0);
-        }
-    }
 }
 
 void CRPbDictionaryDialog::startWordSelection()
@@ -4423,12 +4636,12 @@ void CRPbDictionaryDialog::onWordSelection(bool translate)
                 int key = 0;
                 int keyFlags = 0;
                 lString32 prompt_msg = lString32(_("Press $1 to translate"));
-                if (_acceleratorTable->findCommandKey(MCMD_OK, 0, key, keyFlags))
+                if (!_acceleratorTable.isNull() && _acceleratorTable->findCommandKey(MCMD_OK, 0, key, keyFlags))
                     prompt_msg.replaceParam(1, lString32(getKeyName(key, keyFlags)));
                 else
                     prompt_msg.replaceParam(1, lString32::empty_str);
                 lString8 body;
-                body << "<p>" << UnicodeToUtf8(prompt_msg) << "</p";
+                body << "<p>" << UnicodeToUtf8(prompt_msg) << "</p>";
                 _prompt = CRViewDialog::makeFb2Xml(body);
             }
             _dictView->setTranslation(_prompt);
@@ -5568,7 +5781,7 @@ bool pbNetwork(const char *action) {
 void stopStandByTimer();
 void restartStandByTimer();
 void enterStandByMode() {
-    if (CRPocketBookScreen::instance->isSearchKeyboardOpen()) {
+    if (CRPocketBookScreen::instance->isKeyboardOpen()) {
         restartStandByTimer();
         return;
     }
@@ -5586,6 +5799,9 @@ void enterStandByMode() {
 
     if( isStandByMode )
         return;
+    CRPocketBookSearchWindow::cancelActiveSearch();
+    if (CRPocketBookDocView::instance)
+        CRPocketBookDocView::instance->cancelPausedRotation();
 #ifdef POCKETBOOK_FW6
     ClearTimer(readerCheckpointTimer);
     SetSaveStateTimer();
@@ -5929,7 +6145,8 @@ int main_handler(int type, int par1, int par2)
 #endif
 #endif
 
-        CRPocketBookWindowManager::instance->update(true);
+        CRPocketBookWindowManager::instance->postEvent(new CRGUIUpdateEvent(true));
+        CRPocketBookWindowManager::instance->processPostedEvents();
         CRPocketBookWindowManager::instance->finishStartup();
         pbGlobals->BookReady();
 
@@ -5951,15 +6168,6 @@ int main_handler(int type, int par1, int par2)
                 removeCustomSystemTheme();
                 #endif
             }
-
-            #if defined(POCKETBOOK_PRO) && !defined(POCKETBOOK_PRO_PRO2)
-
-            // Else full screen update
-            else {
-                FullUpdate();
-            }
-
-            #endif
 
             // Set/Remove custom system theme
             #ifdef POCKETBOOK_PRO_FW5
@@ -5991,6 +6199,9 @@ int main_handler(int type, int par1, int par2)
     case EVT_HIDE:
 #endif
     case EVT_BACKGROUND:
+        CRPocketBookSearchWindow::cancelActiveSearch();
+        if (CRPocketBookDocView::instance)
+            CRPocketBookDocView::instance->cancelPausedRotation();
 #ifdef POCKETBOOK_FW6
         pbCancelBrowser(false);
         pbCancelDictionaryDownload(false);

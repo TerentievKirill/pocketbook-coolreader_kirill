@@ -32,6 +32,11 @@ class CRNumberEditDialog : public CRGUIWindowBase
         {
         }
         bool digitEntered( lChar32 c );
+        bool onTouch(int x, int y, CRGUITouchEventType type) override
+        {
+            CRGUIWindowBase::onTouch(x, y, type);
+            return true;
+        }
         /// returns true if command is processed
         virtual bool onCommand( int command, int params );
 };

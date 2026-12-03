@@ -1,4 +1,5 @@
 #include "lvfrontlighticon.h"
+#include <algorithm>
 /***************************************************************************
  *   CoolReader engine                                                     *
  *   Copyright (C) 2007-2015 Vadim Lopatin <coolreader.org@gmail.com>      *
@@ -57,6 +58,9 @@
 #include "../include/crtxtenc.h"
 #include "../include/crtrace.h"
 #include "../include/epubfmt.h"
+#if defined(POCKETBOOK_FW6) && defined(__linux__) && defined(_LINUX)
+#include "lvstream/lvfilemappedstream.h"
+#endif
 #include "../include/chmfmt.h"
 #include "../include/wordfmt.h"
 #include "../include/pdbfmt.h"
@@ -179,6 +183,74 @@ static css_font_family_t DEFAULT_FONT_FAMILY = css_ff_sans_serif;
 #define MIN_EM_PER_PAGE     20
 
 static int def_font_sizes[] = { 18, 20, 22, 24, 29, 33, 39, 44 };
+
+struct LVDocView::PageSearch {
+    struct Range {
+        int first, last, top, bottom;
+        bool footer;
+    };
+    lString32 pattern;
+    bool includeFooters;
+    bool reverse;
+    std::vector<Range> ranges;
+    size_t index = 0;
+    int page = -1;
+    ldomWord firstMatch;
+    LVArray<ldomWord> words;
+    std::unique_ptr<ldomTextSearch> scan;
+
+    PageSearch(const lString32 &pattern, bool includeFooters, bool reverse)
+        : pattern(pattern), includeFooters(includeFooters), reverse(reverse)
+    {
+    }
+
+    void resetRanges(const LVRendPageList &pages, int first, int last)
+    {
+        ranges.clear();
+        scan.reset();
+        index = 0;
+        int start = first;
+        const auto addBodyRange = [&](int end) {
+            if (start <= end) {
+                const int top = pages[start]->start;
+                const int bottom = pages[end]->start + pages[end]->height;
+                if (top < bottom)
+                    ranges.push_back({start, end, top, bottom, false});
+            }
+        };
+        // Keep uninterrupted runs in one DOM scan. Split where a footer is
+        // displayed and visit its text at that page's reading position.
+        if (includeFooters) {
+            for (int p = first; p <= last; ++p) {
+                const auto &notes = pages[p]->footnotes;
+                if (notes.length() == 0)
+                    continue;
+                addBodyRange(p);
+                for (int i = 0; i < notes.length(); ++i)
+                    if (notes[i].height > 0)
+                        ranges.push_back({p, p, notes[i].start, notes[i].start + notes[i].height, true});
+                start = p + 1;
+            }
+        }
+        addBodyRange(last);
+        if (reverse)
+            std::reverse(ranges.begin(), ranges.end());
+    }
+
+    void openRange(ldomDocument &doc)
+    {
+        if (!scan && index < ranges.size()) {
+            const auto &range = ranges[index];
+            scan.reset(new ldomTextSearch(doc, pattern, reverse, range.top, range.bottom));
+        }
+    }
+
+    void nextRange()
+    {
+        scan.reset();
+        ++index;
+    }
+};
 
 LVDocView::LVDocView(int bitsPerPixel, bool noDefaultDocument) :
 	m_bitsPerPixel(bitsPerPixel), m_dx(400), m_dy(200), _pos(0), _page(0),
@@ -608,6 +680,7 @@ void LVDocView::updateDocStyleSheet() {
 void LVDocView::Clear() {
 	{
 		LVLock lock(getMutex());
+		m_pageSearch.reset();
 		if (m_doc)
 			delete m_doc;
 		m_doc = NULL;
@@ -695,6 +768,7 @@ void LVDocView::refreshCachedPageHeader(LVDrawBuf *buf, int page) {
 /// invalidate formatted data, request render
 void LVDocView::requestRender() {
 	LVLock lock(getMutex());
+	m_pageSearch.reset();
 	if (!m_doc) // nothing to render when noDefaultDocument=true
 		return;
 	m_is_rendered = false;
@@ -894,21 +968,32 @@ void LVDocView::cachePageImage( int delta )
 		return;
 	}
 	//CRLog::trace("cachePageImage: starting new render task for page [%d]", offset);
-	LVDrawBuf * buf = NULL;
-	if ( m_bitsPerPixel==-1 ) {
-#if (COLOR_BACKBUFFER==1)
-        buf = new LVColorDrawBuf( m_dx, m_dy, DEF_COLOR_BUFFER_BPP );
+    int bpp = m_bitsPerPixel;
+    if (bpp == -1) {
+#if COLOR_BACKBUFFER == 1
+        bpp = DEF_COLOR_BUFFER_BPP;
 #else
-		buf = new LVGrayDrawBuf( m_dx, m_dy, m_drawBufferBits );
+        bpp = m_drawBufferBits;
 #endif
-	} else {
-        if ( m_bitsPerPixel==32 || m_bitsPerPixel==16 ) {
-            buf = new LVColorDrawBuf( m_dx, m_dy, m_bitsPerPixel );
-		} else {
-			buf = new LVGrayDrawBuf( m_dx, m_dy, m_bitsPerPixel );
-		}
-	}
-	LVRef<LVDrawBuf> drawbuf( buf );
+    }
+    LVRef<LVDrawBuf> drawbuf;
+#if defined(POCKETBOOK_FW6) && CR_USE_THREADS != 1
+    drawbuf = m_imageCache.takeBufferFor(p);
+    if (!drawbuf.isNull()) {
+        // A solid background overwrites the bitmap before text and images are painted.
+        if (m_backgroundImage.isNull() && m_is_rendered && m_doc && !m_font.isNull() &&
+                drawbuf->GetWidth() == m_dx && drawbuf->GetHeight() == m_dy && drawbuf->GetBitsPerPixel() == bpp)
+            static_cast<LVBaseDrawBuf *>(drawbuf.get())->resetDrawState();
+        else
+            drawbuf.Clear();
+    }
+#endif
+    if (drawbuf.isNull()) {
+        if (bpp == 32 || bpp == 16)
+            drawbuf = new LVColorDrawBuf(m_dx, m_dy, bpp);
+        else
+            drawbuf = new LVGrayDrawBuf(m_dx, m_dy, bpp);
+    }
 	LVRef<LVThread> thread( new LVDrawThread( this, offset, p, drawbuf ) );
     m_imageCache.set( offset, p, drawbuf, thread, delta != 0 && canRefreshPageHeaders() );
 	//CRLog::trace("cachePageImage: caching page [%d] is finished", offset);
@@ -2934,16 +3019,16 @@ LVRef<ldomXRange> LVDocView::getPageDocumentRange(int pageIndex) {
     return res;
 }
 
-int LVDocView::searchPages(const lString32 &pattern, int origin, int direction, int fromPage)
+std::unique_ptr<LVDocView::PageSearch> LVDocView::createPageSearch(
+    const lString32 &pattern, int origin, int direction, int fromPage)
 {
     if (pattern.empty() || origin < -1 || origin > 1 || (direction != -1 && direction != 1))
-        return -1;
-    LVLock lock(getMutex());
+        return nullptr;
     if (!m_doc)
-        return -1;
+        return nullptr;
     checkRender();
     if (m_pages.empty())
-        return -1;
+        return nullptr;
 
     const int visiblePage = getCurPage();
     const int current = fromPage >= visiblePage && fromPage < visiblePage + getVisiblePageCount() &&
@@ -2962,44 +3047,101 @@ int LVDocView::searchPages(const lString32 &pattern, int origin, int direction, 
         first = current + origin;
     }
     if (first > last)
-        return -1;
+        return nullptr;
 
-    const int top = m_pages[first]->start;
-    const int bottom = m_pages[last]->start + m_pages[last]->height;
-    if (top >= bottom)
-        return -1;
-    const auto startsOnPage = [](int y, const LVRendPageInfo &page) {
-        return (page.flags & RN_PAGE_TYPE_NORMAL) && y >= page.start && y < page.start + page.height;
-    };
-    int foundPage = -1;
-    LVArray<ldomWord> words;
-    if (!m_doc->findText(pattern, true, reverse, top, bottom, words, 1, 0, -1,
-            [&](const ldomWord &word) {
-                const int y = word.getStartXPointer().toPoint().y;
-                if (y < top || y >= bottom)
-                    return false;
-                const int page = m_pages.FindNearestPage(y, 0);
-                if (page < first || page > last || !startsOnPage(y, *m_pages[page]))
-                    return false;
-                foundPage = page;
+    const bool includeFooters = isPageMode() && getDocFormat() == doc_format_fb2;
+    auto search = std::unique_ptr<PageSearch>(new PageSearch(pattern, includeFooters, reverse));
+    search->resetRanges(m_pages, first, last);
+    if (search->ranges.empty())
+        return nullptr;
+    return search;
+}
+
+LVDocView::PageSearchStatus LVDocView::stepPageSearch(PageSearch &search,
+    ldomTextSearch::Clock::time_point deadline, int &foundPage)
+{
+    while (search.index < search.ranges.size()) {
+        if (deadline != ldomTextSearch::Clock::time_point::max() &&
+                ldomTextSearch::Clock::now() >= deadline)
+            return PageSearchStatus::Pending;
+        search.openRange(*m_doc);
+        const auto &range = search.ranges[search.index];
+        int matchPage = -1;
+        const int maxMatches = search.page < 0 ? 1 : 200;
+        if (!search.scan->advance(deadline, search.words, maxMatches, [&](const ldomWord &word) {
+            const int y = word.getStartXPointer().toPoint().y;
+            if (y < range.top || y >= range.bottom)
+                return false;
+            if (range.footer) {
+                matchPage = range.first;
                 return true;
-            }))
-        return -1;
+            }
+            const int page = m_pages.FindNearestPage(y, 0);
+            if (page < range.first || page > range.last ||
+                    !(m_pages[page]->flags & RN_PAGE_TYPE_NORMAL) ||
+                    y < m_pages[page]->start || y >= m_pages[page]->start + m_pages[page]->height)
+                return false;
+            matchPage = page;
+            return true;
+        }))
+            return PageSearchStatus::Pending;
 
-    // Collect highlights in reading order even when navigation is backward.
-    // A match may span a page boundary, but belongs to the page where it starts.
-    const ldomWord firstMatch = words[0];
-    const LVRendPageInfo &page = *m_pages[foundPage];
-    words.clear();
-    if (!m_doc->findText(pattern, true, false, page.start, page.start + page.height,
-            words, 200, 0, -1, [&](const ldomWord &word) {
-                return startsOnPage(word.getStartXPointer().toPoint().y, page);
-            }))
-        words.add(firstMatch);
+        if (search.page < 0 && matchPage >= 0) {
+            search.page = matchPage;
+            search.firstMatch = search.words[0];
+            search.words.clear();
+            search.reverse = false;
+            search.resetRanges(m_pages, matchPage, matchPage);
+        } else if (search.words.length() == maxMatches) {
+            break;
+        } else {
+            search.nextRange();
+        }
+    }
+    if (search.page < 0)
+        return PageSearchStatus::NotFound;
 
+    if (search.words.empty())
+        search.words.add(search.firstMatch);
+    foundPage = search.page;
     goToPage(foundPage);
-    selectWords(words);
+    selectWords(search.words);
+    return PageSearchStatus::Found;
+}
+
+int LVDocView::searchPages(const lString32 &pattern, int origin, int direction, int fromPage)
+{
+    LVLock lock(getMutex());
+    auto search = createPageSearch(pattern, origin, direction, fromPage);
+    int foundPage = -1;
+    if (search)
+        stepPageSearch(*search, ldomTextSearch::Clock::time_point::max(), foundPage);
     return foundPage;
+}
+
+bool LVDocView::beginPageSearch(const lString32 &pattern, int origin, int direction, int fromPage)
+{
+    LVLock lock(getMutex());
+    m_pageSearch = createPageSearch(pattern, origin, direction, fromPage);
+    return !!m_pageSearch;
+}
+
+LVDocView::PageSearchStatus LVDocView::continuePageSearch(int &foundPage)
+{
+    LVLock lock(getMutex());
+    if (!m_pageSearch)
+        return PageSearchStatus::Canceled;
+    auto deadline = ldomTextSearch::Clock::now() + std::chrono::milliseconds(8);
+    auto status = stepPageSearch(*m_pageSearch, deadline, foundPage);
+    if (status != PageSearchStatus::Pending)
+        m_pageSearch.reset();
+    return status;
+}
+
+void LVDocView::cancelPageSearch()
+{
+    LVLock lock(getMutex());
+    m_pageSearch.reset();
 }
 
 /// returns number of non-space characters on current page
@@ -3094,6 +3236,7 @@ void LVDocView::setRenderProps(int dx, int dy) {
 void LVDocView::Render(int dx, int dy, LVRendPageList * pages) {
     LVPerfScope timing("document.layout");
 	LVLock lock(getMutex());
+	m_pageSearch.reset();
 	{
 		if (!m_doc || m_doc->getRootNode() == NULL)
 			return;
@@ -4360,7 +4503,16 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 	m_container = LVOpenDirectoryForLookup(dir);
 	if (m_container.isNull())
 		return false;
-	LVStreamRef stream = m_container->OpenStream(fn.c_str(), LVOM_READ);
+	LVStreamRef stream;
+#ifdef POCKETBOOK_FW6
+    // The EPUB ZIP importer seeks between the directory and many small members.
+    if (!metadataOnly && lString32(fn).lowercase().endsWith(U".epub")) {
+        LVPerfScope mapTiming("document.source.mmap");
+        stream = LVMapFileStream(filename32.c_str(), LVOM_READ, 0);
+    }
+#endif
+    if (stream.isNull())
+        stream = m_container->OpenStream(fn.c_str(), LVOM_READ);
 	sourceTiming.finish();
 	if (!stream)
 		return false;
@@ -4374,6 +4526,12 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 
 	CRFileHistRecord* record = m_hist.getRecord( filename32, stream->GetSize() );
     if (loadDocumentWithHistory(stream, record, metadataOnly)) {
+#if defined(POCKETBOOK_FW6) && defined(__linux__) && defined(_LINUX)
+        // The EPUB container retains this stream for images and fonts. Keep
+        // its descriptor open and stop retaining the imported file pages.
+        if (auto *mapped = dynamic_cast<LVFileMappedStream *>(stream.get()))
+            mapped->releaseReadMapping();
+#endif
         m_filename = lString32(fname);
         m_stream.Clear();
 #define DUMP_OPENED_DOCUMENT_SENTENCES 0 // debug XPointer navigation
@@ -4879,6 +5037,11 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
             int pmlCount = 0;
 			lString32 defHtml;
 			lString32 firstGood;
+            lString32 archiveBook = m_doc_props->getStringDef(DOC_PROP_ARC_NAME).lowercase();
+            const bool fictionBookArchive = archiveBook.endsWith(U".fb2.zip");
+            if (fictionBookArchive)
+                archiveBook = LVExtractFilenameWithoutExtension(archiveBook);
+            lString32 fb2Member;
 			for (int i=0; i<m_arc->GetObjectCount(); i++)
 			{
 				const LVContainerItemInfo * item = m_arc->GetObjectInfo(i);
@@ -4890,6 +5053,17 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
 						CRLog::debug("arc item[%d] : %s", i, LCSTR(name) );
 						lString32 s = name;
 						s.lowercase();
+                        if (fictionBookArchive) {
+                            const lString32 basename = LVExtractFilename(s);
+                            if (!s.startsWith(U"__macosx/") && !basename.startsWith(U"._") &&
+                                    basename.endsWith(U".fb2")) {
+                                if (fb2Member.empty() || basename == archiveBook)
+                                    fb2Member = name;
+                                if (basename == archiveBook)
+                                    break;
+                            }
+                            continue;
+                        }
 						bool nameIsOk = true;
                         if ( s.endsWith(".htm") || s.endsWith(".html") ) {
 							lString32 nm = LVExtractFilenameWithoutExtension( s );
@@ -4929,7 +5103,7 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
 					}
 				}
 			}
-			lString32 fn = !defHtml.empty() ? defHtml : firstGood;
+			lString32 fn = fictionBookArchive ? fb2Member : (!defHtml.empty() ? defHtml : firstGood);
 			if ( !fn.empty() ) {
 				m_stream = m_arc->OpenStream( fn.c_str(), LVOM_READ );
 				if ( !m_stream.isNull() ) {
@@ -5052,6 +5226,7 @@ void LVDocView::setDocFormat(doc_format_t fmt) {
 
 /// create document and set flags
 void LVDocView::createEmptyDocument() {
+	m_pageSearch.reset();
 	_posIsSet = false;
 	m_swapDone = false;
 	_posBookmark = ldomXPointer();
@@ -7002,7 +7177,8 @@ CRPropRef LVDocView::propsApply(CRPropRef props) {
                     // requestRender() does m_doc->clearRendBlockCache(), which is needed
                     // on hinting mode change
             }
-        } else if (name == PROP_HIGHLIGHT_SELECTION_COLOR || name == PROP_HIGHLIGHT_BOOKMARK_COLOR_COMMENT || name == PROP_HIGHLIGHT_BOOKMARK_COLOR_COMMENT) {
+        } else if (name == PROP_HIGHLIGHT_SELECTION_COLOR || name == PROP_HIGHLIGHT_BOOKMARK_COLOR_COMMENT ||
+                   name == PROP_HIGHLIGHT_BOOKMARK_COLOR_CORRECTION) {
             REQUEST_RENDER("propsApply - highlight")
         } else if (name == PROP_LANDSCAPE_PAGES) {
             int pages = props->getIntDef(PROP_LANDSCAPE_PAGES, 2);

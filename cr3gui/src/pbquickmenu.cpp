@@ -1,4 +1,5 @@
 #include "pbquickmenu.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -9,6 +10,29 @@ ibitmap *LVImageSourceRef_to_ibitmab(LVImageSourceRef &img);
 const char *const pbQuickMenuIconNames[pbQuickMenuIconCount] = {
     "home", "toc", "bookmarks", "dictionary", "search", "rotate", "settings"
 };
+
+int pbQuickMenuPageAt(int x, int barLeft, int barWidth, int pageCount)
+{
+    if (pageCount <= 0 || barWidth <= 0)
+        return 0;
+    const int offset = std::min(std::max(x - barLeft, 0), barWidth);
+    return std::max(1, static_cast<int>(static_cast<lInt64>(offset) * pageCount / barWidth));
+}
+
+int pbQuickMenuRequestedPage(const lString32 &text, int pageCount)
+{
+    if (text.empty() || pageCount <= 0)
+        return 0;
+    int page = 0;
+    for (int i = 0; i < text.length(); ++i) {
+        const lChar32 ch = text[i];
+        if (ch < U'0' || ch > U'9')
+            return 0;
+        const lInt64 value = static_cast<lInt64>(page) * 10 + (ch - U'0');
+        page = static_cast<int>(std::min(value, static_cast<lInt64>(pageCount)));
+    }
+    return std::max(1, page);
+}
 
 namespace {
 constexpr int bookmarkIcon = 2;

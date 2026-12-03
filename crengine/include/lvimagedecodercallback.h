@@ -30,6 +30,8 @@ class LVImageDecoderCallback
 {
 public:
     virtual ~LVImageDecoderCallback() {}
+    /// Handle a complete, read-only raster synchronously. Return false to receive mutable scanlines instead.
+    virtual bool OnDecodedImage(LVImageSource *, const lUInt32 *) { return false; }
     virtual void OnStartDecode( LVImageSource * obj ) = 0;
     virtual bool OnLineDecoded( LVImageSource * obj, int y, lUInt32 * data ) = 0;
     virtual void OnEndDecode( LVImageSource * obj, bool errors ) = 0;

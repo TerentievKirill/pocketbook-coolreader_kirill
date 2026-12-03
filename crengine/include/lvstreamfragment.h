@@ -47,23 +47,9 @@ public:
 
     virtual lverror_t Seek(lvoffset_t offset, lvseek_origin_t origin, lvpos_t* newPos)
     {
-        lvpos_t base;
-        if (origin == LVSEEK_SET) base = 0;
-        else if (origin == LVSEEK_CUR) base = m_pos;
-        else if (origin == LVSEEK_END) base = m_size;
-        else return LVERR_FAIL;
-        // Avoid negating the minimum signed offset or overflowing position arithmetic.
         lvpos_t target;
-        if (offset < 0) {
-            lvpos_t distance = static_cast<lvpos_t>(-(offset + 1)) + 1;
-            if (distance > base) return LVERR_FAIL;
-            target = base - distance;
-        } else {
-            if (base > m_size || static_cast<lvpos_t>(offset) > m_size - base)
-                return LVERR_FAIL;
-            target = base + offset;
-        }
-        if (target > m_size || m_start + target < m_start) return LVERR_FAIL;
+        if (!LVSeekWithin(m_pos, m_size, offset, origin, target) || m_start + target < m_start)
+            return LVERR_FAIL;
         // Every read positions the backing stream; fragment seeking has no side effects.
         m_pos = target;
         if (newPos) *newPos = target;

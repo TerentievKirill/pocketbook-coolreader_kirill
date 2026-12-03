@@ -30,6 +30,10 @@ public:
 
     virtual lString32 getCommandKeyName( int cmd, int param=0 );
 
+#ifdef CR_POCKETBOOK
+    void handleContextMenu(int command);
+#endif
+
     //virtual void Draw( LVDrawBuf & buf, int x, int y );
 
 };

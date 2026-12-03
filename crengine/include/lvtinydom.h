@@ -45,6 +45,7 @@
 #define __LV_TINYDOM_H_INCLUDED__
 
 #include <atomic>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -305,7 +306,7 @@ public:
     lUInt32 getUncompressedSize() { return _uncompressedSize; }
 #if BUILD_LITE!=1
     /// allocates new text node, return its address inside storage
-    lUInt32 allocText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text );
+    lUInt32 allocText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text, bool binaryText );
     /// allocates storage for new element, returns address address inside storage
     lUInt32 allocElem( lUInt32 dataIndex, lUInt32 parentIndex, int childCount, int attrCount );
     /// get text by address
@@ -353,6 +354,7 @@ class ldomTextStorageChunk
     lUInt16 _index;  /// ? index of chunk in storage
     char _type;       /// type, to show in log
     bool _saved;
+    lUInt32 _binaryTextBytes = 0;
 
     void setunpacked( const lUInt8 * buf, int bufsize );
     /// pack data, and remove unpacked
@@ -379,7 +381,7 @@ public:
     /// returns free space in buffer
     int space();
     /// adds new text item to buffer, returns offset inside chunk of stored data
-    int addText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text );
+    int addText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text, bool binaryText );
     /// adds new element item to buffer, returns offset inside chunk of stored data
     int addElem( lUInt32 dataIndex, lUInt32 parentIndex, int childCount, int attrCount );
     /// get text item from buffer by offset
@@ -1095,7 +1097,7 @@ public:
     lString32 getXPathSegment();
 
     /// creates stream to read base64 encoded data from element
-    LVStreamRef createBase64Stream();
+    LVStreamRef createBase64Stream(bool measureSize = true);
 #if BUILD_LITE!=1
     /// returns object image source
     LVImageSourceRef getObjectImageSource();
@@ -2410,10 +2412,29 @@ class ldomDocument : public lxmlDocBase
     friend class ldomDocumentWriter;
     friend class ldomDocumentWriterFilter;
     friend class LVTocItem;
+public:
+#if BUILD_LITE!=1
+    /// Reuse a linked chapter stylesheet within one import or style pass.
+    class FragmentStylesheetCache {
+        friend class ldomDocument;
+        ldomDocument &_document;
+        FragmentStylesheetCache *_previous;
+        const int _baseDepth;
+        lString32 _path;
+        std::unique_ptr<LVStyleSheet> _prepared;
+    public:
+        explicit FragmentStylesheetCache(ldomDocument &document);
+        ~FragmentStylesheetCache();
+        FragmentStylesheetCache(const FragmentStylesheetCache &) = delete;
+        FragmentStylesheetCache &operator=(const FragmentStylesheetCache &) = delete;
+    };
+#endif
 private:
     LVTocItem m_toc;
     LVPageMap m_pagemap;
 #if BUILD_LITE!=1
+    FragmentStylesheetCache *_fragmentStylesheetCache = nullptr;
+    bool pushFragmentStylesheet(const lString32 &path);
     font_ref_t _def_font; // default font
     css_style_ref_t _def_style;
     lUInt32 _last_docflags;
@@ -2434,7 +2455,7 @@ private:
 
     // Transient information for text-only embedded binaries, keyed by node index.
     struct EmbeddedBinaryInfo {
-        lvsize_t size = 0;
+        lvsize_t size = LV_INVALID_SIZE;
         LVImageMetadata image;
     };
 #if CR_USE_THREADS==1
@@ -2455,6 +2476,7 @@ private:
     bool syncArchiveImageCache(const lString32 &name);
     // Called with the image and binary metadata lock held.
     bool getCachedImageMetadata(const lString32 &name, LVImageMetadata &metadata, lUInt32 *binaryIndex = nullptr);
+    LVStreamRef openObjectImageStream(lString32 name, bool measureSize);
     bool getObjectImageMetadata(const lString32 &name, LVImageMetadata &metadata);
     bool decodeObjectImage(const lString32 &name, LVImageDecoderCallback *callback);
 
@@ -2654,6 +2676,38 @@ public:
 #endif
 };
 
+
+#if BUILD_LITE!=1
+/// Resumable search for case-insensitive matches starting in a rendered Y range.
+/// The caller must discard it before changing the document or its layout.
+class ldomTextSearch {
+    ldomDocument &_doc;
+    lString32 _pattern;
+    bool _reverse;
+    ldomXRange _range;
+    int _fullHeight;
+    int _maxY;
+    int _probeY;
+    bool _fallback = false;
+    bool _advanceBoundary = false;
+    bool _useNodeEnd = false;
+    enum class Stage { Start, End, Scan, Done };
+    Stage _stage = Stage::Start;
+    bool _loadText = true;
+    bool _useCurrentOffset = true;
+    lString32 _text;
+    int _offset = 0;
+    int _limit = 0;
+
+    bool prepareBoundary(bool start);
+public:
+    using Clock = std::chrono::steady_clock;
+    ldomTextSearch(ldomDocument &doc, const lString32 &pattern, bool reverse, int minY, int maxY);
+    /// Append accepted matches. Return true when exhausted or maxCount is reached.
+    bool advance(Clock::time_point deadline, LVArray<ldomWord> &words, int maxCount,
+                 const ldomWordFilter &accept);
+};
+#endif
 
 class ldomDocumentWriter;
 
@@ -2968,7 +3022,8 @@ public:
     /// open existing cache file stream
     static LVStreamRef openExisting( lString32 filename, lUInt32 crc, lUInt32 docFlags, lString32 &cachePath );
     /// create new cache file
-    static LVStreamRef createNew( lString32 filename, lUInt32 crc, lUInt32 docFlags, lUInt32 fileSize, lString32 &cachePath );
+    static LVStreamRef createNew( lString32 filename, lUInt32 crc, lUInt32 docFlags, lUInt32 fileSize,
+                                  lString32 &cachePath, bool bulkWrites );
     /// init document cache
     static bool init( lString32 cacheDir, lvsize_t maxSize );
     /// close document cache manager

@@ -45,6 +45,20 @@ static int run(const char *directory) {
     CHECK(view.LoadDocument(book(), U"checkpoint.fb2"));
     view.Render(); CHECK(view.getPageCount() > 4);
     view.goToPage(2); view.getPageImage(0);
+    CRFileHistRecord bookmarks;
+    ldomXPointer firstPosition = view.getBookmark();
+    auto *annotation = new CRBookmark(firstPosition);
+    annotation->setType(bmkt_comment);
+    annotation->setShortcut(1);
+    bookmarks.getBookmarks().add(annotation);
+    CRBookmark *shortcut = bookmarks.setShortcutBookmark(1, firstPosition);
+    CHECK(shortcut != annotation && bookmarks.getBookmarks().length() == 2);
+    CHECK(annotation->getType() == bmkt_comment);
+    LVRef<LVDrawBuf> previousImage = view.getPageImage(0)->getDrawBufRef();
+    CRPropRef highlight = LVCreatePropsContainer();
+    highlight->setColor(PROP_HIGHLIGHT_BOOKMARK_COLOR_CORRECTION, 0x223344);
+    view.propsApply(highlight);
+    CHECK(view.getPageImage(0)->getDrawBuf() != previousImage.get());
     CRReadingStateWriter writer;
     CHECK(writer.saveHistory(view, history)); CHECK(writer.saveSettings(view, props, settings));
     CRPropRef changes = LVCreatePropsContainer();
@@ -52,6 +66,8 @@ static int run(const char *directory) {
     changes->setString(PROP_FONT_WEIGHT_EMBOLDEN, "1.25"); view.propsApply(changes);
     view.getPageImage(0); view.goToPage(3); view.getPageImage(0);
     lString32 position = view.getBookmark().toString();
+    CHECK(bookmarks.setShortcutBookmark(1, view.getBookmark()) == shortcut);
+    CHECK(shortcut->getStartPos() == position && bookmarks.getBookmarks().length() == 2);
     // The frontend's older copy must not overwrite engine-side font shortcuts.
     props->setString(PROP_FONT_FACE, "DejaVu Sans"); props->setInt(PROP_FONT_SIZE, 18);
     props->setString(PROP_FONT_WEIGHT_EMBOLDEN, "0");

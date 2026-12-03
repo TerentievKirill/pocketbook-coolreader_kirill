@@ -101,22 +101,14 @@ void CRRecentBooksMenu::showContextMenu()
     lvPoint itemSize = getMaxItemSize();
     int y = clientRect.top + (itemSize.y + separatorHeight) * (_selectedItem - _topItem) +
             ((itemSize.y + separatorHeight)/4);
-    if (_contextMenu[0].text == NULL) {
-        _contextMenu[0].text = (char *)_("Open book");
-        _contextMenu[1].text = (char *)_("Delete record");
-    }
+    _contextMenu[0].text = (char *)_("Open book");
+    _contextMenu[1].text = (char *)_("Delete record");
     OpenMenu(_contextMenu, MCMD_OPEN_RECENT_BOOK,
              ScreenWidth()/4,
              y,
              handle_contextMenu);
 }
 
-void CRRecentBooksMenu::handleContextMenu(int index)
-{
-    _wm->postCommand(index, 0);
-    _wm->processPostedEvents();
-    _wm->resetTillUp();
-}
 #endif
 
 CRRecentBooksMenu::CRRecentBooksMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc)

@@ -34,22 +34,21 @@ class LVZipDecodeStream : public LVNamedStream
 {
 private:
     LVStreamRef m_stream;
-    lvsize_t    m_start;
     lvsize_t    m_packsize;
     lvsize_t    m_unpacksize;
     z_stream_s  m_zstream;
     lvpos_t     m_inbytesleft; // bytes left
     lvpos_t     m_outbytesleft;
     bool        m_zInitialized;
+    bool        m_decodeFailed = false;
     int         m_decodedpos;
     lUInt8 *    m_inbuf;
     lUInt8 *    m_outbuf;
-    lUInt32     m_CRC;
     lUInt32     m_originalCRC;
     lUInt32     m_decodedCRC;
 
 
-    LVZipDecodeStream( LVStreamRef stream, lvsize_t start, lvsize_t packsize, lvsize_t unpacksize, lUInt32 crc );
+    LVZipDecodeStream( LVStreamRef stream, lvsize_t packsize, lvsize_t unpacksize, lUInt32 crc );
 
     ~LVZipDecodeStream();
 
@@ -74,9 +73,7 @@ private:
     /// decode next portion of data, returns number of decoded bytes available, -1 if error
     int decodeNext();
     /// skip bytes from out stream
-    bool skip( int bytesToSkip );
-    /// decode bytes
-    int read( lUInt8 * buf, int bytesToRead );
+    bool skip(lvsize_t bytesToSkip);
 public:
 
     /// fastly return already known CRC

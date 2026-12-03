@@ -47,6 +47,32 @@ enum lvseek_origin_t {
     LVSEEK_END = 2      ///< seek relatively to end of file
 };
 
+/// Compute a position within a fixed-size stream without wrapping the offset.
+inline bool LVSeekWithin(lvpos_t current, lvsize_t size, lvoffset_t offset,
+                         lvseek_origin_t origin, lvpos_t &target)
+{
+    lvpos_t base;
+    switch (origin) {
+    case LVSEEK_SET: base = 0; break;
+    case LVSEEK_CUR: base = current; break;
+    case LVSEEK_END: base = size; break;
+    default: return false;
+    }
+    if (base > size)
+        return false;
+    if (offset < 0) {
+        const lvpos_t distance = static_cast<lvpos_t>(-(offset + 1)) + 1;
+        if (distance > base)
+            return false;
+        target = base - distance;
+    } else {
+        if (static_cast<lvpos_t>(offset) > size - base)
+            return false;
+        target = base + offset;
+    }
+    return true;
+}
+
 /// I/O errors enum
 enum lverror_t {
     LVERR_OK = 0,       ///< no error

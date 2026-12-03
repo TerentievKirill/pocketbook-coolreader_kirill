@@ -7,6 +7,8 @@
 
 constexpr int pbQuickMenuIconCount = 7;
 extern const char *const pbQuickMenuIconNames[pbQuickMenuIconCount];
+int pbQuickMenuPageAt(int x, int barLeft, int barWidth, int pageCount);
+int pbQuickMenuRequestedPage(const lString32 &text, int pageCount);
 
 struct PBQuickMenuLayout {
     int width, height, iconWidth, iconHeight, spacing, orientation;

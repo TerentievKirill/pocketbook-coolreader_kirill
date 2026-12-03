@@ -43,11 +43,13 @@ private:
     bool smoothscale;
     lUInt8 * decoded;
     bool isNinePatch;
+    bool drawLine(int y, const lUInt32 *data);
 public:
     static int * GenMap( int src_len, int dst_len );
     static int * GenNinePatchMap( int src_len, int dst_len, int frame1, int frame2);
     LVImageScaledDrawCallback(LVBaseDrawBuf * dstbuf, LVImageSourceRef img, int x, int y, int width, int height, bool dith, bool inv, bool smooth );
     virtual ~LVImageScaledDrawCallback();
+    bool OnDecodedImage(LVImageSource *source, const lUInt32 *pixels) override;
     virtual void OnStartDecode( LVImageSource * );
     virtual bool OnLineDecoded( LVImageSource *, int y, lUInt32 * data );
     virtual void OnEndDecode( LVImageSource * obj, bool );

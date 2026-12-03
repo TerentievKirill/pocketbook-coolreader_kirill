@@ -126,6 +126,69 @@ static std::string pagePixels(LVDocView &view) {
     return pixels;
 }
 
+static int testSingleTextFragment()
+{
+    LVFontRef font = fontMan->GetFont(32, 400, false, css_ff_sans_serif, lString8("DejaVu Sans"));
+    CHECK(!font.isNull());
+    lString32 longLine;
+    longLine.append(2000, U'W');
+    const lString32 samples[] = {lString32(U"  An ordinary   paragraph with spaces and café.  "),
+                                lString32(U"Some\tpreformatted\ntext."), longLine};
+    for (int i = 0; i < 3; ++i) {
+        const auto &text = samples[i];
+        const lUInt32 flags = LTEXT_ALIGN_LEFT | (i == 1 ? LTEXT_FLAG_PREFORMATTED : 0);
+        LFormattedText single, reference;
+        for (auto *formatter : {&single, &reference})
+            formatter->AddSourceLine(text.c_str(), text.length(), 0, 0xFFFFFFFF, font.get(), nullptr, flags, 36);
+        // An empty fragment selects ordinary segment detection with the same text.
+        reference.AddSourceLine(U"", 0, 0, 0xFFFFFFFF, font.get(), nullptr, flags, 36);
+        CHECK(single.Format(530, 700) == reference.Format(530, 700));
+        CHECK(single.GetLineCount() == reference.GetLineCount());
+        for (int line = 0; line < single.GetLineCount(); ++line) {
+            const auto *a = single.GetLineInfo(line), *b = reference.GetLineInfo(line);
+            CHECK(a->x == b->x && a->y == b->y && a->height == b->height && a->width == b->width);
+            CHECK(a->word_count == b->word_count);
+            for (int word = 0; word < a->word_count; ++word)
+                CHECK(a->words[word].x == b->words[word].x && a->words[word].width == b->words[word].width);
+        }
+    }
+    puts("PASS: single-fragment measurements match ordinary segmentation");
+    return 0;
+}
+
+static int testLightPagination()
+{
+    LVFontRef font = fontMan->GetFont(32, 400, false, css_ff_sans_serif, lString8("DejaVu Sans"));
+    CHECK(!font.isNull());
+    const lString32 text(U"  A paragraph with café and a soft\u00adhyphen. The rest wraps onto another line.  ");
+    for (lUInt32 flags : {static_cast<lUInt32>(LTEXT_ALIGN_WIDTH),
+                         static_cast<lUInt32>(LTEXT_ALIGN_WIDTH | LTEXT_IS_LINK)}) {
+        for (int strut : {24, 48}) {
+            LFormattedText light, full;
+            for (auto *formatter : {&light, &full}) {
+                formatter->setStrut(strut, strut - 6);
+                formatter->AddSourceLine(text.c_str(), text.length(), 0, 0xFFFFFFFF, font.get(), nullptr, flags, 36);
+            }
+            light.requestLightFormatting();
+            CHECK(light.Format(430, 700) == full.Format(430, 700));
+            CHECK(light.GetLineCount() == full.GetLineCount());
+            CHECK(!light.isReusable());
+            bool skippedWords = false;
+            for (int i = 0; i < full.GetLineCount(); ++i) {
+                const auto *a = light.GetLineInfo(i), *b = full.GetLineInfo(i);
+                CHECK(a->y == b->y && a->height == b->height && a->baseline == b->baseline);
+                CHECK((a->flags & LTEXT_LINE_HAS_LINK_START) == (b->flags & LTEXT_LINE_HAS_LINK_START));
+                if (flags & LTEXT_IS_LINK)
+                    CHECK(a->word_count == b->word_count);
+                skippedWords |= a->word_count == 0 && b->word_count > 0;
+            }
+            CHECK(skippedWords == !(flags & LTEXT_IS_LINK));
+        }
+    }
+    puts("PASS: light pagination preserves line boxes and link starts");
+    return 0;
+}
+
 static int testAnnotationPainting() {
     for (int flags : {BLOCK_RENDERING_FLAGS_DEFAULT, BLOCK_RENDERING_FLAGS_LEGACY}) {
         LVDocView view(8);
@@ -218,6 +281,58 @@ static int testFontWeight() {
     puts("PASS: quarter-step font weights paint distinct text, survive reloads and preserve Normal/Bold toggles");
     return 0;
 }
+static bool epubStylesheetColorsMatch(ldomDocument *doc)
+{
+    const int colors[] = {0x123456, 0x123456, 0xaa2211, 0x123456, 0x334455, 0x000000};
+    for (int i = 0; i < 6; ++i) {
+        const lString32 id = lString32("_doc_fragment_") + fmt::decimal(i);
+        ldomNode *fragment = doc->getElementById(id.c_str());
+        ldomNode *body = fragment ? fragment->findChildElement(LXML_NS_ANY, el_body, -1) : nullptr;
+        ldomNode *paragraph = body ? body->findChildElement(LXML_NS_ANY, el_p, -1) : nullptr;
+        if (!paragraph || paragraph->getStyle().isNull() || paragraph->getStyle()->color.value != colors[i])
+            return false;
+    }
+    return true;
+}
+
+static int testEpubStylesheetCache(const char *path)
+{
+    LVDocView view(8);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    view.Resize(1072, 1448);
+    CHECK(view.LoadDocument(path));
+    view.Render();
+    CHECK(epubStylesheetColorsMatch(view.getDocument()));
+    view.Resize(640, 900);
+    view.Render();
+    CHECK(epubStylesheetColorsMatch(view.getDocument()));
+    puts("PASS: shared EPUB styles, imports and chapter overrides survive reflow");
+    return 0;
+}
+
+static int testEpubFootnotes(const char *path, const char *css)
+{
+    LVDocView view(8);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    view.Resize(1072, 1448);
+    view.setStyleSheet(UnicodeToUtf8(LVReadTextFile(lString32(css))));
+    CHECK(view.LoadDocument(path));
+    for (bool enabled : {false, true}) {
+        CRPropRef prefs = LVCreatePropsContainer();
+        prefs->setBool(PROP_FOOTNOTES, enabled);
+        view.propsApply(prefs);
+        view.Render();
+        LVRendPageList *pages = view.getPageList();
+        int fragments = 0;
+        for (int i = 0; i < pages->length(); ++i)
+            fragments += (*pages)[i]->footnotes.length();
+        CHECK(fragments == (enabled ? 2 : 0));
+        CHECK(view.getDocument()->getRootNode()->getText().pos(U"Ordinary link target.") >= 0);
+    }
+    puts("PASS: marked EPUB notes appear in page footers when enabled, including cross-chapter targets");
+    return 0;
+}
+
 static int testRendering(const char *defaultsFile, const char *epubFile, const char *fb2Css) {
     LVDocView view(8);
     view.setDefaultFontFace(lString8("DejaVu Sans"));
@@ -227,7 +342,7 @@ static int testRendering(const char *defaultsFile, const char *epubFile, const c
     if (view.getPageCount() < 1) return 3;
     puts("PASS: startup placeholder document rendered");
     std::string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><FictionBook xmlns=\"http://www.gribuser.ru/xml/fictionbook/2.0\"><description><title-info><book-title>Test</book-title><lang>ru</lang></title-info></description><body><section><title><p>Test</p></title>";
-    for (int i=0; i<50; ++i)
+    for (int i=0; i<100; ++i)
         xml += "<p>Привет! Проверка чтения книги. Text for paragraph layout and page rendering.</p>";
     xml += "</section></body></FictionBook>";
     LVStreamRef stream = LVCreateMemoryStream(const_cast<char *>(xml.data()), xml.size(), true);
@@ -269,6 +384,40 @@ static int testRendering(const char *defaultsFile, const char *epubFile, const c
     CHECK(view.getCurPage() == 0);
     CHECK(!view.prepareAdjacentPage(-1));
     puts("PASS: idle prefetch preserves position/pixels and skips invalid or cold layouts");
+#if defined(POCKETBOOK_FW6) && CR_USE_THREADS != 1
+    CHECK(view.getPageCount() >= 4);
+    for (bool retain : {false, true}) {
+        CHECK(view.goToPage(0));
+        view.clearImageCache();
+        const auto firstPixels = pagePixels(view);
+        auto firstImage = view.getPageImage(0);
+        CHECK(!firstImage.isNull());
+        const auto firstBuffer = reinterpret_cast<uintptr_t>(firstImage->getDrawBuf());
+        LVRef<LVDrawBuf> retained;
+        if (retain)
+            retained = firstImage->getDrawBufRef();
+        firstImage.Clear();
+        for (int page = 1; page <= 3; ++page) {
+            CHECK(view.goToPage(page));
+            CHECK(!view.getPageImage(0).isNull());
+        }
+        const auto replacement = reinterpret_cast<uintptr_t>(view.getPageImage(0)->getDrawBuf());
+        CHECK((replacement == firstBuffer) == !retain);
+        if (retain) {
+            for (int y = 0; y < retained->GetHeight(); ++y)
+                CHECK(!memcmp(firstPixels.data() + y * retained->GetRowSize(),
+                              retained->GetScanLine(y), retained->GetRowSize()));
+        }
+        CHECK(view.isPageImageReady(-1));
+        const auto replacementPixels = pagePixels(view);
+        CHECK(view.goToPage(1) && view.isPageImageReady(0));
+        CHECK(view.goToPage(0) && !view.isPageImageReady(0));
+        view.clearImageCache();
+        CHECK(view.goToPage(3) && pagePixels(view) == replacementPixels);
+    }
+    CHECK(view.goToPage(0));
+    puts("PASS: evicted page storage is reused, retained bitmaps stay intact, and repaint pixels match");
+#endif
     CHECK(!view.getPageHeaderPages(0, view.getPageCount(), true).empty());
     CHECK(!view.getCurrentChapterName().empty());
     CHECK(view.getSectionBoundsPages().length() >= 1);
@@ -618,6 +767,57 @@ static int testRendering(const char *defaultsFile, const char *epubFile, const c
     puts("PASS: EPUB point lookup preserves chapter gaps, reverse scans, overflow and inline fallback");
     return 0;
 }
+static int testFb2Opening(const char *fixtures, const char *css)
+{
+    LVDocView view(8);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    view.Resize(600, 800);
+    view.setStyleSheet(UnicodeToUtf8(LVReadTextFile(lString32(css))));
+    for (const char *name : {"prefixed.fb2", "long-prolog.fb2", "intended.fb2.zip", "single-chapter.fb2.zip"}) {
+        const auto path = LVCombinePaths(Utf8ToUnicode(fixtures), lString32(name));
+        CHECK(view.LoadDocument(path.c_str()));
+        CHECK(view.getDocFormat() == doc_format_fb2 && view.getTitle() == U"Intended book");
+        view.Render();
+        CHECK(view.searchPages(U"FictionBook body text.", 0, 1) >= 0);
+    }
+    CHECK(!view.LoadDocument(LVCombinePaths(Utf8ToUnicode(fixtures), U"missing.fb2.zip").c_str()));
+    puts("PASS: prefixed and long-prolog FB2, ZIP member selection and missing book handling");
+    return 0;
+}
+
+static int testFb2FooterSearch(const char *css)
+{
+    for (const char *name : {" name='notes'", "", " name='endnotes'"}) {
+        LVDocView view(8);
+        view.setDefaultFontFace(lString8("DejaVu Sans"));
+        view.Resize(600, 800);
+        view.overrideVisiblePageCount(1);
+        view.setStyleSheet(UnicodeToUtf8(LVReadTextFile(lString32(css))));
+        lString8 xml("<FictionBook xmlns:l='http://www.w3.org/1999/xlink'><body><section>"
+                     "<p>Body text <a l:href='#inside' type='note'>[1]</a>.</p>");
+        for (int i = 0; i < 150; ++i)
+            xml << "<p>Ordinary running text separates the reference from the supplemental note.</p>";
+        xml << "</section></body><body" << name << "><section id='note'><title><p>Footnote</p></title>"
+            << "<p id='inside'>Unique footer text.</p></section></body></FictionBook>";
+        CHECK(view.LoadDocument(LVCreateStringStream(xml), U"footer-search.fb2"));
+        for (bool enabled : {true, false}) {
+            CRPropRef prefs = LVCreatePropsContainer();
+            prefs->setBool(PROP_FOOTNOTES, enabled);
+            view.propsApply(prefs);
+            view.Render();
+            CHECK(view.getPageCount() > 2);
+            int fragments = (*view.getPageList())[0]->footnotes.length();
+            CHECK(fragments == (enabled ? 1 : 0));
+            CHECK(view.goToPage(0));
+            const int match = view.searchPages(U"Unique footer text.", 0, 1);
+            CHECK(enabled ? match == 0 : match > 0);
+            CHECK(view.getMarkedRanges()->length() > 0);
+        }
+    }
+    puts("PASS: FB2 paragraph anchor footers in standard, unnamed and custom supplemental bodies");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     setbuf(stdout, NULL);
     CHECK(testPageLookup() == 0);
@@ -630,12 +830,18 @@ int main(int argc, char **argv) {
         }
         CHECK(pbGray2Changed(a, b) == expected);
     }
-    if (argc < 8) return 1;
+    if (argc != 11) return 1;
     InitFontManager(lString8::empty_str);
     if (!fontMan->RegisterFont(lString8(argv[1])) || !fontMan->RegisterFont(lString8(argv[2]))) return 2;
     if (!fontMan->RegisterFont(lString8(argv[3]))) return 2;
     HyphMan::initDictionaries(lString32(argv[5]));
-    int result = testRendering(argv[4], argv[6], argv[7]);
+    int result = testSingleTextFragment();
+    if (result == 0) result = testLightPagination();
+    if (result == 0) result = testRendering(argv[4], argv[6], argv[7]);
+    if (result == 0) result = testEpubStylesheetCache(argv[8]);
+    if (result == 0) result = testEpubFootnotes(argv[8], argv[9]);
+    if (result == 0) result = testFb2Opening(argv[10], argv[7]);
+    if (result == 0) result = testFb2FooterSearch(argv[7]);
     HyphMan::uninit();
     ShutdownFontManager();
     return result;

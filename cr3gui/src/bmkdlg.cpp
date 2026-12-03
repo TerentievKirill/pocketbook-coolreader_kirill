@@ -166,23 +166,14 @@ void CRBookmarkMenu::showContextMenu()
 	_contextMenu[2].type = item->getBookmark() ? ITEM_ACTIVE : ITEM_INACTIVE;
         int y = clientRect.top + (itemSize.y + separatorHeight) * (_selectedItem - _topItem) +
 			((itemSize.y + separatorHeight)/4);
-	if (_contextMenu[0].text == NULL) {
-		_contextMenu[0].text = (char *)_("Set bookmark");
-		_contextMenu[1].text = (char *)_("Go to bookmark");
-		_contextMenu[2].text = (char *)_("Delete bookmark");
-	}
+	_contextMenu[0].text = (char *)_("Set bookmark");
+	_contextMenu[1].text = (char *)_("Go to bookmark");
+	_contextMenu[2].text = (char *)_("Delete bookmark");
 	OpenMenu(_contextMenu, 
 		_goToMode ? DCMD_BOOKMARK_GO_N : DCMD_BOOKMARK_SAVE_N,
 		ScreenWidth()/4, 
 		y, 
 		handle_contextMenu);
-}
-
-void CRBookmarkMenu::handleContextMenu(int index)
-{
-    _wm->postCommand(index, 0);
-    _wm->processPostedEvents();
-    _wm->resetTillUp();
 }
 
 #endif
@@ -323,20 +314,12 @@ void CRCitesMenu::showContextMenu()
     lvPoint itemSize = getMaxItemSize();
     int y = clientRect.top + (itemSize.y + separatorHeight) * (_selectedItem - _topItem) +
                         ((itemSize.y + separatorHeight)/4);
-    if (_cites_contextMenu[0].text == NULL) {
-        _cites_contextMenu[0].text = (char *)_("Go to citation");
-        _cites_contextMenu[1].text = (char *)_("Delete citation");
-    }
+    _cites_contextMenu[0].text = (char *)_("Go to citation");
+    _cites_contextMenu[1].text = (char *)_("Delete citation");
     OpenMenu(_cites_contextMenu, DCMD_BOOKMARK_GO_N, ScreenWidth()/4, y,
                 handle_citesContextMenu);
 }
 
-void CRCitesMenu::handleContextMenu(int index)
-{
-    _wm->postCommand(index, 0);
-    _wm->processPostedEvents();
-    _wm->resetTillUp();
-}
 #endif
 
 CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc)
@@ -435,7 +418,7 @@ bool CRCitesMenu::onCommand( int command, int params )
 void CRCitesMenu::goToCitePage(int selecteditem)
 {
     if (selecteditem >= 0 && selecteditem < _items.length()) {
-        CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[_selectedItem]);
+        CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[selecteditem]);
         if (item->getBookmark() == NULL)
             closeMenu(MCMD_CITE);
         else

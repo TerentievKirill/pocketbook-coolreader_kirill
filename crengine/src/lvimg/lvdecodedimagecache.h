@@ -50,6 +50,8 @@ public:
     {
         if (!callback)
             return true;
+        if (callback->OnDecodedImage(this, _pixels.get()))
+            return true;
         // Callbacks may modify their input. Keep the cached pixels intact.
         std::unique_ptr<lUInt32[]> line(new (std::nothrow) lUInt32[_width]);
         if (!line)

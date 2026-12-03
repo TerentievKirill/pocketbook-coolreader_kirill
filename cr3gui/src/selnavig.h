@@ -21,8 +21,9 @@ protected:
     CRViewDialog * _mainwin;
     lString32 _pattern;
     int _searchPage;
-    void moveBy( int delta );
+    virtual void moveBy( int delta );
 #if CR_POCKETBOOK == 1
+    bool _searching = false;
     int _pressedCommand = 0;
     virtual void draw();
 #endif

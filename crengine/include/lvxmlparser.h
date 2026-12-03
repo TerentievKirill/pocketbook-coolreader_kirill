@@ -46,6 +46,7 @@ private:
     bool SkipSpaces();
     bool SkipTillChar( lChar32 ch );
     bool ReadIdent( lString32 & ns, lString32 & str );
+    bool hasFictionBookRoot();
     bool ReadText();
 protected:
     bool m_citags;

@@ -821,7 +821,7 @@ LVStreamRef LVMapFileStream( const lChar32 * pathname, lvopen_mode_t mode, lvsiz
     }
     return LVStreamRef();
 #else
-        LVFileMappedStream * stream = LVFileMappedStream::CreateFileStream( lString32(pathname), mode, (int)minSize );
+        LVFileMappedStream * stream = LVFileMappedStream::CreateFileStream( lString32(pathname), mode, minSize );
         return LVStreamRef(stream);
 #endif
 }

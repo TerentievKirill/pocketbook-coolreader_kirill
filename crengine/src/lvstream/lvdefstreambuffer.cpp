@@ -49,7 +49,7 @@ LVStreamBufferRef LVDefStreamBuffer::create(LVStreamRef stream, lvpos_t pos, lvs
         delete buf;
         return res;
     }
-    if ( stream->SetPos( pos )!=LVERR_OK ) {
+    if (stream->Seek(pos, LVSEEK_SET, nullptr) != LVERR_OK) {
         delete buf;
         return res;
     }

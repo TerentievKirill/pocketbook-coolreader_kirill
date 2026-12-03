@@ -38,6 +38,12 @@ public:
 
     virtual ~CRScreenKeyboard() { }
 
+    bool onTouch(int x, int y, CRGUITouchEventType type) override
+    {
+        CRGUIWindowBase::onTouch(x, y, type);
+        return true;
+    }
+
     //virtual const lvRect & getRect();
 
     //virtual lvPoint getSize();

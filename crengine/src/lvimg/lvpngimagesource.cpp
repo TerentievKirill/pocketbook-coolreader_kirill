@@ -29,6 +29,7 @@
 #include "lvimagedecodercallback.h"
 #include "crlog.h"
 
+#include <limits>
 #include <png.h>
 
 static void lvpng_error_func (png_structp png, png_const_charp msg)
@@ -69,31 +70,29 @@ void LVPngImageSource::Compact()
 
 bool LVPngImageSource::Decode( LVImageDecoderCallback * callback )
 {
-    bool res = false;
-    png_structp png_ptr = NULL;
-    png_infop info_ptr = NULL;
     _stream->SetPos( 0 );
-    png_ptr = png_create_read_struct(PNG_LIBPNG_VER_STRING,
+    png_structp png_ptr = png_create_read_struct(PNG_LIBPNG_VER_STRING,
         (png_voidp)this, lvpng_error_func, lvpng_warning_func);
     if ( !png_ptr )
         return false;
+    png_infop info_ptr = png_create_info_struct(png_ptr);
+    if (!info_ptr) {
+        png_destroy_read_struct(&png_ptr, nullptr, nullptr);
+        return false;
+    }
 
+    // Keep the allocation visible to the libpng error handler's longjmp.
+    png_bytep volatile pixels = nullptr;
     if (setjmp(png_jmpbuf(png_ptr))) {
+        free(pixels);
         _width = 0;
         _height = 0;
-        if (png_ptr)
-        {
-            png_destroy_read_struct(&png_ptr, &info_ptr, NULL);
-        }
+        png_destroy_read_struct(&png_ptr, &info_ptr, nullptr);
         if (callback)
             callback->OnEndDecode(this, true); // error!
         return false;
     }
 
-    //
-    info_ptr = png_create_info_struct(png_ptr);
-    if (!info_ptr)
-        lvpng_error_func(png_ptr, "cannot create png info struct");
     png_set_read_fn(png_ptr,
         (void*)this, lvpng_read_func);
     png_read_info( png_ptr, info_ptr );
@@ -160,33 +159,39 @@ bool LVPngImageSource::Decode( LVImageDecoderCallback * callback )
         png_set_bgr(png_ptr);
 
         png_set_interlace_handling(png_ptr);
-        png_read_update_info(png_ptr,info_ptr);//update after set
-        png_bytep *image=NULL;
-        size_t rowbytes = png_get_rowbytes(png_ptr, info_ptr);
-        size_t index_size = sizeof(png_bytep)*height;
-        image = (png_bytep*)malloc(index_size           // array of pointers
-                                 + height*rowbytes);    // image data
-        if (image) {
-            for (size_t y = 0; y < height; y++)
-                image[y] = (png_bytep)image + index_size + y*rowbytes;
-            png_read_image(png_ptr,image);
-            for (lUInt32 y = 0; y < height; y++)
-                callback->OnLineDecoded( this, y,  (lUInt32*) image[y] );
-            png_read_end(png_ptr, info_ptr);
-
-            free(image);
-            res = true;
+        png_read_update_info(png_ptr, info_ptr);
+        const size_t rowBytes = png_get_rowbytes(png_ptr, info_ptr);
+        if (interlace_type == PNG_INTERLACE_NONE) {
+            pixels = static_cast<png_bytep>(malloc(rowBytes));
+            if (!pixels)
+                png_error(png_ptr, "cannot allocate PNG scanline");
+            for (png_uint_32 y = 0; y < height; ++y) {
+                png_read_row(png_ptr, pixels, nullptr);
+                callback->OnLineDecoded(this, y, reinterpret_cast<lUInt32 *>(pixels));
+            }
         } else {
-            _width = 0;
-            _height = 0;
+            // Adam7 passes fill different pixels in the same rows.
+            const size_t limit = (std::numeric_limits<size_t>::max)();
+            if (rowBytes > limit - sizeof(png_bytep) || height > limit / (rowBytes + sizeof(png_bytep)))
+                png_error(png_ptr, "interlaced PNG is too large");
+            const size_t indexSize = sizeof(png_bytep) * height;
+            pixels = static_cast<png_bytep>(malloc(indexSize + rowBytes * height));
+            if (!pixels)
+                png_error(png_ptr, "cannot allocate interlaced PNG");
+            auto *rows = reinterpret_cast<png_bytep *>(pixels);
+            for (png_uint_32 y = 0; y < height; ++y)
+                rows[y] = pixels + indexSize + y * rowBytes;
+            png_read_image(png_ptr, rows);
+            for (png_uint_32 y = 0; y < height; ++y)
+                callback->OnLineDecoded(this, y, reinterpret_cast<lUInt32 *>(rows[y]));
         }
-        callback->OnEndDecode(this, !res);
-    } else {
-        res = true;
+        png_read_end(png_ptr, info_ptr);
+        free(pixels);
+        callback->OnEndDecode(this, false);
     }
     png_destroy_read_struct(&png_ptr, &info_ptr, NULL);
 
-    return res;
+    return true;
 }
 
 bool LVPngImageSource::CheckPattern( const lUInt8 * buf, int )

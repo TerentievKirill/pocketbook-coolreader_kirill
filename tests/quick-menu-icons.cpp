@@ -103,6 +103,15 @@ static int checkDrawing(PBQuickMenuIcons &cache, const CRSkinRef &skin, const PB
 static int runTests(int argc, char **argv)
 {
     CHECK(argc == 3);
+    CHECK(pbQuickMenuPageAt(140, 50, 900, 90) == 9);
+    CHECK(pbQuickMenuPageAt(0, 50, 900, 90) == 1);
+    CHECK(pbQuickMenuPageAt(1000, 50, 900, 90) == 90);
+    CHECK(pbQuickMenuPageAt(50, 50, 900, 0) == 0);
+    CHECK(pbQuickMenuRequestedPage(lString32("9"), 90) == 9);
+    CHECK(pbQuickMenuRequestedPage(lString32("999999999999999999999"), 90) == 90);
+    CHECK(pbQuickMenuRequestedPage(lString32("0"), 90) == 1);
+    CHECK(pbQuickMenuRequestedPage(lString32("9 0"), 90) == 0);
+    CHECK(pbQuickMenuRequestedPage(lString32(), 90) == 0);
     CRSkinRef first = LVOpenSkin(Utf8ToUnicode(argv[1]));
     CRSkinRef second = LVOpenSkin(Utf8ToUnicode(argv[2]));
     CHECK(!first.isNull() && !second.isNull());
@@ -114,7 +123,7 @@ static int runTests(int argc, char **argv)
     CHECK(checkDrawing(cache, second, landscape, 8) == 0);
     CHECK(checkDrawing(cache, second, landscape, 4) == 0);
     CHECK(checkDrawing(cache, first, portrait, 8) == 0);
-    puts("PASS: native InkView quick-menu pixels, pressed icons, bookmark variants, geometry, skin and clip changes");
+    puts("PASS: quick-menu page picker, native InkView pixels, pressed icons, bookmark variants, geometry, skin and clip changes");
     return 0;
 }
 

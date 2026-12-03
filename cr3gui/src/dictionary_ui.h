@@ -5,6 +5,21 @@
 #include <cstdlib>
 
 namespace dictview {
+inline CRGUIAcceleratorTableRef withPageKeys(CRGUIAcceleratorTableRef dictionary,
+                                             CRGUIAcceleratorTableRef reader)
+{
+    if (reader.isNull())
+        return dictionary;
+    CRGUIAcceleratorTableRef keys(dictionary.isNull() ? new CRGUIAcceleratorTable()
+                                                       : new CRGUIAcceleratorTable(*dictionary));
+    for (int command : {DCMD_PAGEUP, DCMD_PAGEDOWN}) {
+        int key, flags;
+        if (reader->findCommandKey(command, 0, key, flags) && !keys->findKeyAccelerator(key, flags))
+            keys->add(key, flags, command, 0);
+    }
+    return keys;
+}
+
 inline int titleHeight(const lvRect &window, bool showToolbar) {
     const int row = std::min(window.height()/4, window.width() >= 1000 ? 72 : 56);
     return showToolbar ? 2 * row : row;

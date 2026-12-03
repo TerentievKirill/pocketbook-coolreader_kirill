@@ -2,6 +2,8 @@
 #include "../cr3gui/src/bmkdlg.h"
 #include "../cr3gui/src/recentdlg.h"
 #include "../cr3gui/src/selnavig.h"
+#include "../cr3gui/src/numedit.h"
+#include "../cr3gui/src/scrkbd.h"
 #include "cri18n.h"
 #include "testutil.h"
 #include <inkview.h>
@@ -32,6 +34,92 @@ static void tap(CRGUIWindowManager &wm, int x, int y) {
     wm.processPostedEvents();
     CHECK(wm.onTouch(x, y, CRTOUCH_UP));
     wm.processPostedEvents();
+}
+
+static void checkModalInputs(CRGUIWindowManager &wm, V3DocViewWin *reader) {
+    const int page = reader->getDocView()->getCurPage();
+    auto *number = new CRNumberEditDialog(&wm, lString32("Go to percent"), lString32(),
+                                          MCMD_GO_PERCENT_APPLY, 0, 100);
+    wm.activateWindow(number);
+    tap(wm, 4, 4);
+    CHECK(wm.getTopVisibleWindow() == number);
+    CHECK(number->onCommand(MCMD_OK, 0));
+    wm.processPostedEvents();
+    CHECK(wm.getTopVisibleWindow() == reader && reader->getDocView()->getCurPage() == page);
+
+    lString32 buffer;
+    lvRect rect = wm.getScreen()->getRect();
+    rect.top = rect.height() / 2;
+    auto *keyboard = new CRScreenKeyboard(&wm, MCMD_SEARCH_FINDFIRST, lString32("Search"), buffer, rect);
+    wm.activateWindow(keyboard);
+    tap(wm, 4, 4);
+    CHECK(wm.getTopVisibleWindow() == keyboard && buffer.empty());
+    CHECK(keyboard->onCommand(MCMD_CANCEL, 0));
+    CHECK(wm.getTopVisibleWindow() == reader);
+}
+
+class ContextMenuProbe : public CRFullScreenMenu {
+public:
+    ContextMenuProbe(CRGUIWindowManager *wm, lvRect &rect)
+        : CRFullScreenMenu(wm, 0, lString32("Context menu"), 4, rect) {}
+    bool onCommand(int command, int) override {
+        CHECK(command == MCMD_OK);
+        closeMenu(0);
+        return true;
+    }
+};
+
+class TouchClosingWindow : public CRGUIWindowBase {
+public:
+    explicit TouchClosingWindow(CRGUIWindowManager *wm) : CRGUIWindowBase(wm) {}
+    void draw() override {}
+    bool onTouch(int, int, CRGUITouchEventType) override {
+        _wm->closeWindow(this);
+        return true;
+    }
+};
+
+class TouchOpeningWindow : public CRGUIWindowBase {
+public:
+    CRGUIWindow *opened = nullptr;
+    explicit TouchOpeningWindow(CRGUIWindowManager *wm) : CRGUIWindowBase(wm) {}
+    void draw() override {}
+    bool onTouch(int x, int y, CRGUITouchEventType) override {
+        if (!_rect.isPointInside(lvPoint(x, y)))
+            return false;
+        opened = new TouchClosingWindow(_wm);
+        _wm->activateWindow(opened);
+        return true;
+    }
+};
+
+static void checkDismissal(CRGUIWindowManager &wm, V3DocViewWin *reader) {
+    lvRect rect = wm.getScreen()->getRect();
+    auto *menu = new ContextMenuProbe(&wm, rect);
+    CHECK(menu->getCommandKeyName(MCMD_OK).empty());
+    CHECK(!menu->getItemNumberKeysName().empty());
+    wm.activateWindow(menu);
+    menu->handleContextMenu(-1);
+    CHECK(wm.getTopVisibleWindow() == menu);
+    menu->handleContextMenu(MCMD_OK);
+    CHECK(wm.getTopVisibleWindow() == reader);
+
+    auto *closing = new TouchClosingWindow(&wm);
+    wm.activateWindow(closing);
+    CHECK(wm.onTouch(4, 4, CRTOUCH_UP));
+    CHECK(wm.getTopVisibleWindow() == reader);
+
+    auto *opener = new TouchOpeningWindow(&wm);
+    auto *overlay = new TouchOpeningWindow(&wm);
+    overlay->setRect(lvRect(10, 10, 20, 20));
+    wm.activateWindow(opener);
+    wm.activateWindow(overlay);
+    // The tap misses the overlay. The lower window's new dialog should keep focus.
+    CHECK(wm.onTouch(4, 4, CRTOUCH_UP));
+    CHECK(opener->opened && wm.getTopVisibleWindow() == opener->opened);
+    wm.closeWindow(opener->opened);
+    wm.closeWindow(overlay);
+    wm.closeWindow(opener);
 }
 
 static void checkSearchNavigation(CRGUIWindowManager &wm, Screen &screen, V3DocViewWin *reader) {
@@ -105,6 +193,8 @@ int main(int argc,char **argv) {
         reader->getDocView()->getDocProps()->setString(DOC_PROP_FILE_PATH,lString32("/books/Very long folder & metadata/<literal>/another folder/"));
         wm.activateWindow(reader);
         checkSearchNavigation(wm, screen, reader);
+        checkModalInputs(wm, reader);
+        checkDismissal(wm, reader);
         reader->showAboutDialog();
         auto *info=dynamic_cast<CRViewDialog *>(wm.getTopVisibleWindow());CHECK(info && info!=reader);
         CHECK(info->getSkinName()==U"#settings");
