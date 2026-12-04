@@ -29,6 +29,10 @@ inline std::string modelNumber(const char *description) {
     return model;
 }
 
+inline int dictionarySelectionDelay(const char *description) {
+    return modelNumber(description) == "632" ? 250 : 1000;
+}
+
 inline const Profile *identify(const char *description) {
     const std::string model = modelNumber(description);
     for (const Profile &profile : profiles)

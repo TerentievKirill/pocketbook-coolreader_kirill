@@ -205,6 +205,7 @@ class LVStyleSheet {
 
     LVPtrVector <LVCssSelector> _selectors;
     LVPtrVector <LVPtrVector <LVCssSelector> > _stack;
+    LVPtrVector<LVStyleSheet, false> _borrowedSheets;
     LVPtrVector <LVCssSelector> * dup()
     {
         LVPtrVector <LVCssSelector> * res = new LVPtrVector <LVCssSelector>();
@@ -229,6 +230,19 @@ public:
         _selector_count_stack.add( _selector_count );
         _stack.add( dup() );
     }
+    int stackDepth() const { return _stack.length(); }
+
+    // Borrow a prepared sheet until the matching pop. A null stack entry
+    // distinguishes this borrowed sheet from a snapshot owned by the stack.
+    void pushPrepared(LVStyleSheet &prepared)
+    {
+        _selector_count_stack.add(_selector_count);
+        _stack.add(nullptr);
+        _borrowedSheets.add(&prepared);
+        _selectors.swap(prepared._selectors);
+        _selector_count = prepared._selector_count;
+    }
+
     // restore previously saved state
     bool pop()
     {
@@ -236,18 +250,24 @@ public:
         // of _specificity reserved for storing selector order, so up
         // to 524288, when we meet a book with 600 DocFragments each
         // including a 1000 selectors stylesheet).
-        if ( !_selector_count_stack.empty() )
-            _selector_count = _selector_count_stack.remove( _selector_count_stack.length()-1 );
-        LVPtrVector <LVCssSelector> * v = _stack.pop();
-        if ( !v )
+        if (_stack.empty())
             return false;
-        set( *v );
-        delete v;
+        _selector_count = _selector_count_stack.remove(_selector_count_stack.length() - 1);
+        LVPtrVector<LVCssSelector> *saved = _stack.pop();
+        if (saved) {
+            _selectors.swap(*saved);
+            delete saved;
+        } else {
+            LVStyleSheet *prepared = _borrowedSheets.pop();
+            _selectors.swap(prepared->_selectors);
+        }
         return true;
     }
 
     /// remove all rules from stylesheet
     void clear() {
+        while (!_borrowedSheets.empty())
+            pop();
         _selector_count = 0;
         _selector_count_stack.clear();
         _selectors.clear();

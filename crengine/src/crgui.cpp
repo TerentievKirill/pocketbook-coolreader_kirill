@@ -231,11 +231,14 @@ bool CRGUIWindowManager::onTouch( int x, int y, CRGUITouchEventType evType )
     }
     CRGUIWindow * topWin = getTopVisibleWindow();
     for ( int i=_windows.length()-1; i>=0; i-- ) {
-        if ( _windows[i]->isVisible() ) {
-            if ( _windows[i]->onTouch( x, y, evType ) ) {
+        CRGUIWindow *window = _windows[i];
+        if ( window->isVisible() ) {
+            if ( window->onTouch( x, y, evType ) ) {
                 CRLog::trace("CRGUIWindowManager::onTouch() -- window %d has processed the event, exiting", i );
-                if (topWin != _windows[i])
-                    activateWindow(_windows[i]);
+                // A touch handler can close its window or open another one.
+                if (window != topWin && getTopVisibleWindow() == topWin &&
+                    _windows.indexOf(window) >= 0 && window->isVisible())
+                    activateWindow(window);
                 _ignoreTillUp = (evType == CRTOUCH_DOWN_LONG);
                 return true;
             } else {
@@ -734,14 +737,7 @@ bool CRGUIWindowBase::getScrollRect( lvRect & rc )
 
 bool CRGUIWindowBase::onTouch( int x, int y, CRGUITouchEventType evType)
 {
-    lvPoint pt = lvPoint(x, y);
-    lvRect rc;
-    rc = _rect;
-    CRWindowSkinRef skin = getSkin();
-    if ( skin.isNull() ) {
-        rc.shrinkBy(skin->getBorderWidths());
-    }
-    if (rc.isPointInside(pt)) {
+    if (_rect.isPointInside(lvPoint(x, y))) {
         CRGUIEvent * event = new CRGUITouchEvent( x, y, evType);
         event->setTargetWindow(this);
         _wm->postEvent( event );

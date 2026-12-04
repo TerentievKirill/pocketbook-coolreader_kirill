@@ -35,7 +35,10 @@ class SharedPackage(TestCase):
         expected = {candidate['software_version'] for candidate in candidates}
         expected.add(profile['firmware']['version'])
         self.assertEqual({device['firmware'] for device in registry['devices'] if device['firmware']}, expected)
-        self.assertEqual(sum(bool(device['firmware']) for device in registry['devices']), 5)
+        self.assertEqual(set(profile['qualification_candidates']), {candidate['id'] for candidate in candidates})
+        self.assertEqual(sum(bool(device['firmware']) for device in registry['devices']), 6)
+        color = next(device for device in registry['devices'] if device['model'] == '743K3')
+        self.assertEqual(color['firmware'], 'U743k3.6.10.2854')
         self.assertEqual(len(registry['devices']), 22)
         text = generator.generate(registry)
         for version in expected:
@@ -68,7 +71,9 @@ class SharedPackage(TestCase):
                 checks.append('assert(cr3ota::compatible(release, "pocketbook-armv7-softfp", %s, "U.6.10.1"));' % json.dumps(device['model']))
             checks += ['assert(pbdevice::modelNumber("PB740-2") == "7402");',
                        'assert(pbdevice::modelNumber("PocketBook InkPad 3 Pro (PB740-3)") == "7403");',
-'assert(!pbdevice::supported("PB1030", "U1030.6.11.1"));',
+                       'assert(pbdevice::supported("PB740-2", "U740-2.6.10.1"));',
+                       'assert(pbdevice::supported("PB740-3", "U740-3.6.10.1"));',
+                       'assert(!pbdevice::supported("PB1030", "U1030.6.11.1"));',
                        'assert(!pbdevice::supported("PB1042", "U1042.6.11.1"));',
                        'assert(!pbdevice::supported("PB629K3", "U629K3.6.11.1"));',
                        'assert(!pbdevice::supported("PB634K3", nullptr));']

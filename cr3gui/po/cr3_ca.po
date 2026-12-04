@@ -12,7 +12,7 @@ msgstr ""
 "PO-Revision-Date: 2011-09-15 17:53+0100\n"
 "Last-Translator: Ferran Rius Riu <friusriu@infonegocio.com>\n"
 "Language-Team: Catalan LoCo Team\n"
-"Language: \n"
+"Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -169,7 +169,6 @@ msgid "File info"
 msgstr "Quant al fitxer"
 
 #: ../src/mainwnd.cpp:1078
-#, fuzzy
 msgctxt "Book"
 msgid "Title"
 msgstr "Títol"
@@ -196,7 +195,7 @@ msgstr "Gènere"
 
 #: ../src/mainwnd.cpp:1084
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 #: ../src/mainwnd.cpp:1085
 msgid "Translator"
@@ -204,7 +203,7 @@ msgstr "Traductor"
 
 #: ../src/mainwnd.cpp:1086
 msgid "Source language"
-msgstr ""
+msgstr "Idioma d’origen"
 
 #: ../src/mainwnd.cpp:1087
 msgid "Book info"
@@ -236,11 +235,11 @@ msgstr "Canvia l'historial"
 
 #: ../src/mainwnd.cpp:1096
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: ../src/mainwnd.cpp:1097
 msgid "Program used"
-msgstr ""
+msgstr "Programa emprat"
 
 #: ../src/mainwnd.cpp:1098
 msgid "Document info"
@@ -283,9 +282,8 @@ msgid "Build date"
 msgstr "Data de compilació"
 
 #: ../src/mainwnd.cpp:1114
-#, fuzzy
 msgid "Build type"
-msgstr "Data de compilació"
+msgstr "Tipus de compilació del programari"
 
 #: ../src/mainwnd.cpp:1115
 msgid "About program"
@@ -293,37 +291,35 @@ msgstr "Quant al programa"
 
 #: ../src/mainwnd.cpp:1118
 msgid "Hardware type"
-msgstr ""
+msgstr "Tipus de maquinari"
 
 #: ../src/mainwnd.cpp:1119
-#, fuzzy
 msgid "Firmware version"
-msgstr "Versió del document"
+msgstr "Versió del microprogramari"
 
 #: ../src/mainwnd.cpp:1120
-#, fuzzy
 msgid "Keyboard type"
-msgstr "Disposició de teclat"
+msgstr "Pàgina d’inici"
 
 #: ../src/mainwnd.cpp:1121
 msgid "Screen type"
-msgstr ""
+msgstr "Tipus de pantalla"
 
 #: ../src/mainwnd.cpp:1122
 msgid "Config file"
-msgstr ""
+msgstr "Fitxer de configuració"
 
 #: ../src/mainwnd.cpp:1123
 msgid "Keymap file"
-msgstr ""
+msgstr "Fitxer de mapa de tecles"
 
 #: ../src/mainwnd.cpp:1124
 msgid "Skin file"
-msgstr ""
+msgstr "Fitxer de tema d’interfície"
 
 #: ../src/mainwnd.cpp:1125
 msgid "Debug information"
-msgstr ""
+msgstr "Informació de depuració"
 
 #: ../src/mainwnd.cpp:1276
 msgid "Loading: please wait..."
@@ -439,7 +435,7 @@ msgstr "Controls"
 
 #: ../src/settings.cpp:388
 msgid "(No action)"
-msgstr ""
+msgstr "(No facis res)"
 
 #: ../src/settings.cpp:541
 msgid "[Command is not assigned]"
@@ -475,101 +471,97 @@ msgstr "Setze jutges d'un jutjat mengen fetge d'un penjat"
 
 #: ../src/settings.cpp:832
 msgid "Justify"
-msgstr ""
+msgstr "Justifica"
 
 #: ../src/settings.cpp:833
-#, fuzzy
 msgctxt "CSS"
 msgid "Left"
 msgstr "Esquerra"
 
 #: ../src/settings.cpp:834
 msgid "Center"
-msgstr ""
+msgstr "Centrat"
 
 #: ../src/settings.cpp:835
-#, fuzzy
 msgctxt "CSS"
 msgid "Right"
 msgstr "Dreta"
 
 #: ../src/settings.cpp:841
 msgid "No indent"
-msgstr ""
+msgstr "Sense sagnat"
 
 #: ../src/settings.cpp:842
 msgid "Small indent"
-msgstr ""
+msgstr "Sagnat petit"
 
 #: ../src/settings.cpp:843
 msgid "Big indent"
-msgstr ""
+msgstr "Sagnat gran"
 
 #: ../src/settings.cpp:844
 msgid "Small outdent"
-msgstr ""
+msgstr "Sagnat francès petit"
 
 #: ../src/settings.cpp:845
 msgid "Big outdent"
-msgstr ""
+msgstr "Sagnat francès gran"
 
 #: ../src/settings.cpp:851
 msgid "[Default sans-serif font]"
-msgstr ""
+msgstr "[Tipus de lletra sans- serif per omissió]"
 
 #: ../src/settings.cpp:852
-#, fuzzy
 msgid "[Default serif font]"
-msgstr "Mida de lletra per defecte"
+msgstr "[Tipus de lletra serif per omissió]"
 
 #: ../src/settings.cpp:853
-#, fuzzy
 msgid "[Default monospace font]"
-msgstr "Tipus de lletra per defecte"
+msgstr "[Tipus de lletra monoespai per omissió]"
 
 #: ../src/settings.cpp:859
 msgid "Bigger (105%)"
-msgstr ""
+msgstr "Més gran (105%)"
 
 #: ../src/settings.cpp:860
 msgid "Bigger (110%)"
-msgstr ""
+msgstr "Més gran (110%)"
 
 #: ../src/settings.cpp:861
 msgid "Bigger (115%)"
-msgstr ""
+msgstr "Més gran (115%)"
 
 #: ../src/settings.cpp:862
 msgid "Bigger (120%)"
-msgstr ""
+msgstr "Més gran (120%)"
 
 #: ../src/settings.cpp:863
 msgid "Bigger (150%)"
-msgstr ""
+msgstr "Més gran (150%)"
 
 #: ../src/settings.cpp:864
 msgid "Smaller (95%)"
-msgstr ""
+msgstr "Més petit (95%)"
 
 #: ../src/settings.cpp:865
 msgid "Smaller (90%)"
-msgstr ""
+msgstr "Més petit (90%)"
 
 #: ../src/settings.cpp:866
 msgid "Smaller (85%)"
-msgstr ""
+msgstr "Més petit (85%)"
 
 #: ../src/settings.cpp:867
 msgid "Smaller (80%)"
-msgstr ""
+msgstr "Més petit (80%)"
 
 #: ../src/settings.cpp:868
 msgid "Smaller (70%)"
-msgstr ""
+msgstr "Més petit (70%)"
 
 #: ../src/settings.cpp:869
 msgid "Smaller (60%)"
-msgstr ""
+msgstr "Més petit (60%)"
 
 #: ../src/settings.cpp:875 ../src/settings.cpp:884 ../src/settings.cpp:1172
 #: ../src/settings.cpp:1178
@@ -581,139 +573,131 @@ msgid "Bold"
 msgstr "Negreta"
 
 #: ../src/settings.cpp:877
-#, fuzzy
 msgid "Bolder"
-msgstr "Negreta"
+msgstr "Pes de tipus de lletra més alt"
 
 #: ../src/settings.cpp:878
-#, fuzzy
 msgid "Lighter"
-msgstr "Dreta"
+msgstr "Elèctric"
 
 #: ../src/settings.cpp:885
 msgid "Italic"
-msgstr ""
+msgstr "Itàlica"
 
 #: ../src/settings.cpp:920 ../src/settings.cpp:1099
 msgid "None"
-msgstr ""
+msgstr "Cap"
 
 #: ../src/settings.cpp:921 ../src/settings.cpp:1101
 msgid "Underline"
-msgstr ""
+msgstr "Subratllat"
 
 #: ../src/settings.cpp:922
 msgid "Line through"
-msgstr ""
+msgstr "Barrat"
 
 #: ../src/settings.cpp:923
 msgid "Overline"
-msgstr ""
+msgstr "Sobreescriu"
 
 #: ../src/settings.cpp:929
-#, fuzzy
 msgid "Baseline"
-msgstr "Línia d'estat"
+msgstr "Línia base"
 
 #: ../src/settings.cpp:930
 msgid "Subscript"
-msgstr ""
+msgstr "Text subíndex"
 
 #: ../src/settings.cpp:931
 msgid "Superscript"
-msgstr ""
+msgstr "Text superíndex"
 
 #: ../src/settings.cpp:937 ../src/settings.cpp:945
 msgid "Black"
-msgstr ""
+msgstr "Negre"
 
 #: ../src/settings.cpp:938 ../src/settings.cpp:946
 msgid "Gray"
-msgstr ""
+msgstr "Griscolor"
 
 #: ../src/settings.cpp:939 ../src/settings.cpp:947
 msgid "White"
-msgstr ""
+msgstr "Blanccolor"
 
 #: ../src/settings.cpp:954 ../src/settings.cpp:965
 msgid "0.2 of line height"
-msgstr ""
+msgstr "0.2 de l’alçada de la línia"
 
 #: ../src/settings.cpp:955 ../src/settings.cpp:966
 msgid "0.3 of line height"
-msgstr ""
+msgstr "0.3 de l’alçada de la línia"
 
 #: ../src/settings.cpp:956 ../src/settings.cpp:967 ../src/settings.cpp:976
 #: ../src/settings.cpp:992
 msgid "0.5 of line height"
-msgstr ""
+msgstr "0.5 de l’alçada de la línia"
 
 #: ../src/settings.cpp:957 ../src/settings.cpp:968 ../src/settings.cpp:977
 #: ../src/settings.cpp:993
 msgid "1 line height"
-msgstr ""
+msgstr "Alçada de 1 línia"
 
 #: ../src/settings.cpp:958 ../src/settings.cpp:969 ../src/settings.cpp:979
 #: ../src/settings.cpp:995
 msgid "2 of line height"
-msgstr ""
+msgstr "2 de l’alçada de la línia"
 
 #: ../src/settings.cpp:978 ../src/settings.cpp:994
 msgid "1.5 of line height"
-msgstr ""
+msgstr "1.5 de l’alçada de la línia"
 
 #: ../src/settings.cpp:980 ../src/settings.cpp:996
 msgid "4 of line height"
-msgstr ""
+msgstr "4 de l’alçada de la línia"
 
 #: ../src/settings.cpp:981 ../src/settings.cpp:997
 msgid "5% of line width"
-msgstr ""
+msgstr "5% de l’amplada de línia"
 
 #: ../src/settings.cpp:982 ../src/settings.cpp:998
 msgid "10% of line width"
-msgstr ""
+msgstr "10% de l’amplada de línia"
 
 #: ../src/settings.cpp:983 ../src/settings.cpp:999
 msgid "15% of line width"
-msgstr ""
+msgstr "15% de l’amplada de línia"
 
 #: ../src/settings.cpp:984 ../src/settings.cpp:1000
 msgid "20% of line width"
-msgstr ""
+msgstr "20% de l’amplada de línia"
 
 #: ../src/settings.cpp:985 ../src/settings.cpp:1001
 msgid "30% of line width"
-msgstr ""
+msgstr "30% de l’amplada de línia"
 
 #: ../src/settings.cpp:1004
-#, fuzzy
 msgid "Text alignment"
-msgstr "Proper enllaç"
+msgstr "Alineament del text"
 
 #: ../src/settings.cpp:1006
-#, fuzzy
 msgid "First line indent"
-msgstr "Primer enllaç"
+msgstr "Sagnat de la primera línia"
 
 #: ../src/settings.cpp:1009 ../src/settings.cpp:1663
-#, fuzzy
 msgid "Font face"
-msgstr "Tipus de lletra per defecte"
+msgstr "Tipus de lletra"
 
 #: ../src/settings.cpp:1023
-#, fuzzy
 msgid "Font size"
-msgstr "Configuració de la mida de lletra"
+msgstr "Mida de la lletra"
 
 #: ../src/settings.cpp:1025 ../src/settings.cpp:1557 ../src/settings.cpp:1672
 msgid "Font weight"
 msgstr "Gruix de la lletra"
 
 #: ../src/settings.cpp:1027
-#, fuzzy
 msgid "Font style"
-msgstr "Configuració de la mida de lletra"
+msgstr "Estil del tipus de lletra"
 
 #: ../src/settings.cpp:1029 ../src/settings.cpp:1586
 msgid "Interline space"
@@ -721,41 +705,39 @@ msgstr "Interlineat"
 
 #: ../src/settings.cpp:1031
 msgid "Letter spacing"
-msgstr ""
+msgstr "Espaiat entre lletres"
 
 #: ../src/settings.cpp:1033
-#, fuzzy
 msgid "Text decoration"
-msgstr "Suprimeix la cita"
+msgstr "Decoració de text"
 
 #: ../src/settings.cpp:1035
-#, fuzzy
 msgid "Text vertical alignment"
-msgstr "Proper enllaç"
+msgstr "Alineament vertical del text"
 
 #: ../src/settings.cpp:1037
 msgid "Text color"
-msgstr ""
+msgstr "Color del text"
 
 #: ../src/settings.cpp:1039
 msgid "Background color"
-msgstr ""
+msgstr "Color de fons"
 
 #: ../src/settings.cpp:1041
 msgid "Margin before"
-msgstr ""
+msgstr "Marge abans"
 
 #: ../src/settings.cpp:1043
 msgid "Margin after"
-msgstr ""
+msgstr "Marge després"
 
 #: ../src/settings.cpp:1045
 msgid "Margin left"
-msgstr ""
+msgstr "Marge esquerre"
 
 #: ../src/settings.cpp:1047
 msgid "Margin right"
-msgstr ""
+msgstr "Marge dret"
 
 #: ../src/settings.cpp:1080
 msgid "On for all fonts"
@@ -776,15 +758,15 @@ msgstr "Activat"
 
 #: ../src/settings.cpp:1093
 msgid "AM/PM"
-msgstr ""
+msgstr "AM/PM"
 
 #: ../src/settings.cpp:1094
 msgid "24h"
-msgstr ""
+msgstr "24 h"
 
 #: ../src/settings.cpp:1100
 msgid "Solid"
-msgstr ""
+msgstr "Sólid"
 
 #: ../src/settings.cpp:1173
 msgid "Inverse"
@@ -803,23 +785,20 @@ msgid "Top"
 msgstr "A dalt"
 
 #: ../src/settings.cpp:1197
-#, fuzzy
 msgid "70%"
-msgstr "80%"
+msgstr "70%"
 
 #: ../src/settings.cpp:1198
-#, fuzzy
 msgid "75%"
-msgstr "95%"
+msgstr "75%"
 
 #: ../src/settings.cpp:1199
 msgid "80%"
 msgstr "80%"
 
 #: ../src/settings.cpp:1200
-#, fuzzy
 msgid "85%"
-msgstr "80%"
+msgstr "85%"
 
 #: ../src/settings.cpp:1201
 msgid "90%"
@@ -850,27 +829,24 @@ msgid "120%"
 msgstr "120%"
 
 #: ../src/settings.cpp:1208
-#, fuzzy
 msgid "125%"
-msgstr "105%"
+msgstr "125%"
 
 #: ../src/settings.cpp:1209
 msgid "130%"
 msgstr "130%"
 
 #: ../src/settings.cpp:1210
-#, fuzzy
 msgid "135%"
-msgstr "105%"
+msgstr "135%"
 
 #: ../src/settings.cpp:1211
 msgid "140%"
 msgstr "140%"
 
 #: ../src/settings.cpp:1212
-#, fuzzy
 msgid "145%"
-msgstr "105%"
+msgstr "145%"
 
 #: ../src/settings.cpp:1213
 msgid "150%"
@@ -917,18 +893,16 @@ msgid "Full updates every 6 pages"
 msgstr "Actualització completa cada 6 pàgines"
 
 #: ../src/settings.cpp:1304
-#, fuzzy
 msgid "Full updates every 7 pages"
-msgstr "Actualització completa cada 2 pàgines"
+msgstr "Refresca la pantalla completa cada 7 pàgines"
 
 #: ../src/settings.cpp:1305
 msgid "Full updates every 8 pages"
 msgstr "Actualització completa cada 8 pàgines"
 
 #: ../src/settings.cpp:1306
-#, fuzzy
 msgid "Full updates every 9 pages"
-msgstr "Actualització completa cada 2 pàgines"
+msgstr "Refresca la pantalla completa cada 9 pàgines"
 
 #: ../src/settings.cpp:1307
 msgid "Full updates every 10 pages"
@@ -939,39 +913,32 @@ msgid "Full updates every 14 pages"
 msgstr "Actualització completa cada 14 pàgines"
 
 #: ../src/settings.cpp:1309
-#, fuzzy
 msgid "Full updates every 20 pages"
-msgstr "Actualització completa cada 2 pàgines"
+msgstr "Refresca la pantalla completa cada 20 pàgines"
 
 #: ../src/settings.cpp:1310
-#, fuzzy
 msgid "Full updates every 25 pages"
-msgstr "Actualització completa cada 2 pàgines"
+msgstr "Refresca la pantalla completa cada 25 pàgines"
 
 #: ../src/settings.cpp:1311
-#, fuzzy
 msgid "Full updates every 30 pages"
-msgstr "Actualització completa cada 3 pàgines"
+msgstr "Refresca la pantalla completa cada 30 pàgines"
 
 #: ../src/settings.cpp:1312
-#, fuzzy
 msgid "Full updates every 35 pages"
-msgstr "Actualització completa cada 3 pàgines"
+msgstr "Refresca la pantalla completa cada 35 pàgines"
 
 #: ../src/settings.cpp:1313
-#, fuzzy
 msgid "Full updates every 40 pages"
-msgstr "Actualització completa cada 4 pàgines"
+msgstr "Refresca la pantalla completa cada 40 pàgines"
 
 #: ../src/settings.cpp:1314
-#, fuzzy
 msgid "Full updates every 45 pages"
-msgstr "Actualització completa cada 4 pàgines"
+msgstr "Refresca la pantalla completa cada 45 pàgines"
 
 #: ../src/settings.cpp:1315
-#, fuzzy
 msgid "Full updates every 50 pages"
-msgstr "Actualització completa cada 5 pàgines"
+msgstr "Refresca la pantalla completa cada 50 pàgines"
 
 #: ../src/settings.cpp:1320
 msgid "Turbo mode disabled"
@@ -983,95 +950,95 @@ msgstr "Mode turbo activat"
 
 #: ../src/settings.cpp:1326
 msgid "1 minute"
-msgstr ""
+msgstr "1 minut"
 
 #: ../src/settings.cpp:1327
 msgid "2 minutes"
-msgstr ""
+msgstr "2 minuts"
 
 #: ../src/settings.cpp:1328
 msgid "3 minutes"
-msgstr ""
+msgstr "3 minuts"
 
 #: ../src/settings.cpp:1329
 msgid "4 minutes"
-msgstr ""
+msgstr "4 minuts"
 
 #: ../src/settings.cpp:1330
 msgid "5 minutes"
-msgstr ""
+msgstr "5 minuts"
 
 #: ../src/settings.cpp:1331
 msgid "6 minutes"
-msgstr ""
+msgstr "6 minuts"
 
 #: ../src/settings.cpp:1332
 msgid "7 minutes"
-msgstr ""
+msgstr "7 minuts"
 
 #: ../src/settings.cpp:1333
 msgid "8 minutes"
-msgstr ""
+msgstr "8 minuts"
 
 #: ../src/settings.cpp:1334
 msgid "9 minutes"
-msgstr ""
+msgstr "9 minuts"
 
 #: ../src/settings.cpp:1335
 msgid "10 minutes"
-msgstr ""
+msgstr "10 minuts"
 
 #: ../src/settings.cpp:1336
 msgid "15 minutes"
-msgstr ""
+msgstr "15 minuts"
 
 #: ../src/settings.cpp:1337
 msgid "20 minutes"
-msgstr ""
+msgstr "20 minuts"
 
 #: ../src/settings.cpp:1338
 msgid "25 minutes"
-msgstr ""
+msgstr "25 minuts"
 
 #: ../src/settings.cpp:1339
 msgid "30 minutes"
-msgstr ""
+msgstr "30 minuts"
 
 #: ../src/settings.cpp:1340
 msgid "35 minutes"
-msgstr ""
+msgstr "35 minuts"
 
 #: ../src/settings.cpp:1341
 msgid "40 minutes"
-msgstr ""
+msgstr "40 minuts"
 
 #: ../src/settings.cpp:1342
 msgid "45 minutes"
-msgstr ""
+msgstr "45 minuts"
 
 #: ../src/settings.cpp:1343
 msgid "50 minutes"
-msgstr ""
+msgstr "50 minuts"
 
 #: ../src/settings.cpp:1344
 msgid "55 minutes"
-msgstr ""
+msgstr "55 minuts"
 
 #: ../src/settings.cpp:1345
 msgid "1 hour"
-msgstr ""
+msgstr "1 hora"
 
 #: ../src/settings.cpp:1346
 msgid "2 hours"
-msgstr ""
+msgstr "2 hores"
 
 #: ../src/settings.cpp:1352
 msgid "Fixed"
-msgstr ""
+msgstr "Fixat"
 
 #: ../src/settings.cpp:1353
 msgid "Dynamic"
-msgstr ""
+msgstr "Dinàmic"
 
 #: ../src/settings.cpp:1361
 msgid "180+slow next page"
@@ -1094,141 +1061,129 @@ msgid "180+FAST next/prev page"
 msgstr "180+pàgina següent/anterior RÀPID"
 
 #: ../src/settings.cpp:1383 ../src/settings.cpp:1400
-#, fuzzy
 msgid "Auto"
-msgstr "Quant a..."
+msgstr "Auto"
 
 #: ../src/settings.cpp:1384
 msgid "2 BPP"
-msgstr ""
+msgstr "2 BPP"
 
 #: ../src/settings.cpp:1385
 msgid "3 BPP"
-msgstr ""
+msgstr "3 BPP"
 
 #: ../src/settings.cpp:1386
 msgid "4 BPP"
-msgstr ""
+msgstr "4 BPP"
 
 #: ../src/settings.cpp:1387
 msgid "8 BPP"
-msgstr ""
+msgstr "8 BPP"
 
 #: ../src/settings.cpp:1393
 msgid "Disabled (1:1)"
-msgstr ""
+msgstr "Desactivat (1: 1)"
 
 #: ../src/settings.cpp:1394
-#, fuzzy
 msgid "Integer scale"
-msgstr "Interlineat"
+msgstr "Escala entera"
 
 #: ../src/settings.cpp:1395
 msgid "Arbitrary scale"
-msgstr ""
+msgstr "Escala arbitrària"
 
 #: ../src/settings.cpp:1401
 msgid "*1"
-msgstr ""
+msgstr "*1"
 
 #: ../src/settings.cpp:1402
 msgid "*2"
-msgstr ""
+msgstr "*2"
 
 #: ../src/settings.cpp:1403
 msgid "*3"
-msgstr ""
+msgstr "*3"
 
 #: ../src/settings.cpp:1487
-#, fuzzy
 msgid "No hinting"
-msgstr "[Sense partició de mots]"
+msgstr "Sense consells"
 
 #: ../src/settings.cpp:1488
 msgid "Use bytecode"
-msgstr ""
+msgstr "Usa bytecode"
 
 #: ../src/settings.cpp:1489
 msgid "Autohinting"
-msgstr ""
+msgstr "Ajust automàtic dels contorns"
 
 #: ../src/settings.cpp:1490
-#, fuzzy
 msgid "Light"
-msgstr "Dreta"
+msgstr "Llum"
 
 #: ../src/settings.cpp:1495
-#, fuzzy
 msgid "Default paragraph formatting"
-msgstr "Desfés la selecció de paràgraf"
+msgstr "Format de paràgraf per omissió"
 
 #: ../src/settings.cpp:1496
-#, fuzzy
 msgctxt "CSS"
 msgid "Title"
 msgstr "Títol"
 
 #: ../src/settings.cpp:1497
-#, fuzzy
 msgid "Subtitle"
-msgstr "Mostra l'hora"
+msgstr "Subtítol"
 
 #: ../src/settings.cpp:1498
-#, fuzzy
 msgid "Preformatted text / code"
-msgstr "Format predefinit"
+msgstr "Text / codi amb format predefinit"
 
 #: ../src/settings.cpp:1499
 msgid "Link"
-msgstr ""
+msgstr "Enllaç"
 
 #: ../src/settings.cpp:1501
 msgid "Epigraph"
-msgstr ""
+msgstr "Epígraf"
 
 #: ../src/settings.cpp:1502
 msgid "Poem"
-msgstr ""
+msgstr "Poema"
 
 #: ../src/settings.cpp:1503
 msgid "Text / Cite / Epigraph author"
-msgstr ""
+msgstr "Autor del text, cita o epígraf"
 
 #: ../src/settings.cpp:1504
 msgid "Footnote"
-msgstr ""
+msgstr "Nota al peu"
 
 #: ../src/settings.cpp:1505
-#, fuzzy
 msgid "Footnote link"
-msgstr "Vés a l'enllaç"
+msgstr "Enllaç de nota al peu"
 
 #: ../src/settings.cpp:1506
 msgid "Footnote title"
-msgstr ""
+msgstr "Títol de la nota al peu"
 
 #: ../src/settings.cpp:1507
-#, fuzzy
 msgid "Annotation"
-msgstr "Cites"
+msgstr "Anotació de llibre"
 
 #: ../src/settings.cpp:1547
 msgid "Default font face"
 msgstr "Tipus de lletra per defecte"
 
 #: ../src/settings.cpp:1552
-#, fuzzy
 msgid "Font settings"
-msgstr "Configuració de la mida de lletra"
+msgstr "Arranjament del tipus de lletra"
 
 #: ../src/settings.cpp:1559
 msgid "Font antialiasing"
 msgstr "Antiàlies de les lletres"
 
 #: ../src/settings.cpp:1562
-#, fuzzy
 msgid "Font hinting"
-msgstr "Interlletratge"
+msgstr "Ajust dels contorns del tipus de lletra"
 
 #: ../src/settings.cpp:1564
 msgid "Font kerning"
@@ -1241,26 +1196,23 @@ msgstr "Interlletratge"
 
 #: ../src/settings.cpp:1568
 msgid "Tracking"
-msgstr ""
+msgstr "Espaiat de lletres"
 
 #: ../src/settings.cpp:1570
 msgid "Font Gamma"
-msgstr ""
+msgstr "Correcció gamma del tipus de lletra"
 
 #: ../src/settings.cpp:1572
-#, fuzzy
 msgid "Document embedded fonts"
-msgstr "Estils incrustats al text"
+msgstr "Tipus de lletra incrustats al document"
 
 #: ../src/settings.cpp:1575
-#, fuzzy
 msgid "Fallback font face"
-msgstr "Tipus de lletra per defecte"
+msgstr "Tipus de lletra de reserva"
 
 #: ../src/settings.cpp:1581
-#, fuzzy
 msgid "Formatting settings"
-msgstr "Configuració de la mida de lletra"
+msgstr "Arranjaments de formatat"
 
 #: ../src/settings.cpp:1593
 msgid "[No Hyphenation]"
@@ -1279,14 +1231,12 @@ msgid "Preformatted text"
 msgstr "Format predefinit"
 
 #: ../src/settings.cpp:1613
-#, fuzzy
 msgid "Space condensing percent"
-msgstr "Introduïu el percentatge de posició"
+msgstr "Reducció màxima d’espais (%)"
 
 #: ../src/settings.cpp:1616
-#, fuzzy
 msgid "Space expanding percent"
-msgstr "Introduïu el percentatge de posició"
+msgstr "Expansió màxima dels espais (%)"
 
 #: ../src/settings.cpp:1619
 msgid "Floating punctuation"
@@ -1294,23 +1244,23 @@ msgstr "Puntuació flotant"
 
 #: ../src/settings.cpp:1625
 msgid "Image scaling"
-msgstr ""
+msgstr "Escalat de la imatge"
 
 #: ../src/settings.cpp:1630
 msgid "Block image scaling mode"
-msgstr ""
+msgstr "Mode d’escalat de la imatge del bloc"
 
 #: ../src/settings.cpp:1633
 msgid "Block image max zoom"
-msgstr ""
+msgstr "Bloqueja el zoom màxim de la imatge"
 
 #: ../src/settings.cpp:1636
 msgid "Inline image scaling mode"
-msgstr ""
+msgstr "Mode d’escalat de la imatge en línia"
 
 #: ../src/settings.cpp:1639
 msgid "Inline image max zoom"
-msgstr ""
+msgstr "Zoom màxim de la imatge en línia"
 
 #: ../src/settings.cpp:1648
 #, fuzzy
@@ -1322,58 +1272,48 @@ msgid "Status line"
 msgstr "Línia d'estat"
 
 #: ../src/settings.cpp:1658
-#, fuzzy
 msgid "Status line settings"
-msgstr "Línia d'estat"
+msgstr "Configuració de la barra d’estat"
 
 #: ../src/settings.cpp:1675
-#, fuzzy
 msgid "Time format"
-msgstr "Format"
+msgstr "Format de l’hora"
 
 #: ../src/settings.cpp:1677
 msgid "Show time"
 msgstr "Mostra l'hora"
 
 #: ../src/settings.cpp:1679
-#, fuzzy
 msgid "Show title"
-msgstr "Mostra l'hora"
+msgstr "Mostra el títol"
 
 #: ../src/settings.cpp:1681
-#, fuzzy
 msgid "Show battery"
-msgstr "Mostra l'hora"
+msgstr "Mostra la bateria"
 
 #: ../src/settings.cpp:1683
-#, fuzzy
 msgid "Show battery percent"
-msgstr "Càrrega"
+msgstr "Mostra el percentatge de bateria"
 
 #: ../src/settings.cpp:1686
-#, fuzzy
 msgid "Show position percent"
-msgstr "Introduïu el percentatge de posició"
+msgstr "Mostra el progrés en percentatge"
 
 #: ../src/settings.cpp:1688
-#, fuzzy
 msgid "Show page count"
-msgstr "Introduïu el número de pàgina"
+msgstr "Mostra el total de pàgines"
 
 #: ../src/settings.cpp:1690
-#, fuzzy
 msgid "Show page count till chapter end"
-msgstr "Introduïu el número de pàgina"
+msgstr "Mostra les pàgines fins al final del capítol"
 
 #: ../src/settings.cpp:1693
-#, fuzzy
 msgid "Show page number"
-msgstr "Introduïu el número de pàgina"
+msgstr "Mostra el número de pàgina"
 
 #: ../src/settings.cpp:1695
-#, fuzzy
 msgid "Show chapter marks"
-msgstr "Mostra l'hora"
+msgstr "Mostra les marques de capítol"
 
 #: ../src/settings.cpp:1704
 msgid "Page margins"
@@ -1397,7 +1337,7 @@ msgstr "Marge dret"
 
 #: ../src/settings.cpp:1720
 msgid "Footnotes at page bottom"
-msgstr "Notes al peu a baix"
+msgstr "Notes a peu de pàgina"
 
 #: ../src/settings.cpp:1726
 msgid "Display settings"
@@ -1416,18 +1356,16 @@ msgid "Show bookmark icons"
 msgstr "Mostra icones dels marcadors"
 
 #: ../src/settings.cpp:1743
-#, fuzzy
 msgid "Highlight bookmarks"
-msgstr "Suprimeix un marcador"
+msgstr "Ressalta les adreces d’interès"
 
 #: ../src/settings.cpp:1747
 msgid "Display update mode"
-msgstr "Actualitza el mode de visualització"
+msgstr "Mode de refresc de la pantalla"
 
 #: ../src/settings.cpp:1755
-#, fuzzy
 msgid "Standby"
-msgstr "Configuració"
+msgstr "Mode d’espera"
 
 #: ../src/settings.cpp:1762
 msgid "Turbo update mode"
@@ -1436,18 +1374,20 @@ msgstr "Actualitza el mode turbo"
 #: ../src/settings.cpp:1767
 msgid "Gray buffer depth (needs restart)"
 msgstr ""
+"Profunditat del bit de memòria intermèdia en escala de grisos (cal "
+"reiniciar)"
 
 #: ../src/settings.cpp:1772
 msgid "Custom system theme (needs restart)"
-msgstr ""
+msgstr "Tema de sistema personalitzat (cal reiniciar)"
 
 #: ../src/settings.cpp:1778
 msgid "Use new TOC menu"
-msgstr ""
+msgstr "Usa el nou menú de la taula de continguts"
 
 #: ../src/settings.cpp:1786
 msgid "Skin"
-msgstr ""
+msgstr "Tema de la interfície"
 
 #: ../src/settings.cpp:1802
 #, fuzzy
@@ -1464,63 +1404,59 @@ msgstr "Angle de gir de la pàgina"
 
 #: ../src/settings.cpp:1828
 msgid "Tap action"
-msgstr ""
+msgstr "Acció en tocar"
 
 #: ../src/settings.cpp:1830
-#, fuzzy
 msgid "Long tap action"
-msgstr "Vés a la cita"
+msgstr "Acció de toque llarg"
 
 #: ../src/settings.cpp:1834
 msgid "Height of the upper tap zone"
-msgstr ""
+msgstr "Alçada de la zona superior del tap"
 
 #: ../src/settings.cpp:1837
 msgid "Height of the middle tap zone"
-msgstr ""
+msgstr "Alçada de la zona central del tap"
 
 #: ../src/settings.cpp:1840
 msgid "Width of the left tap zone"
-msgstr ""
+msgstr "Amplada de la zona del tap esquerre"
 
 #: ../src/settings.cpp:1843
 msgid "Width of the middle tap zone"
-msgstr ""
+msgstr "Amplada de la zona del tap central"
 
 #: ../src/settings.cpp:1847
-#, fuzzy
 msgid "Page Turn Swipes"
-msgstr "Angle de gir de la pàgina"
+msgstr "Passeu per girar pàgines"
 
 #: ../src/settings.cpp:1850
-#, fuzzy
 msgid "Front Light Swipes"
-msgstr "Gruix de la lletra"
+msgstr "Passeu el dit per ajustar la llum frontal"
 
 #: ../src/settings.cpp:1854
 msgid "Pinch zoom"
-msgstr ""
+msgstr "Pegueu per ampliar"
 
 #: ../src/settings.cpp:1872
-#, fuzzy
 msgid "Style settings"
-msgstr "Configuració"
+msgstr "Arranjament d’estil"
 
 #: ../src/settings.cpp:1877
 msgid "Document embedded styles"
-msgstr "Estils incrustats al text"
+msgstr "Estils incrustats al document"
 
 #: ../src/settings.cpp:1896 ../src/viewdlg.cpp:601
 msgid "Clear cache"
-msgstr ""
+msgstr "Neteja la memòria cau"
 
 #: ../src/settings.cpp:1904 ../src/viewdlg.cpp:599 ../src/ota_update.cpp:277
 msgid "OTA Update"
-msgstr ""
+msgstr "Actualització OTA"
 
 #: ../src/settings.cpp:1911 ../src/viewdlg.cpp:600
 msgid "OTA Update Dev"
-msgstr ""
+msgstr "OTA Actualització del desenvolupador"
 
 #: ../src/settings.cpp:1934
 msgid ""
@@ -1588,13 +1524,11 @@ msgid "C"
 msgstr "C"
 
 #: ../src/viewdlg.cpp:495
-#, fuzzy
 msgctxt "Key"
 msgid "Left"
 msgstr "Esquerra"
 
 #: ../src/viewdlg.cpp:497
-#, fuzzy
 msgctxt "Key"
 msgid "Right"
 msgstr "Dreta"
@@ -1804,54 +1738,48 @@ msgid "Go to percent..."
 msgstr "Vés al percentatge..."
 
 #: ../src/viewdlg.cpp:586
-#, fuzzy
 msgid "Front light"
-msgstr "Gruix de la lletra"
+msgstr "Llum frontal"
 
 #: ../src/viewdlg.cpp:587
-#, fuzzy
 msgid "Invert display"
-msgstr "Visualització en negatiu"
+msgstr "Inverteix la visualització"
 
 #: ../src/viewdlg.cpp:588
 msgid "Full screen update"
-msgstr ""
+msgstr "Refresca tota la pantalla"
 
 #: ../src/viewdlg.cpp:589
-#, fuzzy
 msgid "Toggle status bar"
-msgstr "Canvia el format del text"
+msgstr "Mostra o amaga la barra d’estat"
 
 #: ../src/viewdlg.cpp:592
 msgid "Enter standby mode"
-msgstr ""
+msgstr "Entra en mode espera"
 
 #: ../src/viewdlg.cpp:594
-#, fuzzy
 msgid "Tasks list"
-msgstr "Llista de marcadors"
+msgstr "Llista de tasques"
 
 #: ../src/viewdlg.cpp:596
 msgid "Toggle system panel"
-msgstr ""
+msgstr "Mostra o amaga la safata del sistema"
 
 #: ../src/viewdlg.cpp:598
 msgid "Lock device"
-msgstr ""
+msgstr "Bloqueja el dispositiu"
 
 #: ../src/viewdlg.cpp:603
 msgid "Open system panel"
-msgstr ""
+msgstr "Obre el plafó del sistema"
 
 #: ../src/viewdlg.cpp:604
-#, fuzzy
 msgid "Toggle front light"
-msgstr "Gruix de la lletra"
+msgstr "Activa o desactiva la llum frontal"
 
 #: ../src/viewdlg.cpp:607
-#, fuzzy
 msgid "PocketBook Main menu"
-msgstr "Menú principal"
+msgstr "PocketBook Menú principal"
 
 #: ../src/viewdlg.cpp:609
 msgid "Unknown command"
@@ -1914,81 +1842,82 @@ msgid ""
 "Download successful!\n"
 "CoolReader will restart itself."
 msgstr ""
+"La baixada s’ha completat amb èxit!\n"
+"CoolReader es reiniciarà."
 
 #: ../src/ota_update.cpp:152
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: ../src/ota_update.cpp:161
 msgid "Downloading... (2nd Method)"
-msgstr ""
+msgstr "S’està baixant... (2n mètode)"
 
 #: ../src/ota_update.cpp:172
 msgid "Couldn't download the update package!"
-msgstr ""
+msgstr "No s’ha pogut descarregar el paquet d’actualització!"
 
 #: ../src/ota_update.cpp:192 ../src/ota_update.cpp:300
 #: ../src/ota_update.cpp:328
 msgid "Downloading..."
-msgstr ""
+msgstr "S’està baixant..."
 
 #: ../src/ota_update.cpp:235
 msgid "Couldn't remove existing package!"
-msgstr ""
+msgstr "No s'ha pogut eliminar el paquet existent!"
 
 #: ../src/ota_update.cpp:272
 msgid "Couldn't connect to the network!"
-msgstr ""
+msgstr "No s’ha pogut connectar a la xarxa!"
 
 #: ../src/ota_update.cpp:278 ../src/ota_update.cpp:294
 #: ../src/ota_update.cpp:307
-#, fuzzy
 msgid "Searching..."
-msgstr "s'està carregant..."
+msgstr "S’està cercant..."
 
 #: ../src/ota_update.cpp:285
 msgid "You have the latest version."
-msgstr ""
+msgstr "Teniu l'última versió."
 
 #: ../src/ota_update.cpp:317
 msgid ""
 "Update is not available for your device!\n"
 "Device model: "
 msgstr ""
+"L’actualització no està disponible per al vostre dispositiu!\n"
+"Model de dispositiu: "
 
 #: ../src/ota_update.cpp:339
 msgid "Failed updating!"
-msgstr ""
+msgstr "Ha fallat l’actualització!"
 
 #: ../src/pb_toc.cpp:22
-#, fuzzy
 msgid "Contents"
-msgstr "Controls"
+msgstr "Taula de continguts"
 
 #: ../src/cr3pocketbook.cpp:2532
 msgid "Cache cleared."
-msgstr ""
+msgstr "El cau s’ha netejat."
 
 #: ../src/cr3pocketbook.cpp:2537
-#, fuzzy
 msgid "Unable to list the directory contents!"
-msgstr "Índex"
+msgstr "No s’ha pogut llistar el contingut del directori!"
 
 #: ../src/cr3pocketbook.cpp:2543
 msgid "Unable to clear cache!"
-msgstr ""
+msgstr "No s’ha pogut netejar la memòria cau!"
 
 #: ../src/cr3pocketbook.cpp:2703
 msgid "Start"
-msgstr ""
+msgstr "Inici"
 
 #: ../src/cr3pocketbook.cpp:2718
 msgid "Section"
-msgstr ""
+msgstr "Secció"
 
 #: ../src/cr3pocketbook.cpp:2728
 msgid "End"
-msgstr ""
+msgstr "Final"
 
 #: ../src/cr3pocketbook.cpp:4181
 msgid "Press $1 to translate"
@@ -1996,20 +1925,812 @@ msgstr "Premeu $1 per traduir"
 
 #: ../src/cr3pocketbook.cpp:5291
 msgid "Updated to v"
-msgstr ""
+msgstr "Actualitzat a v"
 
 #: ../src/cr3pocketbook.cpp:5452
-#, fuzzy
 msgid "Untitled"
-msgstr "Mostra l'hora"
+msgstr "Sense títol"
 
 #: ../src/cr3pocketbook.cpp:5785
 msgid "Custom system theme applied. CR3 will now restart."
 msgstr ""
+"El tema del sistema personalitzat s'ha aplicat. CR3 es reiniciarà ara."
 
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
 msgstr ""
+"S’ha restaurat el tema del sistema per omissió. Ara es reiniciarà CR3."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Tots els formats compatibles"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Trieu quins formats s’obren amb el CoolReader"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "El CoolReader ja és el lector predeterminat per als formats seleccionats."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "El CoolReader s’ha establert com a lector predeterminat per als formats seleccionats."
+
+msgid "Could not save file associations."
+msgstr "No s’han pogut desar les associacions de fitxers."
+
+msgid "Default reader"
+msgstr "Lector predeterminat"
+
+msgid "Dictionary toolbar"
+msgstr "Barra d’eines del diccionari"
+
+msgid "Download $1"
+msgstr "Baixa $1"
+
+msgid "Edit word"
+msgstr "Edita la paraula"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket i Palm"
+
+msgid "Office documents"
+msgstr "Documents d’ofimàtica"
+
+msgid "Plain text"
+msgstr "Text sense format"
+
+msgid "Suggested for this book"
+msgstr "Suggerit per a aquest llibre"
+
+msgid "Try $1"
+msgstr "Prova $1"
+
+msgid "Web and help"
+msgstr "Web i ajuda"
+
+msgid "French dictionaries"
+msgstr "Diccionaris de francès"
+
+msgid "German dictionaries"
+msgstr "Diccionaris d’alemany"
+
+msgid "Polish dictionaries"
+msgstr "Diccionaris de polonès"
+
+msgid "Spanish dictionaries"
+msgstr "Diccionaris de castellà"
+
+msgid "French definitions"
+msgstr "Definicions en francès"
+
+msgid "German definitions"
+msgstr "Definicions en alemany"
+
+msgid "Polish definitions"
+msgstr "Definicions en polonès"
+
+msgid "Spanish definitions"
+msgstr "Definicions en castellà"
+
+msgid "English → French"
+msgstr "Anglès → francès"
+
+msgid "English → German"
+msgstr "Anglès → alemany"
+
+msgid "English → Polish"
+msgstr "Anglès → polonès"
+
+msgid "English → Spanish"
+msgstr "Anglès → castellà"
+
+msgid "French → English"
+msgstr "Francès → anglès"
+
+msgid "German → English"
+msgstr "Alemany → anglès"
+
+msgid "Polish → English"
+msgstr "Polonès → anglès"
+
+msgid "Spanish → English"
+msgstr "Castellà → anglès"
+
+msgid "Refresh, orientation and status line"
+msgstr "Actualització de pantalla, orientació i barra d’estat"
+
+msgid "Show frontlight brightness"
+msgstr "Mostra la brillantor de la llum frontal"
+
+msgid "Show frontlight icon"
+msgstr "Mostra la icona de la llum frontal"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Mostra la temperatura de color de la llum frontal (%)"
+
+msgid "Screen & sleep"
+msgstr "Pantalla i repòs"
+
+msgid "Back"
+msgstr "Enrere"
+
+msgid "Done"
+msgstr "Fet"
+
+msgid "Close"
+msgstr "Tanca"
+
+msgid "Dictionaries"
+msgstr "Diccionaris"
+
+msgid "Download"
+msgstr "Baixa"
+
+msgid "Entries"
+msgstr "Entrades"
+
+msgid "Installed"
+msgstr "Instal·lat"
+
+msgid "Pick word"
+msgstr "Tria una paraula"
+
+msgid ""
+"\n"
+"Firmware: "
+msgstr ""
+"\n"
+"Microprogramari: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"La versió instal·lada no ha canviat."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Un fitxer de diccionari és massa gran per a aquest lector."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr ""
+"Ja existeix un diccionari amb aquest nom de fitxer. El vostre fitxer "
+"existent s’ha mantingut."
+
+msgid "About & updates"
+msgstr "Quant a l’aplicació i actualitzacions"
+
+msgid "About CoolReader"
+msgstr "Sobre CoolReader"
+
+msgid "Additional reader action"
+msgstr "Acció addicional del lector"
+
+msgid "Advanced"
+msgstr "Avançat"
+
+msgid "An insecure update URL was rejected."
+msgstr "S’ha rebutjat un URL d’actualització insegur."
+
+msgid "Book and application information"
+msgstr "Informació del llibre i de l’aplicació"
+
+msgid "Button shortcuts"
+msgstr "Dreceres de botó"
+
+msgid "Buttons, taps and gestures"
+msgstr "Botons, tocs i gestos"
+
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgid "Changes apply on Done"
+msgstr "Aplica els canvis quan estigui fet"
+
+msgid "Check for updates"
+msgstr "Comprova si hi ha actualitzacions"
+
+msgid "Check for updates automatically"
+msgstr "Comprova automàticament si hi ha actualitzacions"
+
+msgid "Checking and installing..."
+msgstr "S’està comprovant i instal·lant..."
+
+msgid "Checking for updates..."
+msgstr "S’estan comprovant les actualitzacions..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"La suma de comprovació no coincideix. La baixada podria estar malmesa. "
+"Torneu-ho a provar."
+
+msgid "Choose an action"
+msgstr "Escolliu una acció"
+
+msgid "Choose dictionary"
+msgstr "Tria un diccionari"
+
+msgid "Connecting to the download server..."
+msgstr "S’està connectant al servidor de baixades..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader Actualització"
+
+msgid "Could not check for updates."
+msgstr "No s’han pogut comprovar les actualitzacions."
+
+msgid "Could not check for updates.\n"
+msgstr "No s’han pogut comprovar les actualitzacions.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"No s’ha pogut netejar la baixada no acabada. Comproveu l’emmagatzematge del "
+"lector."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"No s’ha pogut completar la baixada segura. Comproveu la connexió i torneu-ho"
+" a provar."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"No s’han pogut crear fitxers de preparació. Comproveu l’emmagatzematge "
+"lliure i l’accés a l’emmagatzematge USB."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr ""
+"No s’han pogut crear les carpetes provisionals. Comproveu l’emmagatzematge "
+"lliure."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr ""
+"No s’ha pogut crear la carpeta del diccionari. Comproveu l’emmagatzematge "
+"del lector."
+
+msgid "Could not download the dictionary."
+msgstr "No s’ha pogut descarregar el diccionari."
+
+msgid "Could not download the update."
+msgstr "No s’ha pogut descarregar l’actualització."
+
+msgid "Could not finish installing the dictionary."
+msgstr "No s’ha pogut acabar la instal·lació del diccionari."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"No s’ha pogut acabar d’instal·lar el diccionari. Comproveu l’emmagatzematge "
+"del lector i torneu-ho a provar."
+
+msgid "Could not finish saving dictionary files."
+msgstr "No s’ha pogut acabar desar els fitxers del diccionari."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"No s’ha pogut acabar desar la baixada. Comproveu l’emmagatzematge "
+"disponible."
+
+msgid "Could not initialize the network connection."
+msgstr "No s’ha pogut inicialitzar la connexió de xarxa."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "No s’ha pogut preparar la carpeta del diccionari."
+
+msgid "Could not read the downloaded package."
+msgstr "No s’ha pogut llegir el paquet descarregat."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr ""
+"No s’han pogut desar els fitxers del diccionari. Comproveu l’emmagatzematge "
+"del lector."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"No s’ha pogut desar la posició de lectura i les adreces d’interès. Els "
+"canvis es poden perdre."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"No s’ha pogut desar la configuració. Els canvis es poden perdre en tancar el"
+" CoolReader."
+
+msgid "Could not save staging files. Check free storage."
+msgstr ""
+"No s’han pogut desar els fitxers de preparació. Comproveu l’emmagatzematge "
+"lliure."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"No s’ha pogut desar la baixada. Comproveu l’emmagatzematge lliure i l’accés "
+"a l’emmagatzematge."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"No s’ha pogut desar l’actualització preparada. Comproveu l’espai lliure.\n"
+"La versió instal·lada no ha canviat."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr ""
+"No s’ha pogut programar la reiniciació. Reinicieu CoolReader manualment."
+
+msgid "Could not start the download.\n"
+msgstr "No s’ha pogut iniciar la baixada.\n"
+
+msgid "Could not start the network connection."
+msgstr "No es pot iniciar la connexió de xarxa."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"No s’ha pogut desempaquetar o desar l’actualització. Comproveu l’espai "
+"d’emmagatzematge lliure i torneu a provar de descarregar."
+
+msgid "Could not unpack the dictionary."
+msgstr "No s’ha pogut desempaquetar el diccionari."
+
+msgid "Could not write staging files. Check free storage."
+msgstr ""
+"No s’han pogut escriure els fitxers de preparació. Comproveu "
+"l’emmagatzematge lliure."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"No s’ha pogut connectar a la Wi-Fi. Comproveu la configuració de xarxa del "
+"lector i torneu-ho a provar."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"No s’ha pogut connectar al Wi-Fi. El diccionari encara està disponible fora "
+"de línia."
+
+msgid "Couldn't find the browser binary @"
+msgstr "No s’ha pogut trobar el navegador executable a @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "No s’ha pogut trobar l’executable frontlight a @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "No s’ha pogut trobar l’executable de xarxa @"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"No s’ha pogut obrir el navegador PocketBook. El diccionari encara està "
+"obert; torneu-ho a provar."
+
+msgid "Czech definitions"
+msgstr "Definicions en txec"
+
+msgid "Czech dictionaries"
+msgstr "Diccionaris de txec"
+
+msgid "Czech → English"
+msgstr "Txec → anglès"
+
+msgid "Czech → Russian"
+msgstr "Txec → rus"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"S’ha instal·lat el diccionari. Obriu «Diccionari» i toqueu el nom del "
+"diccionari a dalt per triar-lo. No cal reiniciar."
+
+msgid "Done applies changes"
+msgstr "Feta aplica els canvis"
+
+msgid "Download cancelled."
+msgstr "Descàrrega cancel·lada."
+
+msgid "Download dictionary"
+msgstr "Baixa un diccionari"
+
+msgid "Downloading $1: $2 KB"
+msgstr "Baixant $1: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Els diccionaris s’instal·len tan bon punt es baixen"
+
+msgid "Empty TOC"
+msgstr "La taula de continguts és buida"
+
+msgid "English definitions"
+msgstr "Definicions en anglès"
+
+msgid "English dictionaries"
+msgstr "Diccionaris d’anglès"
+
+msgid "English → Czech"
+msgstr "Anglès → txec"
+
+msgid "English → Russian"
+msgstr "Anglès → rus"
+
+msgid "Enter a page number"
+msgstr "Introduïu el número de pàgina"
+
+msgid "Extra bold"
+msgstr "Extranegreta"
+
+msgid "Extra heavy"
+msgstr "Negreta màxima"
+
+msgid "Find text in this book"
+msgstr "Cerca text en aquest llibre"
+
+msgid "Font & text"
+msgstr "Lletra i text"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Tipus de lletra, mida, pes i espaiat"
+
+msgid "Font sample"
+msgstr "Vista prèvia del tipus de lletra"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Mostra de lletra ajustada a l’espai disponible"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Tipus de lletra, disposició de pàgina, controls i diccionaris"
+
+msgid "For other PocketBook apps too"
+msgstr "També per a altres aplicacions de PocketBook"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Descàrrega gratuïta. Connecteu-vos a Wi-Fi per instal·lar; useu-lo després "
+"fora de línia."
+
+msgid "Free downloads · use offline"
+msgstr "Baixades gratuïtes · ús fora de línia"
+
+msgid "Free · works offline"
+msgstr "Gratuït · funciona sense connexió"
+
+msgid "Get dictionaries"
+msgstr "Baixa diccionaris"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Ultranegreta"
+
+msgid "Help with reading and controls"
+msgstr "Ajuda amb la lectura i els controls"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Versió instal·lada: $1\n"
+"Versió disponible: $2\n"
+"Voleu baixar aquesta actualització? Es conservaran la configuració i l’historial de lectura. Després de la verificació podreu triar quan reiniciar."
+
+msgid "Jump to a chapter"
+msgstr "Salta a un capítol"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Conserva una còpia preparada per a la propera sessió de lectura"
+
+msgid "Later"
+msgstr "Més tard"
+
+msgid "Line spacing"
+msgstr "Espaiat de línia"
+
+msgid "Look up a word"
+msgstr "Cerca una paraula"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Marges, separació de paraules i notes al peu"
+
+msgid "Mark the current page"
+msgstr "Marca la pàgina actual"
+
+msgid "Medium"
+msgstr "Mitjana"
+
+msgid "More tools"
+msgstr "Més eines"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"No hi ha cap diccionari disponible. Toqueu el nom del diccionari de dalt i "
+"seleccioneu «Baixa diccionaris»."
+
+msgid "No book to open!"
+msgstr "No hi ha cap llibre per obrir!"
+
+msgid "No dictionaries installed."
+msgstr "No hi ha cap diccionari instal·lat."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"No hi ha actualització per a aquest model, microprogramari o canal.\n"
+"Model: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr "No hi ha prou espai lliure per a descomprimir aquest diccionari."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"No hi ha prou espai lliure. Allibereu una mica d’espai en el lector i "
+"torneu-ho a provar."
+
+msgid "Notes and highlights"
+msgstr "Notes i text ressaltat"
+
+msgid "Offline"
+msgstr "Desconnectat"
+
+msgid "Page layout"
+msgstr "Disposició de pàgina"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Pàgines, notes, llibres recents i ajuda"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook casa"
+
+msgid "PocketBook versions"
+msgstr "Versions per al PocketBook"
+
+msgid "Prepare book for faster opening"
+msgstr "Prepara el llibre per a una obertura més ràpida"
+
+msgid "Read"
+msgstr "Llegeix"
+
+msgid "Reader defaults"
+msgstr "Valors predeterminats del lector"
+
+msgid "Reader menu"
+msgstr "Menú de lectura"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"El diccionari ja es pot fer servir sense connexió. Obriu «Diccionari» i "
+"toqueu el nom del diccionari a dalt per triar-lo."
+
+msgid "Recent books"
+msgstr "Llibres recents"
+
+msgid "Rendering, document styles and cache"
+msgstr "Renderització, estils de document i memòria cau"
+
+msgid "Restart now"
+msgstr "Reinicia ara"
+
+msgid "Return to a saved place"
+msgstr "Torna a un lloc desat"
+
+msgid "Return to the device library"
+msgstr "Torna a la biblioteca del dispositiu"
+
+msgid "Review saved passages"
+msgstr "Revisa els passatges desats"
+
+msgid "Russian definitions"
+msgstr "Definicions en rus"
+
+msgid "Russian dictionaries"
+msgstr "Diccionaris de rus"
+
+msgid "Russian → Czech"
+msgstr "Rus → txec"
+
+msgid "Russian → English"
+msgstr "Rus → anglès"
+
+msgid "Save a bookmark"
+msgstr "Desa un punt"
+
+msgid "Save a passage from this page"
+msgstr "Desa un passatge d’aquesta pàgina"
+
+msgid "Save reading progress"
+msgstr "Desa el progrés de lectura"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Desa ara l’emplaçament actual i les adreces d’interès"
+
+msgid "See the current button assignments"
+msgstr "Veure les assignacions actuals dels botons"
+
+msgid "Select a word to look up first."
+msgstr "Seleccioneu una paraula a cercar primer."
+
+msgid "Selected"
+msgstr "Seleccionat"
+
+msgid "Semi-bold"
+msgstr "Seminegreta"
+
+msgid "Slightly heavier"
+msgstr "Una mica més negreta"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Canvia a un llibre obert recentment"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Toqueu el nom del diccionari de dalt i seleccioneu «Baixa diccionaris». Les "
+"baixades són gratuïtes i els diccionaris funcionen fora de línia."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "El navegador PocketBook no està disponible en aquest dispositiu."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "L’arxiu ha de contenir un diccionari StarDict complet."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "L’arxiu del diccionari conté un nom de fitxer no segur."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "L’arxiu del diccionari conté noms de fitxer conflictius."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "L’arxiu del diccionari està incomplet o no s’ha pogut desar."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr ""
+"No s’ha pogut verificar la baixada del diccionari. Torneu-ho a provar."
+
+msgid "The dictionary download is larger than expected."
+msgstr "La baixada del diccionari és més gran del que s’esperava."
+
+msgid "The downloaded file could not be checked."
+msgstr "No s’ha pogut comprovar el fitxer baixat."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "El paquet descarregat és per a una versió diferent o està incomplet."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr ""
+"El paquet descarregat no és compatible amb aquest lector i microprogramari."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr ""
+"La petició de xarxa ha fallat. Comproveu la connexió i torneu-ho a provar."
+
+msgid "The server response exceeds the permitted size."
+msgstr "La resposta del servidor excedeix la mida permesa."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "El diccionari descomprimit és massa gran per a aquest lector."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "L’arxiu d’actualització no és vàlid o conté camins insegurs."
+
+msgid "The update server returned HTTP "
+msgstr "El servidor d'actualització ha retornat HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"El servidor d’actualització ha retornat informació de versió no vàlida o cap"
+" actualització compatible per a aquest lector. Torneu-ho a provar més tard."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr ""
+"Aquest diccionari StarDict està incomplet o usa un format no acceptat."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Aquesta descàrrega StarDict no és un arxiu ZIP implementat."
+
+msgid "This book"
+msgstr "Aquest llibre"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr ""
+"Aquest diccionari ja està instal·lat. El fitxer existent s’ha mantingut."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr ""
+"Aquest diccionari ja està instal·lat. Els fitxers existents s’han mantingut."
+
+msgid "Ukrainian definitions"
+msgstr "Definicions en ucraïnès"
+
+msgid "Ukrainian dictionaries"
+msgstr "Diccionaris d’ucraïnès"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Model desconegut o API de microprogramari no acceptada. Vegeu la guia "
+"inclosa."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "S’ha cancel·lat l’actualització. La versió instal·lada no ha canviat."
+
+msgid "User manual"
+msgstr "Manual d’usuari"
+
+msgid "Verifying and preparing the update..."
+msgstr "S’està verificant i preparant l’actualització..."
+
+msgid "Version"
+msgstr "Versió"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"La versió $1 s’ha verificat i està a punt per instal·lar-se.\n"
+"Trieu «Reinicia ara» per instal·lar-la ara o «Més tard» per fer-ho quan es torni a iniciar el CoolReader."
+
+msgid "Version and software updates"
+msgstr "Versió i actualitzacions de programari"
+
+msgid "Web lookup"
+msgstr "Cerca a la web"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "No s’ha trobat la paraula."
+
+msgid "You have the latest version ($1)."
+msgstr "Teniu la versió més recent ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Separació automàtica de paraules]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Utilitzeu només guionet suaus]"
+
+msgid "Interface language"
+msgstr "Idioma de la interfície"
+
+msgid "Device language"
+msgstr "Idioma del dispositiu"
+
+msgid "Could not change the interface language."
+msgstr "No s’ha pogut canviar l’idioma de la interfície."
 
 #, fuzzy
 #~ msgid "Remove bookmark"

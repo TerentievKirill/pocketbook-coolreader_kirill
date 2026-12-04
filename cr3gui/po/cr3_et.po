@@ -364,6 +364,8 @@ msgid ""
 "Short press $1 - go to bookmark,\n"
 "$2 - switch to SET mode"
 msgstr ""
+"Lühike vajutage $1 - minna järjehoidja,\n"
+"$2 - lülitage SET režiimi"
 
 #: ../src/bmkdlg.cpp:73
 msgid ""
@@ -602,11 +604,11 @@ msgstr "Lähtejoon"
 
 #: ../src/settings.cpp:930
 msgid "Subscript"
-msgstr "Allkiri"
+msgstr "Alaindeks"
 
 #: ../src/settings.cpp:931
 msgid "Superscript"
-msgstr "Ülakiri"
+msgstr "Ülaindeks"
 
 #: ../src/settings.cpp:937 ../src/settings.cpp:945
 msgid "Black"
@@ -870,71 +872,71 @@ msgstr "Ära kasuta kiiruuendusi"
 
 #: ../src/settings.cpp:1299
 msgid "Full updates every 2 pages"
-msgstr "Täielik uuendamine iga 2 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 2 lehekülje järel"
 
 #: ../src/settings.cpp:1300
 msgid "Full updates every 3 pages"
-msgstr "Täielik uuendamine iga 3 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 3 lehekülje järel"
 
 #: ../src/settings.cpp:1301
 msgid "Full updates every 4 pages"
-msgstr "Täielik uuendamine iga 4 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 4 lehekülje järel"
 
 #: ../src/settings.cpp:1302
 msgid "Full updates every 5 pages"
-msgstr "Täielik uuendamine iga 5 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 5 lehekülje järel"
 
 #: ../src/settings.cpp:1303
 msgid "Full updates every 6 pages"
-msgstr "Täielik uuendamine iga 6 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 6 lehekülje järel"
 
 #: ../src/settings.cpp:1304
 msgid "Full updates every 7 pages"
-msgstr "Täielik uuendamine iga 7 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 7 lehekülje järel"
 
 #: ../src/settings.cpp:1305
 msgid "Full updates every 8 pages"
-msgstr "Täielik uuendamine iga 8 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 8 lehekülje järel"
 
 #: ../src/settings.cpp:1306
 msgid "Full updates every 9 pages"
-msgstr "Täielik uuendamine iga 9 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 9 lehekülje järel"
 
 #: ../src/settings.cpp:1307
 msgid "Full updates every 10 pages"
-msgstr "Täielik uuendamine iga 10 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 10 lehekülje järel"
 
 #: ../src/settings.cpp:1308
 msgid "Full updates every 14 pages"
-msgstr "Täielik uuendamine iga 14 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 14 lehekülje järel"
 
 #: ../src/settings.cpp:1309
 msgid "Full updates every 20 pages"
-msgstr "Täielik uuendamine iga 20 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 20 lehekülje järel"
 
 #: ../src/settings.cpp:1310
 msgid "Full updates every 25 pages"
-msgstr "Täielik uuendamine iga 25 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 25 lehekülje järel"
 
 #: ../src/settings.cpp:1311
 msgid "Full updates every 30 pages"
-msgstr "Täielik uuendamine iga 30 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 30 lehekülje järel"
 
 #: ../src/settings.cpp:1312
 msgid "Full updates every 35 pages"
-msgstr "Täielik uuendamine iga 35 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 35 lehekülje järel"
 
 #: ../src/settings.cpp:1313
 msgid "Full updates every 40 pages"
-msgstr "Täielik uuendamine iga 40 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 40 lehekülje järel"
 
 #: ../src/settings.cpp:1314
 msgid "Full updates every 45 pages"
-msgstr "Täielik uuendamine iga 45 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 45 lehekülje järel"
 
 #: ../src/settings.cpp:1315
 msgid "Full updates every 50 pages"
-msgstr "Täielik uuendamine iga 50 lehekülje järel"
+msgstr "Ekraani täielik värskendus iga 50 lehekülje järel"
 
 #: ../src/settings.cpp:1320
 msgid "Turbo mode disabled"
@@ -1086,7 +1088,7 @@ msgstr "Integeri skaala"
 
 #: ../src/settings.cpp:1395
 msgid "Arbitrary scale"
-msgstr ""
+msgstr "Meelevaldne skaala"
 
 #: ../src/settings.cpp:1401
 msgid "*1"
@@ -1191,7 +1193,7 @@ msgstr "Fondimähkimine"
 
 #: ../src/settings.cpp:1568
 msgid "Tracking"
-msgstr "Jälgimine"
+msgstr "Tähevahe"
 
 #: ../src/settings.cpp:1570
 msgid "Font Gamma"
@@ -1199,11 +1201,11 @@ msgstr "Fondigamma"
 
 #: ../src/settings.cpp:1572
 msgid "Document embedded fonts"
-msgstr ""
+msgstr "Dokumendi manustatud fondid"
 
 #: ../src/settings.cpp:1575
 msgid "Fallback font face"
-msgstr ""
+msgstr "Varufont"
 
 #: ../src/settings.cpp:1581
 msgid "Formatting settings"
@@ -1211,7 +1213,7 @@ msgstr "Vormindusseaded"
 
 #: ../src/settings.cpp:1593
 msgid "[No Hyphenation]"
-msgstr ""
+msgstr "[Talendid puuduvad]"
 
 #: ../src/settings.cpp:1594
 msgid "[Algorythmic Hyphenation]"
@@ -1235,7 +1237,7 @@ msgstr "Ruumisuurendusprotsent"
 
 #: ../src/settings.cpp:1619
 msgid "Floating punctuation"
-msgstr ""
+msgstr "Ujuv kirjavahemärk"
 
 #: ../src/settings.cpp:1625
 msgid "Image scaling"
@@ -1243,19 +1245,19 @@ msgstr "Pildiskaleerimine"
 
 #: ../src/settings.cpp:1630
 msgid "Block image scaling mode"
-msgstr ""
+msgstr "Blokeeri pildi skaleerimisrežiim"
 
 #: ../src/settings.cpp:1633
 msgid "Block image max zoom"
-msgstr ""
+msgstr "Blokeeri pilt max zoom"
 
 #: ../src/settings.cpp:1636
 msgid "Inline image scaling mode"
-msgstr ""
+msgstr "Sisseehitatud pildi skaleerimise režiim"
 
 #: ../src/settings.cpp:1639
 msgid "Inline image max zoom"
-msgstr ""
+msgstr "Inline pilt max zoom"
 
 #: ../src/settings.cpp:1648
 msgid "Page settings"
@@ -1307,7 +1309,7 @@ msgstr "Näita leheküljenumbrit"
 
 #: ../src/settings.cpp:1695
 msgid "Show chapter marks"
-msgstr ""
+msgstr "Kuva peatükimärgid"
 
 #: ../src/settings.cpp:1704
 msgid "Page margins"
@@ -1355,7 +1357,7 @@ msgstr "Tõsta järjehoidjad esile"
 
 #: ../src/settings.cpp:1747
 msgid "Display update mode"
-msgstr "Ekraani uuendusrežiim"
+msgstr "Ekraani värskendamise režiim"
 
 #: ../src/settings.cpp:1755
 msgid "Standby"
@@ -1395,7 +1397,7 @@ msgstr "Lehepööramisnurk"
 
 #: ../src/settings.cpp:1828
 msgid "Tap action"
-msgstr "Puudutuse tagajärg"
+msgstr "Toiming puudutamisel"
 
 #: ../src/settings.cpp:1830
 msgid "Long tap action"
@@ -1525,15 +1527,15 @@ msgstr "Paremale"
 
 #: ../src/viewdlg.cpp:499
 msgid "Side Up"
-msgstr ""
+msgstr "Külg üles"
 
 #: ../src/viewdlg.cpp:501
 msgid "Side Down"
-msgstr ""
+msgstr "Tagakülg alla"
 
 #: ../src/viewdlg.cpp:503
 msgid "Side Press"
-msgstr ""
+msgstr "Külgmine press"
 
 #: ../src/viewdlg.cpp:505
 msgid "Menu"
@@ -1553,11 +1555,11 @@ msgstr "Esimesele lehele"
 
 #: ../src/viewdlg.cpp:527
 msgid "Back by page"
-msgstr ""
+msgstr "Mine ühe lehekülje võrra tagasi"
 
 #: ../src/viewdlg.cpp:529
 msgid "Forward by page"
-msgstr ""
+msgstr "Liikumine ühe lehekülje võrra edasi"
 
 #: ../src/viewdlg.cpp:530
 msgid "Forward in move history"
@@ -1725,7 +1727,7 @@ msgstr "Näita klahvivastavust"
 
 #: ../src/viewdlg.cpp:581
 msgid "Go to percent..."
-msgstr ""
+msgstr "Minge raamatu protsendi juurde…"
 
 #: ../src/viewdlg.cpp:586
 msgid "Front light"
@@ -1741,7 +1743,7 @@ msgstr "Täisekraaniuuendus"
 
 #: ../src/viewdlg.cpp:589
 msgid "Toggle status bar"
-msgstr ""
+msgstr "Olekuriba kuvamine või peitmine"
 
 #: ../src/viewdlg.cpp:592
 msgid "Enter standby mode"
@@ -1891,7 +1893,7 @@ msgstr "Vahemälu tühjendatud."
 
 #: ../src/cr3pocketbook.cpp:2537
 msgid "Unable to list the directory contents!"
-msgstr ""
+msgstr "Kataloogi sisu ei saa loetleda!"
 
 #: ../src/cr3pocketbook.cpp:2543
 msgid "Unable to clear cache!"
@@ -1928,3 +1930,774 @@ msgstr "Kohandatud süsteemiteema jõustatud. CR3 teeb nüüd restardi."
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
 msgstr "Vaikimisi süsteemiteema taastatud. CR3 teeb nüüd restardi."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Kõik toetatud vormingud"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Vali, millised vormingud avatakse CoolReaderis"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "CoolReader on juba valitud vormingute vaikimisi lugemisrakendus."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "CoolReader määrati valitud vormingute vaikimisi lugemisrakenduseks."
+
+msgid "Could not save file associations."
+msgstr "Failiseoseid ei õnnestunud salvestada."
+
+msgid "Default reader"
+msgstr "Vaikimisi lugemisrakendus"
+
+msgid "Dictionary toolbar"
+msgstr "Sõnastiku tööriistariba"
+
+msgid "Download $1"
+msgstr "Laadi alla $1"
+
+msgid "Edit word"
+msgstr "Muuda sõna"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket ja Palm"
+
+msgid "Office documents"
+msgstr "Kontoridokumendid"
+
+msgid "Plain text"
+msgstr "Lihttekst"
+
+msgid "Suggested for this book"
+msgstr "Selle raamatu jaoks soovitatud"
+
+msgid "Try $1"
+msgstr "Proovi $1"
+
+msgid "Web and help"
+msgstr "Veeb ja abi"
+
+msgid "French dictionaries"
+msgstr "Prantsuse sõnastikud"
+
+msgid "German dictionaries"
+msgstr "Saksa sõnastikud"
+
+msgid "Polish dictionaries"
+msgstr "Poola sõnastikud"
+
+msgid "Spanish dictionaries"
+msgstr "Hispaania sõnastikud"
+
+msgid "French definitions"
+msgstr "Prantsuskeelsed seletused"
+
+msgid "German definitions"
+msgstr "Saksakeelsed seletused"
+
+msgid "Polish definitions"
+msgstr "Poolakeelsed seletused"
+
+msgid "Spanish definitions"
+msgstr "Hispaaniakeelsed seletused"
+
+msgid "English → French"
+msgstr "Inglise → prantsuse"
+
+msgid "English → German"
+msgstr "Inglise → saksa"
+
+msgid "English → Polish"
+msgstr "Inglise → poola"
+
+msgid "English → Spanish"
+msgstr "Inglise → hispaania"
+
+msgid "French → English"
+msgstr "Prantsuse → inglise"
+
+msgid "German → English"
+msgstr "Saksa → inglise"
+
+msgid "Polish → English"
+msgstr "Poola → inglise"
+
+msgid "Spanish → English"
+msgstr "Hispaania → inglise"
+
+msgid "Refresh, orientation and status line"
+msgstr "Ekraani värskendamine, suund ja olekuriba"
+
+msgid "Show frontlight brightness"
+msgstr "Kuva esivalgustuse heledus"
+
+msgid "Show frontlight icon"
+msgstr "Kuva esivalgustuse ikoon"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Kuva esivalgustuse värvitemperatuur (%)"
+
+msgid "Screen & sleep"
+msgstr "Ekraan ja unerežiim"
+
+msgid "Back"
+msgstr "Tagasi"
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "Close"
+msgstr "Sulge"
+
+msgid "Dictionaries"
+msgstr "Sõnastikud"
+
+msgid "Download"
+msgstr "Laadi alla"
+
+msgid "Entries"
+msgstr "Märksõnad"
+
+msgid "Installed"
+msgstr "Paigaldatud"
+
+msgid "Pick word"
+msgstr "Vali sõna"
+
+msgid ""
+"\n"
+"Firmware: "
+msgstr ""
+"\n"
+"Püsivara: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"Paigaldatud versioon ei muutunud."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Sõnastiku fail on selle lugeja jaoks liiga suur."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr ""
+"Selle failinimega sõnastik on juba olemas. Olemasolev fail jäeti alles."
+
+msgid "About & updates"
+msgstr "Rakenduse teave ja värskendused"
+
+msgid "About CoolReader"
+msgstr "Umbes CoolReader"
+
+msgid "Additional reader action"
+msgstr "Täiendav lugemisrakenduse toiming"
+
+msgid "Advanced"
+msgstr "Täpsem"
+
+msgid "An insecure update URL was rejected."
+msgstr "Ebakindel värskenduse URL lükati tagasi."
+
+msgid "Book and application information"
+msgstr "Raamatu- ja taotlusinfo"
+
+msgid "Button shortcuts"
+msgstr "Nupu otseteed"
+
+msgid "Buttons, taps and gestures"
+msgstr "Nupud, puudutused ja žestid"
+
+msgid "Cancel"
+msgstr "Tühista"
+
+msgid "Changes apply on Done"
+msgstr "Muudatused jõustuvad järgmisel päeval"
+
+msgid "Check for updates"
+msgstr "Kontrolli värskendusi"
+
+msgid "Check for updates automatically"
+msgstr "Kontrolli värskendusi automaatselt"
+
+msgid "Checking and installing..."
+msgstr "Kontrollimine ja paigaldamine..."
+
+msgid "Checking for updates..."
+msgstr "Uuenduste otsimine..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"Kontrollsumma ei vasta. Allalaadimine võib olla rikutud. Palun proovi "
+"uuesti."
+
+msgid "Choose an action"
+msgstr "Toimingu valimine"
+
+msgid "Choose dictionary"
+msgstr "Vali sõnastik"
+
+msgid "Connecting to the download server..."
+msgstr "Ühenduse loomine allalaadimisserveriga..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader OTA Värskendus"
+
+msgid "Could not check for updates."
+msgstr "Värskenduste otsimine nurjus."
+
+msgid "Could not check for updates.\n"
+msgstr "Värskenduste otsimine nurjus.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Lõpetamata allalaadimise tühjendamine nurjus. Kontrollige lugeja mäluruumi."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Turvalist allalaadimist ei õnnestunud lõpule viia. Kontrollige oma ühendust "
+"ja proovige uuesti."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Vahefailide loomine nurjus. Kontrollige vaba salvestusruumi ja USB-"
+"salvestusruumi juurdepääsu."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr "Vahekaustade loomine nurjus. Kontrolli vaba mäluruumi."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr "Sõnastiku kausta ei õnnestunud luua. Kontrolli lugeja mäluruumi."
+
+msgid "Could not download the dictionary."
+msgstr "Sõnastiku allalaadimine nurjus."
+
+msgid "Could not download the update."
+msgstr "Värskendust ei saa alla laadida."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Sõnastiku installimist ei õnnestunud lõpetada."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Sõnastiku installimist ei õnnestunud lõpule viia. Kontrollige lugeja "
+"mäluruumi ja proovige uuesti."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Sõnastikufailide salvestamine nurjus."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"Allalaadimise salvestamist ei õnnestunud lõpule viia. Kontrollige vaba "
+"salvestusruumi."
+
+msgid "Could not initialize the network connection."
+msgstr "Võrguühendust ei õnnestunud algatada."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Sõnastikukausta ei saa ette valmistada."
+
+msgid "Could not read the downloaded package."
+msgstr "Allalaaditud paketti ei õnnestunud lugeda."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr "Sõnastikufailide salvestamine nurjus. Kontrolli lugeja mäluruumi."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"Lugemisasendit ja järjehoidjaid ei õnnestunud salvestada. Muudatused võivad "
+"kaduda."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Sätted ei õnnestunud salvestada. Muudatused võivad kaduda, kui CoolReader "
+"sulgub."
+
+msgid "Could not save staging files. Check free storage."
+msgstr "Vahefaile ei õnnestunud salvestada. Kontrollige vaba mäluruumi."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"Allalaadimist ei saanud salvestada. Kontrollige vaba mäluruumi ja "
+"juurdepääsu mäluruumile."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Paigaldamiseks ettevalmistatud värskendust ei õnnestunud salvestada. Kontrolli vaba salvestusruumi.\n"
+"Paigaldatud versioon ei muutunud."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr "Taaskäivitamist ei saa ajastada. Taaskäivitage CoolReader käsitsi."
+
+msgid "Could not start the download.\n"
+msgstr "Allalaadimist ei saa alustada.\n"
+
+msgid "Could not start the network connection."
+msgstr "Võrguühendust ei saa käivitada."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Värskendust ei saanud lahti pakkida ega salvestada. Kontrollige vaba "
+"mäluruumi ja proovige uuesti alla laadida."
+
+msgid "Could not unpack the dictionary."
+msgstr "Sõnastiku lahtipakkimine nurjus."
+
+msgid "Could not write staging files. Check free storage."
+msgstr "Üleminekufailide kirjutamine nurjus. Kontrolli vaba mäluruumi."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Ühenduse loomine numbriga Wi-Fi nurjus. Kontrollige kaardilugeja "
+"võrgusätteid ja proovige uuesti."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"Ühendust numbriga Wi-Fi ei saadud luua. Sõnastik on endiselt võrguühenduseta"
+" kasutatav."
+
+msgid "Couldn't find the browser binary @"
+msgstr "Brauser ei leidnud käivitusfaili aadressil @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "Ei leidnud esitule käivitatavat faili aadressil @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "Võrgu käivitusfaili aadressil @ ei leitud"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"Ma ei suutnud avada brauseri PocketBook. teie sõnavara on veel avatud; palun"
+" proovige uuesti."
+
+msgid "Czech definitions"
+msgstr "Tšehhikeelsed seletused"
+
+msgid "Czech dictionaries"
+msgstr "Tšehhi sõnastikud"
+
+msgid "Czech → English"
+msgstr "Tšehhi → inglise"
+
+msgid "Czech → Russian"
+msgstr "Tšehhi → vene"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Sõnastik on paigaldatud. Ava „Sõnastik“ ja puuduta ülal sõnastiku nime, et "
+"see valida. Taaskäivitamist pole vaja."
+
+msgid "Done applies changes"
+msgstr "Valmis rakendab muudatused"
+
+msgid "Download cancelled."
+msgstr "Allalaadimine tühistatud."
+
+msgid "Download dictionary"
+msgstr "Laadi sõnastik alla"
+
+msgid "Downloading $1: $2 KB"
+msgstr "Allalaadimine $1: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Sõnastikud paigaldatakse kohe pärast allalaadimist"
+
+msgid "Empty TOC"
+msgstr "Sisukord on tühi"
+
+msgid "English definitions"
+msgstr "Ingliskeelsed seletused"
+
+msgid "English dictionaries"
+msgstr "Inglise sõnastikud"
+
+msgid "English → Czech"
+msgstr "Inglise → tšehhi"
+
+msgid "English → Russian"
+msgstr "Inglise → vene"
+
+msgid "Enter a page number"
+msgstr "Sisestage lehekülje number"
+
+msgid "Extra bold"
+msgstr "Eriti paks"
+
+msgid "Extra heavy"
+msgstr "Kõige paksem"
+
+msgid "Find text in this book"
+msgstr "Teksti otsimine selles raamatus"
+
+msgid "Font & text"
+msgstr "Font ja tekst"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Font, suurus, paksus ja vahed"
+
+msgid "Font sample"
+msgstr "Fontide eelvaade"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Fondi näidis (mahutavaks skaleeritud)"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Font, lehekülje paigutus, juhtelemendid ja sõnastikud"
+
+msgid "For other PocketBook apps too"
+msgstr "Teiste PocketBook rakenduste jaoks ka"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Tasuta allalaadimine. Ühendu paigaldamiseks Wi-Fi-võrguga. Pärast seda saab "
+"sõnastikku kasutada ka võrguühenduseta."
+
+msgid "Free downloads · use offline"
+msgstr "Tasuta allalaadimised · offline kasutamine"
+
+msgid "Free · works offline"
+msgstr "Tasuta · töötab offline"
+
+msgid "Get dictionaries"
+msgstr "Laadi sõnastikke alla"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Ülipaks"
+
+msgid "Help with reading and controls"
+msgstr "Abi lugemise ja juhtelementidega"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Paigaldatud versioon: $1\n"
+"Saadaval versioon: $2\n"
+"Kas laadida värskendus alla? Sätted ja lugemisajalugu jäävad alles. Pärast kontrollimist saad valida, millal CoolReader taaskäivitada."
+
+msgid "Jump to a chapter"
+msgstr "Hüppa peatükki"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Säilita ettevalmistatud koopia järgmiseks lugemiskorraks"
+
+msgid "Later"
+msgstr "Hiljem"
+
+msgid "Line spacing"
+msgstr "Reavahe"
+
+msgid "Look up a word"
+msgstr "Sõna otsimine"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Veerised, silbivahetus ja allmärkused"
+
+msgid "Mark the current page"
+msgstr "Praeguse lehe märkimine"
+
+msgid "Medium"
+msgstr "Keskmise paksusega"
+
+msgid "More tools"
+msgstr "Veel tööriistu"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Ükski sõnastik pole saadaval. Puuduta ülal sõnastiku nime ja vali „Laadi "
+"sõnastikke alla“."
+
+msgid "No book to open!"
+msgstr "Ei raamatut avada!"
+
+msgid "No dictionaries installed."
+msgstr "Ühtegi sõnastikku pole paigaldatud."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Selle mudeli, püsivara või kanali värskendust pole.\n"
+"Mudel: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr "Sõnastiku lahtipakkimiseks pole piisavalt vaba mäluruumi."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Vaba salvestusruumi ei ole piisavalt. Vabastage lugejas ruumi ja proovige "
+"uuesti."
+
+msgid "Notes and highlights"
+msgstr "Märkused ja esiletõstmised"
+
+msgid "Offline"
+msgstr "Ühenduseta"
+
+msgid "Page layout"
+msgstr "Lehekülje paigutus"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Lehed, märkmed, viimased raamatud ja abi"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook kodu"
+
+msgid "PocketBook versions"
+msgstr "Versioonid seadmele PocketBook"
+
+msgid "Prepare book for faster opening"
+msgstr "Raamatu ettevalmistamine kiiremaks avamiseks"
+
+msgid "Read"
+msgstr "Loe"
+
+msgid "Reader defaults"
+msgstr "Lugemisrakenduse vaikeseaded"
+
+msgid "Reader menu"
+msgstr "Lugemismenüü"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Sõnastik on võrguühenduseta kasutamiseks valmis. Ava „Sõnastik“ ja puuduta "
+"ülal sõnastiku nime, et see valida."
+
+msgid "Recent books"
+msgstr "Viimased raamatud"
+
+msgid "Rendering, document styles and cache"
+msgstr "Renderdamine, dokumendilaadid ja vahemälu"
+
+msgid "Restart now"
+msgstr "Taaskäivita kohe"
+
+msgid "Return to a saved place"
+msgstr "Salvestatud kohta naasmine"
+
+msgid "Return to the device library"
+msgstr "Tagasi seadme raamatukogu"
+
+msgid "Review saved passages"
+msgstr "Salvestatud lõikude läbivaatamine"
+
+msgid "Russian definitions"
+msgstr "Venekeelsed seletused"
+
+msgid "Russian dictionaries"
+msgstr "Vene sõnastikud"
+
+msgid "Russian → Czech"
+msgstr "Vene → tšehhi"
+
+msgid "Russian → English"
+msgstr "Vene → inglise"
+
+msgid "Save a bookmark"
+msgstr "Järjehoidja salvestamine"
+
+msgid "Save a passage from this page"
+msgstr "Salvesta selle lehekülje lõik"
+
+msgid "Save reading progress"
+msgstr "Salvesta lugemisjärg"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Salvesta praegune asukoht ja järjehoidjad kohe"
+
+msgid "See the current button assignments"
+msgstr "Praeguste nuppude määramiste vaatamine"
+
+msgid "Select a word to look up first."
+msgstr "Valige sõna, mida kõigepealt otsida."
+
+msgid "Selected"
+msgstr "Valitud"
+
+msgid "Semi-bold"
+msgstr "Poolpaks"
+
+msgid "Slightly heavier"
+msgstr "Veidi paksem"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Lülitumine hiljuti avatud raamatule"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Puuduta ülal sõnastiku nime ja vali „Laadi sõnastikke alla“. Allalaadimine "
+"on tasuta ja sõnastikud töötavad võrguühenduseta."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "Brauser PocketBook ei ole selles seadmes saadaval."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "Arhiiv peab sisaldama ühte täielikku StarDict sõnastikku."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "Sõnastiku arhiiv sisaldab ohtlikku failinime."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "Sõnastiku arhiiv sisaldab vastuolulisi failinimesid."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "Sõnastiku arhiiv on puudulik või seda ei õnnestunud salvestada."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr "Sõnastiku allalaadimist ei õnnestunud kinnitada. Palun proovi uuesti."
+
+msgid "The dictionary download is larger than expected."
+msgstr "Sõnastiku allalaadimine on oodatust suurem."
+
+msgid "The downloaded file could not be checked."
+msgstr "Allalaaditud faili ei õnnestunud kontrollida."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "Allalaaditud pakett on teistsuguse versiooni jaoks või pole täielik."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr "Allalaaditud pakett ei ühildu selle lugeja ja püsivara."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr "Võrgutaotlus nurjus. Kontrollige ühendust ja proovige uuesti."
+
+msgid "The server response exceeds the permitted size."
+msgstr "Serveri vastus ületab lubatud suuruse."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "Lahtipakitud sõnastik on selle lugeja jaoks liiga suur."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "Värskendusarhiiv on kehtetu või sisaldab ohtlikke teid."
+
+msgid "The update server returned HTTP "
+msgstr "Värskendusserver tagastas HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"Värskendusserver tagastas selle lugeja jaoks kehtetu väljalaseteabe või "
+"ühilduva värskenduse puudumise. Palun proovige hiljem uuesti."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr "See StarDict sõnastik on puudulik või kasutab toetamata vormingut."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "See StarDict allalaadimine ei ole toetatud ZIP arhiiv."
+
+msgid "This book"
+msgstr "See raamat"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr "See sõnastik on juba paigaldatud. Olemasolev fail jäeti alles."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr "See sõnastik on juba paigaldatud. Olemasolevad failid jäeti alles."
+
+msgid "Ukrainian definitions"
+msgstr "Ukrainakeelsed seletused"
+
+msgid "Ukrainian dictionaries"
+msgstr "Ukraina sõnastikud"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Tundmatu mudel või toetamata püsivara API. Vaata kaasasolevat juhendit."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "Värskendus tühistati. Paigaldatud versioon ei muutunud."
+
+msgid "User manual"
+msgstr "Kasutusjuhend"
+
+msgid "Verifying and preparing the update..."
+msgstr "Värskenduse kontrollimine ja ettevalmistamine..."
+
+msgid "Version"
+msgstr "Versioon"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"Versioon $1 on kontrollitud ja paigaldamiseks valmis.\n"
+"Vali kohe paigaldamiseks „Taaskäivita kohe“ või järgmise CoolReaderi käivituse ajal paigaldamiseks „Hiljem“."
+
+msgid "Version and software updates"
+msgstr "Versiooni- ja tarkvarauuendused"
+
+msgid "Web lookup"
+msgstr "Otsi veebist"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Sõna ei leitud."
+
+msgid "You have the latest version ($1)."
+msgstr "Teil on uusim versioon ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Automaatne sõna silbivahetus]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Kasuta ainult pehmeid sidekriipse]"
+
+msgid "Interface language"
+msgstr "Kasutajaliidese keel"
+
+msgid "Device language"
+msgstr "Seadme keel"
+
+msgid "Could not change the interface language."
+msgstr "Kasutajaliidese keelt ei õnnestunud muuta."

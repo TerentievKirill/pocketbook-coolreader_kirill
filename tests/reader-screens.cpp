@@ -1,6 +1,9 @@
 #include "../cr3gui/src/mainwnd.h"
 #include "../cr3gui/src/bmkdlg.h"
 #include "../cr3gui/src/recentdlg.h"
+#include "../cr3gui/src/selnavig.h"
+#include "../cr3gui/src/numedit.h"
+#include "../cr3gui/src/scrkbd.h"
 #include "cri18n.h"
 #include "testutil.h"
 #include <inkview.h>
@@ -25,6 +28,139 @@ static void preview(Screen &screen,const std::string &path) {
     for(int y=0;y<b->GetHeight();++y) for(int x=0;x<b->GetWidth();++x) fputc(b->GetPixel(x,y),f);
     fclose(f);
 }
+
+static void tap(CRGUIWindowManager &wm, int x, int y) {
+    CHECK(wm.onTouch(x, y, CRTOUCH_DOWN));
+    wm.processPostedEvents();
+    CHECK(wm.onTouch(x, y, CRTOUCH_UP));
+    wm.processPostedEvents();
+}
+
+static void checkModalInputs(CRGUIWindowManager &wm, V3DocViewWin *reader) {
+    const int page = reader->getDocView()->getCurPage();
+    auto *number = new CRNumberEditDialog(&wm, lString32("Go to percent"), lString32(),
+                                          MCMD_GO_PERCENT_APPLY, 0, 100);
+    wm.activateWindow(number);
+    tap(wm, 4, 4);
+    CHECK(wm.getTopVisibleWindow() == number);
+    CHECK(number->onCommand(MCMD_OK, 0));
+    wm.processPostedEvents();
+    CHECK(wm.getTopVisibleWindow() == reader && reader->getDocView()->getCurPage() == page);
+
+    lString32 buffer;
+    lvRect rect = wm.getScreen()->getRect();
+    rect.top = rect.height() / 2;
+    auto *keyboard = new CRScreenKeyboard(&wm, MCMD_SEARCH_FINDFIRST, lString32("Search"), buffer, rect);
+    wm.activateWindow(keyboard);
+    tap(wm, 4, 4);
+    CHECK(wm.getTopVisibleWindow() == keyboard && buffer.empty());
+    CHECK(keyboard->onCommand(MCMD_CANCEL, 0));
+    CHECK(wm.getTopVisibleWindow() == reader);
+}
+
+class ContextMenuProbe : public CRFullScreenMenu {
+public:
+    ContextMenuProbe(CRGUIWindowManager *wm, lvRect &rect)
+        : CRFullScreenMenu(wm, 0, lString32("Context menu"), 4, rect) {}
+    bool onCommand(int command, int) override {
+        CHECK(command == MCMD_OK);
+        closeMenu(0);
+        return true;
+    }
+};
+
+class TouchClosingWindow : public CRGUIWindowBase {
+public:
+    explicit TouchClosingWindow(CRGUIWindowManager *wm) : CRGUIWindowBase(wm) {}
+    void draw() override {}
+    bool onTouch(int, int, CRGUITouchEventType) override {
+        _wm->closeWindow(this);
+        return true;
+    }
+};
+
+class TouchOpeningWindow : public CRGUIWindowBase {
+public:
+    CRGUIWindow *opened = nullptr;
+    explicit TouchOpeningWindow(CRGUIWindowManager *wm) : CRGUIWindowBase(wm) {}
+    void draw() override {}
+    bool onTouch(int x, int y, CRGUITouchEventType) override {
+        if (!_rect.isPointInside(lvPoint(x, y)))
+            return false;
+        opened = new TouchClosingWindow(_wm);
+        _wm->activateWindow(opened);
+        return true;
+    }
+};
+
+static void checkDismissal(CRGUIWindowManager &wm, V3DocViewWin *reader) {
+    lvRect rect = wm.getScreen()->getRect();
+    auto *menu = new ContextMenuProbe(&wm, rect);
+    CHECK(menu->getCommandKeyName(MCMD_OK).empty());
+    CHECK(!menu->getItemNumberKeysName().empty());
+    wm.activateWindow(menu);
+    menu->handleContextMenu(-1);
+    CHECK(wm.getTopVisibleWindow() == menu);
+    menu->handleContextMenu(MCMD_OK);
+    CHECK(wm.getTopVisibleWindow() == reader);
+
+    auto *closing = new TouchClosingWindow(&wm);
+    wm.activateWindow(closing);
+    CHECK(wm.onTouch(4, 4, CRTOUCH_UP));
+    CHECK(wm.getTopVisibleWindow() == reader);
+
+    auto *opener = new TouchOpeningWindow(&wm);
+    auto *overlay = new TouchOpeningWindow(&wm);
+    overlay->setRect(lvRect(10, 10, 20, 20));
+    wm.activateWindow(opener);
+    wm.activateWindow(overlay);
+    // The tap misses the overlay. The lower window's new dialog should keep focus.
+    CHECK(wm.onTouch(4, 4, CRTOUCH_UP));
+    CHECK(opener->opened && wm.getTopVisibleWindow() == opener->opened);
+    wm.closeWindow(opener->opened);
+    wm.closeWindow(overlay);
+    wm.closeWindow(opener);
+}
+
+static void checkSearchNavigation(CRGUIWindowManager &wm, Screen &screen, V3DocViewWin *reader) {
+    wm.update(true, true);
+    const lString32 query(U"Reader screen test");
+    int first = reader->findPagesText(query, 0, 1);
+    CHECK(first >= 0);
+    auto *search = new CRSelNavigationDialog(&wm, reader, query);
+    wm.activateWindow(search);
+    wm.update(true, true);
+    lvRect bar = search->getRect();
+    CHECK(!bar.isEmpty() && bar.bottom == screen.getHeight());
+    auto canvas = screen.getCanvas();
+    auto frame = canvas->GetPixel(4, bar.top + 4);
+    CHECK(frame != canvas->GetPixel(0, bar.top));
+
+    reader->setDirty();
+    wm.update(false, true);
+    CHECK(canvas->GetPixel(4, bar.top + 4) == frame);
+    tap(wm, screen.getWidth() / 2, bar.top - 1);
+    CHECK(wm.getTopVisibleWindow() == search && reader->getDocView()->getCurPage() == first);
+
+    int y = bar.top + bar.height() / 2;
+    tap(wm, bar.right - bar.width() / 6, y);
+    CHECK(wm.getTopVisibleWindow() == search && reader->getDocView()->getCurPage() > first);
+    tap(wm, bar.left + bar.width() / 6, y);
+    CHECK(wm.getTopVisibleWindow() == search && reader->getDocView()->getCurPage() == first);
+
+    int portraitWidth = screen.getWidth();
+    int portraitHeight = screen.getHeight();
+    wm.reconfigure(portraitHeight, portraitWidth, CR_ROTATE_ANGLE_90);
+    wm.processPostedEvents();
+    bar = search->getRect();
+    CHECK(bar.width() == portraitHeight && bar.bottom == portraitWidth);
+    tap(wm, bar.left + bar.width() / 2, bar.top + bar.height() / 2);
+    CHECK(wm.getTopVisibleWindow() == reader);
+    CHECK(!reader->getDocView()->getMarkedRanges() || reader->getDocView()->getMarkedRanges()->length() == 0);
+    wm.reconfigure(portraitWidth, portraitHeight, CR_ROTATE_ANGLE_0);
+    wm.processPostedEvents();
+}
+
 int main(int argc,char **argv) {
     CHECK(argc==6);InitFontManager(lString8());
     CHECK(fontMan->RegisterFont(lString8(argv[1])));CHECK(fontMan->RegisterFont(lString8(argv[2])));
@@ -56,6 +192,9 @@ int main(int argc,char **argv) {
         CHECK(reader->getDocView()->LoadDocument(LVCreateStringStream(xml),U"reader-screens.fb2"));
         reader->getDocView()->getDocProps()->setString(DOC_PROP_FILE_PATH,lString32("/books/Very long folder & metadata/<literal>/another folder/"));
         wm.activateWindow(reader);
+        checkSearchNavigation(wm, screen, reader);
+        checkModalInputs(wm, reader);
+        checkDismissal(wm, reader);
         reader->showAboutDialog();
         auto *info=dynamic_cast<CRViewDialog *>(wm.getTopVisibleWindow());CHECK(info && info!=reader);
         CHECK(info->getSkinName()==U"#settings");

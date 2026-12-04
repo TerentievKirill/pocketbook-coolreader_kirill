@@ -1,5 +1,7 @@
 #include "../cr3gui/src/settings.h"
 #include "../cr3gui/src/reader_menu.h"
+#include "../cr3gui/src/cr3pocketbook.h"
+#include "../cr3gui/src/pb_ui_language.h"
 #include "lvdocviewprops.h"
 #include "cri18n.h"
 #include "lvrend.h"
@@ -72,15 +74,25 @@ static int check(const char *skin,const char *out) {
     original->setString(PROP_FONT_WEIGHT_EMBOLDEN,"0");
     original->setInt(PROP_EMBEDDED_FONTS,1);
     original->setInt(PROP_INTERLINE_SPACE,100);
+    original->setString(pbuilanguage::property, pbuilanguage::system);
     CRPropRef staged=LVClonePropsContainer(original);
     CRSettingsMenu *root=makeMenu(wm,staged);
-    CHECK(root->isSettingsEditor() && !root->isActionMenu() && root->getItems().length()==8);
+    CHECK(root->isSettingsEditor() && !root->isActionMenu() && root->getItems().length()==9);
     CHECK(root->getItems()[0]->getLabel()=="Font & text");
-    CHECK(root->getItems()[5]->getLabel()=="Default reader");
-    CHECK(root->getItems()[6]->getLabel()=="Dictionaries");
-    CHECK(root->getItems()[7]->getLabel()=="About & updates");
-    CHECK(child(root,7)->getItems().length()==3);
+    CHECK(root->getItems()[4]->getLabel()=="Interface language");
+    CHECK(root->getItems()[6]->getLabel()=="Default reader");
+    CHECK(root->getItems()[7]->getLabel()=="Dictionaries");
+    CHECK(root->getItems()[8]->getLabel()=="About & updates");
+    CHECK(child(root,8)->getItems().length()==3);
     CHECK(!root->settingsChanged());
+    CHECK(!staged->getBoolDef(PROP_POCKETBOOK_DICT_TOOLBAR, true));
+    CRMenu *controls = child(root,3);
+    CRMenu *dictionaryToolbar = nullptr;
+    for (int i=0;i<controls->getItems().length();++i) {
+        if (controls->getItems()[i]->getLabel()=="Dictionary toolbar")
+            dictionaryToolbar = static_cast<CRMenu *>(controls->getItems()[i]);
+    }
+    CHECK(dictionaryToolbar && dictionaryToolbar->getItems().length()==2);
     for (int rotated=0;rotated<2;++rotated) {
         wm.reconfigure(rotated?1448:1072,rotated?1072:1448,rotated?CR_ROTATE_ANGLE_90:CR_ROTATE_ANGLE_0);
         root->reconfigure(CRGUI_CONFIGURE_FLAG_SCREEN_ORIENTATION);
@@ -90,7 +102,7 @@ static int check(const char *skin,const char *out) {
         CHECK(root->getTitleRect(header) && root->getClientRect(client) && root->getScrollRect(footer));
         CHECK(header.bottom==client.top && client.bottom==footer.top);
         preview(screen,std::string(out)+(rotated?"/grouped-landscape.pgm":"/grouped-portrait.pgm"));
-        CRMenu *defaults = child(root, 5);
+        CRMenu *defaults = child(root, 6);
         CHECK(defaults->onSelect() == 1 && wm.getTopVisibleWindow() == defaults);
         wm.update(true, true);
         CHECK(defaults->getItems().length() == 7);
@@ -192,13 +204,28 @@ static int check(const char *skin,const char *out) {
         CHECK(fonts->onCommand(DCMD_BUTTON_PRESSED,BTN_CLOSE));
         CHECK(wm.getTopVisibleWindow()==root && wm.applied==0);
     }
+    CRMenu *language = child(root, 4);
+    CHECK(language->getItems().length() == 21);
+    CHECK(language->getSubmenuValue() == "Device language");
+    CHECK(language->getItems()[4]->getLabel() == "Deutsch");
+    CHECK(root->onCommand(MCMD_SELECT_5, 0) && wm.getTopVisibleWindow() == language);
+    CHECK(language->onCommand(MCMD_SELECT_5));
+    CHECK(wm.getTopVisibleWindow() == root && root->settingsChanged());
+    CHECK(language->getSubmenuValue() == "Deutsch");
+    CHECK(staged->getStringDef(pbuilanguage::property) == "de");
+    CHECK(original->getStringDef(pbuilanguage::property) == pbuilanguage::system && wm.applied == 0);
     wm.update(true,true);
     lvRect header; CHECK(root->getTitleRect(header));
     root->onTouchEvent(header.left+50,header.top+header.height()/2,CRTOUCH_DOWN);
     root->onTouchEvent(header.left+50,header.top+header.height()/2,CRTOUCH_UP);
     wm.processPostedEvents();
     CHECK(wm.applied==0 && wm.getWindowCount()==0);
-    root=makeMenu(wm,LVClonePropsContainer(original));
+    staged=LVClonePropsContainer(original);
+    root=makeMenu(wm,staged);
+    language=child(root,4);
+    CHECK(language->getSubmenuValue() == "Device language");
+    CHECK(root->onCommand(MCMD_SELECT_5, 0) && wm.getTopVisibleWindow() == language);
+    CHECK(language->onCommand(MCMD_SELECT_5));
     CRMenu *fonts=child(root,0);wm.activateWindow(fonts);
     fonts->onCommand(DCMD_SETTINGS_STEP,3);
     wm.update(true,true); CHECK(fonts->getTitleRect(header));
@@ -206,6 +233,7 @@ static int check(const char *skin,const char *out) {
     fonts->onTouchEvent(header.right-50,header.top+header.height()/2,CRTOUCH_UP);
     wm.processPostedEvents();
     CHECK(wm.applied==1 && wm.getWindowCount()==0);
+    CHECK(staged->getStringDef(pbuilanguage::property) == "de");
     // Long-press MAIN_MENU uses the same layout, with immediate commands and
     // no staged settings, while retaining configured tools and parameters.
     CRGUIAcceleratorTableRef shortcuts(new CRGUIAcceleratorTable());
@@ -276,15 +304,15 @@ static int checkRussianSettings(const char *skin,const char *ruMo) {
     props->setInt(PROP_FONT_SIZE,42);
     CRSettingsMenu *settings=makeMenu(wm,props);
     CHECK(settings->getLabel()==Utf8ToUnicode("Настройки"));
-    CHECK(settings->getItems().length()==8);
-    CHECK(settings->getItems()[5]->getLabel()==Utf8ToUnicode("Читалка по умолчанию"));
+    CHECK(settings->getItems().length()==9);
+    CHECK(settings->getItems()[6]->getLabel()==Utf8ToUnicode("Читалка по умолчанию"));
     wm.update(true,true);
     CRMenu *fontMenu=child(settings,0);
     wm.activateWindow(fontMenu);
     wm.update(true,true);
     CHECK(fontMenu->onCommand(DCMD_BUTTON_PRESSED, BTN_CLOSE));
     CHECK(wm.getTopVisibleWindow()==settings);
-    CRMenu *advancedMenu=child(settings,4);
+    CRMenu *advancedMenu=child(settings,5);
     CHECK(advancedMenu->getLabel()==Utf8ToUnicode("Дополнительно"));
     wm.activateWindow(advancedMenu);
     wm.update(true,true);

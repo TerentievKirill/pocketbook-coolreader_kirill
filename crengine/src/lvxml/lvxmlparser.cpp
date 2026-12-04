@@ -139,6 +139,11 @@ bool LVXMLParser::CheckFormat()
     Reset();
     AutodetectEncoding();
     Reset();
+    if (m_fb2Only) {
+        const bool recognized = hasFictionBookRoot();
+        Reset();
+        return recognized;
+    }
     lChar32 * chbuf = new lChar32[XML_PARSER_DETECT_SIZE];
     FillBuffer( XML_PARSER_DETECT_SIZE );
     int charsDecoded = ReadTextBytes( 0, m_buf_len, chbuf, XML_PARSER_DETECT_SIZE-1, 0 );
@@ -176,6 +181,59 @@ bool LVXMLParser::CheckFormat()
     Reset();
     //CRLog::trace("LVXMLParser::CheckFormat() finished");
     return res;
+}
+
+bool LVXMLParser::hasFictionBookRoot()
+{
+    if (PeekCharFromBuffer() == 0xFEFF)
+        ReadCharFromBuffer();
+    while (SkipSpaces() && ReadCharFromBuffer() == '<') {
+        const auto ch = PeekCharFromBuffer();
+        if (ch == '?') {
+            while (!m_eof && (PeekCharFromBuffer() != '?' || PeekCharFromBuffer(1) != '>'))
+                ReadCharFromBuffer();
+            if (m_eof)
+                return false;
+            ReadCharFromBuffer();
+            ReadCharFromBuffer();
+        } else if (ch == '!' && PeekCharFromBuffer(1) == '-' && PeekCharFromBuffer(2) == '-') {
+            ReadCharFromBuffer();
+            ReadCharFromBuffer();
+            ReadCharFromBuffer();
+            while (!m_eof && (PeekCharFromBuffer() != '-' ||
+                    PeekCharFromBuffer(1) != '-' || PeekCharFromBuffer(2) != '>'))
+                ReadCharFromBuffer();
+            if (m_eof)
+                return false;
+            ReadCharFromBuffer();
+            ReadCharFromBuffer();
+            ReadCharFromBuffer();
+        } else if (ch == '!') {
+            // A document type can contain a quoted literal and an internal subset.
+            ReadCharFromBuffer();
+            int brackets = 0;
+            lChar32 quote = 0;
+            while (!m_eof) {
+                const auto c = ReadCharFromBuffer();
+                if (quote) {
+                    if (c == quote)
+                        quote = 0;
+                } else if (c == '\'' || c == '"') {
+                    quote = c;
+                } else if (c == '[') {
+                    ++brackets;
+                } else if (c == ']') {
+                    --brackets;
+                } else if (c == '>' && brackets == 0) {
+                    break;
+                }
+            }
+        } else {
+            lString32 prefix, localName;
+            return ReadIdent(prefix, localName) && localName == U"FictionBook";
+        }
+    }
+    return false;
 }
 
 bool LVXMLParser::Parse()
@@ -702,7 +760,7 @@ bool LVXMLParser::ReadIdent( lString32 & ns, lString32 & name )
         }
     }
     lChar32 ch = PeekCharFromBuffer();
-    return (!name.empty()) && (ch==' ' || ch=='/' || ch=='>' || ch=='?' || ch=='=' || ch==0 || ch == '\r' || ch == '\n');
+    return !name.empty() && (IsSpaceChar(ch) || ch=='/' || ch=='>' || ch=='?' || ch=='=' || ch==0);
 }
 
 void LVXMLParser::SetSpaceMode( bool flgTrimSpaces )

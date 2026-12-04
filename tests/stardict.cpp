@@ -19,18 +19,42 @@ int main(int argc,char **argv) {
         CHECK(d.lookup("houses",true,word,body)&&word=="house");
         CHECK(d.lookup("ДОМА",true,word,body)&&word=="дом"&&body.find("жилище")!=std::string::npos);
         CHECK(d.lookup("kočky",true,word,body)&&word=="kočka");
+        CHECK(d.lookup("kočka",true,word,body)&&word=="kočka"&&body.find("cat<hr/>")==0&&body.find("a building")!=std::string::npos);
         CHECK(d.lookup("слова",true,word,body)&&word=="слово");
         CHECK(d.lookup("duplicate",true,word,body)&&body.find("first")!=std::string::npos&&body.find("second")!=std::string::npos);
         CHECK(!d.lookup("not-in-this-dictionary",true,word,body));
         CHECK(d.lookup("house",true,word,body));CHECK(d.move(1,word,body));CHECK(d.move(-1,word,body)&&word=="house");
+        auto suggestions = d.suggest("HOU", 8);
+        CHECK(suggestions.size()==1 && suggestions[0].match=="house" && suggestions[0].word=="house");
+        CHECK(suggestions[0].definition.find("a building")!=std::string::npos);
+        suggestions = d.suggest("resi", 8);
+        CHECK(suggestions.size()==1 && suggestions[0].match=="residence" && suggestions[0].word=="house");
+        suggestions = d.suggest("ДОМ", 8);
+        CHECK(suggestions.size()==1 && suggestions[0].word=="дом");
+        CHECK(d.suggest("hors", 8).empty());
+        CHECK(d.suggest("HOU", 0).empty());
+        CHECK(!d.lookupWithSuggestions("resi", word, body, suggestions, 8));
+        CHECK(suggestions.size()==1 && suggestions[0].match=="residence" && suggestions[0].word=="house");
+        CHECK(!d.lookupWithSuggestions("ДО", word, body, suggestions, 8));
+        CHECK(suggestions.size()==1 && suggestions[0].word=="дом");
+        CHECK(!d.lookupWithSuggestions("hors", word, body, suggestions, 8) && suggestions.empty());
+        CHECK(d.lookupWithSuggestions("houses", word, body, suggestions, 8));
+        CHECK(word=="house" && suggestions.empty());
+        CHECK(d.move(1,word,body)&&word=="kočka"); // Suggestions leave the browsing cursor in place.
         CHECK(d.lookup("markup",true,word,body)&&body.find("<tag>")!=std::string::npos);
         for(int i=0;i<1000;++i)CHECK(d.lookup(i%2?"houses":"ДОМА",true,word,body));
     }
     for(const char *name:{"bad-size","bad-offset","bad-synonym","truncated-index","bad-order","bad-version","truncated-dictzip"}) {
         stardict::Dictionary d;CHECK(!d.open(root+"/stardict-fixtures/"+name+"/test.ifo"));
     }
+    stardict::Dictionary prefixes;
+    CHECK(prefixes.open(root+"/stardict-fixtures/prefixes/test.ifo"));
+    auto matches = prefixes.suggest("PLAN", 8);
+    CHECK(matches.size()==3 && matches[0].word=="plan" && matches[1].word=="planet" && matches[2].word=="planetary");
+    CHECK(prefixes.suggest("plan", 1).size()==1);
+    CHECK(prefixes.suggest("planez", 8).empty());
     stardict::Dictionary fields;CHECK(fields.open(root+"/stardict-fixtures/fields/test.ifo"));
-    CHECK(fields.lookup("word",true,word,body)&&body.find("phonetic")!=std::string::npos&&body.find("&lt;meaning&gt;")!=std::string::npos);
+    CHECK(fields.lookup("word",true,word,body)&&body.find("<i>phonetic</i>")!=std::string::npos&&body.find("&lt;meaning&gt;")!=std::string::npos);
     stardict::Dictionary typed;CHECK(typed.open(root+"/stardict-fixtures/typed/test.ifo"));
     CHECK(typed.lookup("word",true,word,body)&&body.find("<b>rich</b>")!=std::string::npos&&body.find("plain")!=std::string::npos);
     CHECK(stardict::discover(root+"/stardict-fixtures/plain").size()==1);

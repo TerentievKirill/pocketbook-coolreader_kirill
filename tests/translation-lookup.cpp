@@ -1,6 +1,9 @@
 #include "cri18n.h"
+#include "../cr3gui/src/pb_ui_language.h"
 #include "testutil.h"
+#include <cstdlib>
 #include <string>
+#include <unistd.h>
 
 class TestTranslator : public CRMoFileTranslator {
 public:
@@ -18,6 +21,41 @@ public:
         return 0;
     }
 };
+
+static int checkInterfaceLanguage(const char *russianCatalog) {
+    char temporary[] = "/tmp/cr3-interface-language-XXXXXX";
+    CHECK(mkdtemp(temporary));
+    const lString32 root = Utf8ToUnicode(temporary) + U"/";
+    const lString32 preference = pbuilanguage::preferencePath(temporary);
+    const lString32 primary = root + U"cr3/";
+    CHECK(pbuilanguage::readPreference(preference) == pbuilanguage::system);
+    CHECK(pbuilanguage::deviceLanguage(lString8("ua")) == "uk");
+    CHECK(pbuilanguage::deviceLanguage(lString8("DE_DE")) == "de");
+    CHECK(pbuilanguage::deviceLanguage(lString8("unknown")) == "en");
+    CHECK(pbuilanguage::savePreference(preference, lString8("ru")));
+    CHECK(!pbuilanguage::savePreference(preference, lString8("../ru")));
+    CHECK(pbuilanguage::readPreference(preference) == "ru");
+
+    CHECK(LVWriteFileAtomic(root + U"ru.mo", LVOpenFileStream(russianCatalog, LVOM_READ), false));
+    CHECK(LVWriteFileAtomic(primary + U"ru.mo", LVCreateStringStream(lString8("damaged")), false));
+    CHECK(!pbuilanguage::openCatalog(lString8("de"), primary, root));
+    auto catalog = pbuilanguage::openCatalog(pbuilanguage::readPreference(preference), primary, root);
+    CHECK(catalog);
+    CRI18NTranslator::setTranslator(catalog.release());
+    CHECK(_32("Interface language") == U"Язык интерфейса");
+    CRI18NTranslator::setTranslator(nullptr);
+    CHECK(_32("Interface language") == U"Interface language");
+    CHECK(pbuilanguage::savePreference(preference, lString8(pbuilanguage::system)));
+    CHECK(pbuilanguage::readPreference(preference) == pbuilanguage::system);
+
+    CHECK(LVDeleteFile(root + U"ru.mo"));
+    CHECK(LVDeleteFile(primary + U"ru.mo"));
+    CHECK(LVDeleteFile(preference));
+    CHECK(rmdir(UnicodeToUtf8(primary).c_str()) == 0);
+    CHECK(rmdir(temporary) == 0);
+    puts("PASS: persisted language choices, firmware locale aliases, catalog fallback and English reset");
+    return 0;
+}
 
 int main(int argc, char **argv) {
     CHECK(argc == 2);
@@ -53,6 +91,7 @@ int main(int argc, char **argv) {
     CHECK(!strcmp(russian.getText("[Algorithmic Hyphenation]"), "[Алгоритмические переносы]"));
     CHECK(strstr(russian.getText("Downloading $1: $2 KB"), "$1"));
     CHECK(strstr(russian.getText("Downloading $1: $2 KB"), "$2"));
+    CHECK(checkInterfaceLanguage(argv[1]) == 0);
     puts("PASS: catalog hits and missing keys, including the Russian catalog upper boundary");
     return 0;
 }

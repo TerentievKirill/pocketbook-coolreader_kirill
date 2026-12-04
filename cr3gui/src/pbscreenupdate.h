@@ -7,14 +7,16 @@
 
 inline void pbPackGray4(LVDrawBuf &src, unsigned char *dest, int x, int y, int width, int height)
 {
-    int stride = (width + 1) / 2;
+    const int pairs = width / 2;
+    const bool oddWidth = width % 2 != 0;
+    const int stride = pairs + oddWidth;
     for (int row = 0; row < height; ++row) {
-        const unsigned char *line = src.GetScanLine(y + row);
-        for (int i = 0; i < stride; ++i) {
-            int col = x + 2 * i;
-            dest[i] = line[col] & 0xf0;
-            if (col + 1 < x + width) dest[i] |= line[col + 1] >> 4;
+        const unsigned char *line = src.GetScanLine(y + row) + x;
+        for (int i = 0; i < pairs; ++i) {
+            dest[i] = (line[2 * i] & 0xf0) | (line[2 * i + 1] >> 4);
         }
+        if (oddWidth)
+            dest[pairs] = line[width - 1] & 0xf0;
         dest += stride;
     }
 }
@@ -22,7 +24,7 @@ inline void pbPackGray4(LVDrawBuf &src, unsigned char *dest, int x, int y, int w
 // Synchronize only bytes covered by the dirty rectangle. Packed pixels expand
 // to byte boundaries; row padding and unrelated columns remain untouched.
 inline lvRect pbSyncScreenRegion(LVDrawBuf &canvas, LVDrawBuf &front,
-                                 lvRect dirty, bool &gray)
+                                 lvRect dirty, bool &gray, bool detectGray = true)
 {
     gray = false;
     lvRect changed;
@@ -43,7 +45,7 @@ inline lvRect pbSyncScreenRegion(LVDrawBuf &canvas, LVDrawBuf &front,
         int first = start, last = end;
         while (next[first] == old[first]) ++first;
         while (next[last - 1] == old[last - 1]) --last;
-        for (int i = first; !gray && i < last; ++i) {
+        for (int i = first; detectGray && !gray && i < last; ++i) {
             if (next[i] == old[i]) continue;
             if (bits == 2) gray = pbGray2Changed(old[i], next[i]);
             else if (bits == 3) gray = true;

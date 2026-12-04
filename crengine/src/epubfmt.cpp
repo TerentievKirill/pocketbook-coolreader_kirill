@@ -1452,6 +1452,9 @@ bool ImportEpubDocument( LVStreamRef stream, ldomDocument * m_doc, LVDocViewCall
     lUInt32 saveFlags = m_doc->getDocFlags();
     m_doc->setDocFlags( saveFlags );
 
+#if BUILD_LITE!=1
+    ldomDocument::FragmentStylesheetCache fragmentStylesheets(*m_doc);
+#endif
     ldomDocumentWriter writer(m_doc);
 #if 0
     m_doc->setNodeTypes( fb2_elem_table );

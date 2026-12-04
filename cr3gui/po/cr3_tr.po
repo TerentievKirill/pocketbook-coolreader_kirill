@@ -86,7 +86,7 @@ msgstr "alıntı"
 
 #: ../src/mainwnd.cpp:918 ../src/bmkdlg.cpp:182
 msgid "Bookmarks"
-msgstr "Yer imi"
+msgstr "Yer imleri"
 
 #: ../src/mainwnd.cpp:922 ../src/viewdlg.cpp:221
 msgid "Search"
@@ -874,71 +874,71 @@ msgstr "Hızlı güncellemeyi kullanma"
 
 #: ../src/settings.cpp:1299
 msgid "Full updates every 2 pages"
-msgstr "Her 2 sayfada tam yenileme"
+msgstr "Her 2 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1300
 msgid "Full updates every 3 pages"
-msgstr "Her 3 sayfada tam yenileme"
+msgstr "Her 3 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1301
 msgid "Full updates every 4 pages"
-msgstr "Her 4 sayfada tam yenileme"
+msgstr "Her 4 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1302
 msgid "Full updates every 5 pages"
-msgstr "Her 5 sayfada tam yenileme"
+msgstr "Her 5 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1303
 msgid "Full updates every 6 pages"
-msgstr "Her 6 sayfada tam yenileme"
+msgstr "Her 6 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1304
 msgid "Full updates every 7 pages"
-msgstr "Her 7 sayfada tam yenileme"
+msgstr "Her 7 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1305
 msgid "Full updates every 8 pages"
-msgstr "Her 8 sayfada tam yenileme"
+msgstr "Her 8 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1306
 msgid "Full updates every 9 pages"
-msgstr "Her 9 sayfada tam yenileme"
+msgstr "Her 9 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1307
 msgid "Full updates every 10 pages"
-msgstr "Her 10 sayfada tam yenileme"
+msgstr "Her 10 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1308
 msgid "Full updates every 14 pages"
-msgstr "Her 14 sayfada tam yenileme"
+msgstr "Her 14 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1309
 msgid "Full updates every 20 pages"
-msgstr "Her 20 sayfada tam yenileme"
+msgstr "Her 20 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1310
 msgid "Full updates every 25 pages"
-msgstr "Her 25 sayfada tam yenileme"
+msgstr "Her 25 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1311
 msgid "Full updates every 30 pages"
-msgstr "Her 30 sayfada tam yenileme"
+msgstr "Her 30 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1312
 msgid "Full updates every 35 pages"
-msgstr "Her 35 sayfada tam yenileme"
+msgstr "Her 35 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1313
 msgid "Full updates every 40 pages"
-msgstr "Her 40 sayfada tam yenileme"
+msgstr "Her 40 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1314
 msgid "Full updates every 45 pages"
-msgstr "Her 45 sayfada tam yenileme"
+msgstr "Her 45 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1315
 msgid "Full updates every 50 pages"
-msgstr "Her 50 sayfada tam yenileme"
+msgstr "Her 50 sayfada tam ekran yenileme"
 
 #: ../src/settings.cpp:1320
 msgid "Turbo mode disabled"
@@ -1042,23 +1042,23 @@ msgstr "Dinamik"
 
 #: ../src/settings.cpp:1361
 msgid "180+slow next page"
-msgstr "180+slow sonraki sayfa"
+msgstr "180° + sonraki sayfa (yavaş)"
 
 #: ../src/settings.cpp:1362
 msgid "180+slow prev/next page"
-msgstr "180+slow önceki/sonraki sayfa"
+msgstr "180° + önceki/sonraki sayfa (yavaş)"
 
 #: ../src/settings.cpp:1363
 msgid "180+FAST next page"
-msgstr "180+FAST sonraki sayfa"
+msgstr "180° + sonraki sayfa (hızlı)"
 
 #: ../src/settings.cpp:1364
 msgid "180+FAST prev/next page"
-msgstr "180+FAST önceki/sonraki sayfa"
+msgstr "180° + önceki/sonraki sayfa (hızlı)"
 
 #: ../src/settings.cpp:1365
 msgid "180+FAST next/prev page"
-msgstr "180+FAST sonraki/önceki sayfa"
+msgstr "180° + sonraki/önceki sayfa (hızlı)"
 
 #: ../src/settings.cpp:1383 ../src/settings.cpp:1400
 msgid "Auto"
@@ -1359,7 +1359,7 @@ msgstr "Yer imlerini vurgula"
 
 #: ../src/settings.cpp:1747
 msgid "Display update mode"
-msgstr "Görüntü yenileme modu"
+msgstr "Ekran yenileme modu"
 
 #: ../src/settings.cpp:1755
 msgid "Standby"
@@ -1379,7 +1379,7 @@ msgstr "Özel sistem teması (yeniden başlatma gerektirir)"
 
 #: ../src/settings.cpp:1778
 msgid "Use new TOC menu"
-msgstr ""
+msgstr "Yeni içerik tablosu menüsünü kullan"
 
 #: ../src/settings.cpp:1786
 msgid "Skin"
@@ -1427,7 +1427,7 @@ msgstr "Kaydırarak sayfa değiştir"
 
 #: ../src/settings.cpp:1850
 msgid "Front Light Swipes"
-msgstr "Kaydırarak ışığı ayarla"
+msgstr "Ön ışığı kaydırarak ayarla"
 
 #: ../src/settings.cpp:1854
 msgid "Pinch zoom"
@@ -1537,7 +1537,7 @@ msgstr "Yukarıdan aşağı"
 
 #: ../src/viewdlg.cpp:503
 msgid "Side Press"
-msgstr ""
+msgstr "Yan basınç"
 
 #: ../src/viewdlg.cpp:505
 msgid "Menu"
@@ -1565,11 +1565,11 @@ msgstr "Bir sayfa ileri"
 
 #: ../src/viewdlg.cpp:530
 msgid "Forward in move history"
-msgstr ""
+msgstr "Navigasyon geçmişinde ileri git"
 
 #: ../src/viewdlg.cpp:531
 msgid "Back in move history"
-msgstr ""
+msgstr "Gezinme geçmişinde geriye git"
 
 #: ../src/viewdlg.cpp:532
 msgid "Next link"
@@ -1617,7 +1617,7 @@ msgstr "Numarasına göre yer imine git"
 
 #: ../src/viewdlg.cpp:544
 msgid "Move by chapter"
-msgstr ""
+msgstr "Bölüm olarak hareket et"
 
 #: ../src/viewdlg.cpp:545
 msgid "First link"
@@ -1725,7 +1725,7 @@ msgstr "Kullanım kılavuzunu göster"
 
 #: ../src/viewdlg.cpp:580
 msgid "Show key mapping"
-msgstr ""
+msgstr "Anahtarlar haritasını göster"
 
 #: ../src/viewdlg.cpp:581
 msgid "Go to percent..."
@@ -1741,7 +1741,7 @@ msgstr "Ters görüntü"
 
 #: ../src/viewdlg.cpp:588
 msgid "Full screen update"
-msgstr "Tam ekran güncelleme"
+msgstr "Tam ekran yenileme"
 
 #: ../src/viewdlg.cpp:589
 msgid "Toggle status bar"
@@ -1903,15 +1903,15 @@ msgstr "Önbellek temizlenemiyor!"
 
 #: ../src/cr3pocketbook.cpp:2703
 msgid "Start"
-msgstr ""
+msgstr "Başlangıç"
 
 #: ../src/cr3pocketbook.cpp:2718
 msgid "Section"
-msgstr ""
+msgstr "Bölüm"
 
 #: ../src/cr3pocketbook.cpp:2728
 msgid "End"
-msgstr ""
+msgstr "Son"
 
 #: ../src/cr3pocketbook.cpp:4181
 msgid "Press $1 to translate"
@@ -1932,3 +1932,768 @@ msgstr "Özel sistem teması uygulandı. CR3 şimdi yeniden başlayacak."
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
 msgstr "Varsayılan sistem temasına geri dönüldü. CR3 şimdi yeniden başlayacak."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Desteklenen tüm biçimler"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "CoolReader’da açılacak biçimleri seçin"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "CoolReader seçili biçimler için zaten varsayılan okuyucu."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "CoolReader artık seçili biçimler için varsayılan okuyucu."
+
+msgid "Could not save file associations."
+msgstr "Dosya ilişkilendirmeleri kaydedilemedi."
+
+msgid "Default reader"
+msgstr "Varsayılan okuyucu"
+
+msgid "Dictionary toolbar"
+msgstr "Sözlük araç çubuğu"
+
+msgid "Download $1"
+msgstr "$1 indir"
+
+msgid "Edit word"
+msgstr "Sözcüğü düzenle"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket ve Palm"
+
+msgid "Office documents"
+msgstr "Ofis belgeleri"
+
+msgid "Plain text"
+msgstr "Düz metin"
+
+msgid "Suggested for this book"
+msgstr "Bu kitap için önerilen"
+
+msgid "Try $1"
+msgstr "$1 dene"
+
+msgid "Web and help"
+msgstr "Web ve yardım"
+
+msgid "French dictionaries"
+msgstr "Fransızca sözlükler"
+
+msgid "German dictionaries"
+msgstr "Almanca sözlükler"
+
+msgid "Polish dictionaries"
+msgstr "Lehçe sözlükler"
+
+msgid "Spanish dictionaries"
+msgstr "İspanyolca sözlükler"
+
+msgid "French definitions"
+msgstr "Fransızca tanımlar"
+
+msgid "German definitions"
+msgstr "Almanca tanımlar"
+
+msgid "Polish definitions"
+msgstr "Lehçe tanımlar"
+
+msgid "Spanish definitions"
+msgstr "İspanyolca tanımlar"
+
+msgid "English → French"
+msgstr "İngilizce → Fransızca"
+
+msgid "English → German"
+msgstr "İngilizce → Almanca"
+
+msgid "English → Polish"
+msgstr "İngilizce → Lehçe"
+
+msgid "English → Spanish"
+msgstr "İngilizce → İspanyolca"
+
+msgid "French → English"
+msgstr "Fransızca → İngilizce"
+
+msgid "German → English"
+msgstr "Almanca → İngilizce"
+
+msgid "Polish → English"
+msgstr "Lehçe → İngilizce"
+
+msgid "Spanish → English"
+msgstr "İspanyolca → İngilizce"
+
+msgid "Refresh, orientation and status line"
+msgstr "Ekran yenileme, yön ve durum çubuğu"
+
+msgid "Show frontlight brightness"
+msgstr "Ön ışık parlaklığını göster"
+
+msgid "Show frontlight icon"
+msgstr "Ön ışık simgesini göster"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Ön ışık renk sıcaklığını göster (%)"
+
+msgid "Screen & sleep"
+msgstr "Ekran ve uyku"
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Done"
+msgstr "Bitti"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Dictionaries"
+msgstr "Sözlükler"
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "Entries"
+msgstr "Maddeler"
+
+msgid "Installed"
+msgstr "Yüklü"
+
+msgid "Pick word"
+msgstr "Sözcük seç"
+
+msgid ""
+"\n"
+"Firmware: "
+msgstr ""
+"\n"
+"Firmware: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"Yüklü sürüm değişmedi."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Sözlük dosyası bu okuyucu için çok büyük."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr "Bu dosya adı ile bir sözlük zaten mevcuttur. Mevcut dosyanız korundu."
+
+msgid "About & updates"
+msgstr "Hakkında ve güncellemeler"
+
+msgid "About CoolReader"
+msgstr "Hakkında CoolReader"
+
+msgid "Additional reader action"
+msgstr "Ek okuyucu eylemi"
+
+msgid "Advanced"
+msgstr "Gelişmiş"
+
+msgid "An insecure update URL was rejected."
+msgstr "Güvensiz bir güncelleme URL'si reddedildi."
+
+msgid "Book and application information"
+msgstr "Kitap ve uygulama bilgisi"
+
+msgid "Button shortcuts"
+msgstr "Düğme Kısayolları"
+
+msgid "Buttons, taps and gestures"
+msgstr "Düğmeler, dokunmalar ve jestler"
+
+msgid "Cancel"
+msgstr "İptal Et"
+
+msgid "Changes apply on Done"
+msgstr "Değişiklikleri Bittiğinde Uygula"
+
+msgid "Check for updates"
+msgstr "Güncellemeleri denetle"
+
+msgid "Check for updates automatically"
+msgstr "Güncellemeleri otomatik denetle"
+
+msgid "Checking and installing..."
+msgstr "Kontrol ediliyor ve kuruluyor..."
+
+msgid "Checking for updates..."
+msgstr "Güncellemeler kontrol ediliyor..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"Kontrol toplamı uyumsuzluğu. İndirme hasar görmüş olabilir. Lütfen tekrar "
+"deneyin."
+
+msgid "Choose an action"
+msgstr "Bir eylem seçin"
+
+msgid "Choose dictionary"
+msgstr "Sözlük seç"
+
+msgid "Connecting to the download server..."
+msgstr "İndirme sunucusuna bağlanıyor..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader Güncelleme"
+
+msgid "Could not check for updates."
+msgstr "Güncellemeler kontrol edilemedi."
+
+msgid "Could not check for updates.\n"
+msgstr "Güncellemeler kontrol edilemedi.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Bitmemiş indirme temizlenemedi. Okuyucunun depolama alanını kontrol edin."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Güvenli indirme tamamlanamadı. Bağlantınızı kontrol edin ve tekrar deneyin."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Geçici dosyalar oluşturulamadı. Boş alanı ve USB üzerinden depolamaya "
+"erişimi kontrol edin."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr ""
+"Başlangıç dizinleri oluşturulamadı. Boş depolama alanı var mı kontrol edin."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr "Sözlük dizini oluşturulamadı. Okuyucunun depolamasını kontrol edin."
+
+msgid "Could not download the dictionary."
+msgstr "Sözlük indirilemedi."
+
+msgid "Could not download the update."
+msgstr "Güncelleme indirilemedi."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Sözlüğün yüklenmesi tamamlanamadı."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Sözlük yüklenmesi tamamlanamadı. Okuyucunun depolama alanını kontrol edin ve"
+" tekrar deneyin."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Sözlük dosyalarının kaydını tamamlayamadım."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr "İndirimi kaydetmek bitmedi. Boş depolama alanı var mı kontrol edin."
+
+msgid "Could not initialize the network connection."
+msgstr "Ağ bağlantısı başlatılamadı."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Sözlük dizini hazırlanamadı."
+
+msgid "Could not read the downloaded package."
+msgstr "İndirilen paket okunamıyor."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr ""
+"Sözlük dosyaları kaydedilemedi. Okuyucunun depolama alanını kontrol edin."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr "Okuma konumu ve yer imleri kaydedilemedi. Değişiklikler kaybolabilir."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Ayarlar kaydedilemedi. CoolReader kapatılınca değişiklikler kaybolabilir."
+
+msgid "Could not save staging files. Check free storage."
+msgstr ""
+"Depolama dosyaları kaydedilemedi. Boş depolama alanı var mı kontrol edin."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr "İndirme kaydedilemedi. Boş depolama alanı ve erişimi kontrol edin."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Kurulum için hazırlanan güncelleme kaydedilemedi. Boş depolama alanını kontrol edin.\n"
+"Yüklü sürüm değişmedi."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr "Yeniden başlatma planlanamadı. CoolReader'yi el ile yeniden başlatın."
+
+msgid "Could not start the download.\n"
+msgstr "İndirme başlatılamadı.\n"
+
+msgid "Could not start the network connection."
+msgstr "Ağ bağlantısı başlatılamadı."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Güncelleme paketi açılamadı veya kaydedilemedi. Serbest depolama alanı olup "
+"olmadığını kontrol edin ve tekrar indirme deneyin."
+
+msgid "Could not unpack the dictionary."
+msgstr "Sözlük paketlenmedi."
+
+msgid "Could not write staging files. Check free storage."
+msgstr "Staging dosyaları yazılamadı. Boş depolama alanı var mı kontrol edin."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Wi-Fi'ye bağlanamadı. Okuyucunun ağ ayarlarını kontrol edin ve tekrar "
+"deneyin."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr "Wi-Fi'ye bağlanamadı. Sözlük hâlâ çevrimdışı olarak kullanılabilir."
+
+msgid "Couldn't find the browser binary @"
+msgstr "@ adresinde tarayıcı çalıştırılabiliri bulunamadı"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "@ adresinde ön ışık yürütüleri bulunamıyor"
+
+msgid "Couldn't find the network binary  @"
+msgstr "@ adresindeki ağ yürütüleri bulunamadı"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"PocketBook tarayıcısı açılamadı. Sözlüğünüz hâlâ açık; lütfen tekrar "
+"deneyin."
+
+msgid "Czech definitions"
+msgstr "Çekçe tanımlar"
+
+msgid "Czech dictionaries"
+msgstr "Çekçe sözlükler"
+
+msgid "Czech → English"
+msgstr "Çekçe → İngilizce"
+
+msgid "Czech → Russian"
+msgstr "Çekçe → Rusça"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Sözlük yüklendi. “Sözlük”ü açıp sözlüğü seçmek için üstteki adına dokunun. "
+"Yeniden başlatmanız gerekmez."
+
+msgid "Done applies changes"
+msgstr "Değişiklikleri uygulamak bitti"
+
+msgid "Download cancelled."
+msgstr "İndirme iptal edildi."
+
+msgid "Download dictionary"
+msgstr "Sözlük indir"
+
+msgid "Downloading $1: $2 KB"
+msgstr "$1 indiriliyor: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Sözlükler indirilir indirilmez yüklenir"
+
+msgid "Empty TOC"
+msgstr "İçerik tablosu boş"
+
+msgid "English definitions"
+msgstr "İngilizce tanımlar"
+
+msgid "English dictionaries"
+msgstr "İngilizce sözlükler"
+
+msgid "English → Czech"
+msgstr "İngilizce → Çekçe"
+
+msgid "English → Russian"
+msgstr "İngilizce → Rusça"
+
+msgid "Enter a page number"
+msgstr "Sayfa numarasını girin"
+
+msgid "Extra bold"
+msgstr "Ekstra kalın"
+
+msgid "Extra heavy"
+msgstr "En kalın"
+
+msgid "Find text in this book"
+msgstr "Bu kitapta metni bul"
+
+msgid "Font & text"
+msgstr "Yazı tipi ve metin"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Yazı tipi, büyüklük, ağırlık ve aralıklar"
+
+msgid "Font sample"
+msgstr "Yazı Tipi Önizlemesi"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Yazı tipi örneği (uygun hale getirildi)"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Yazı tipi, sayfa düzeni, kontroller ve sözlükler"
+
+msgid "For other PocketBook apps too"
+msgstr "Diğer PocketBook uygulamaları için de"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Ücretsiz indirme. Sözlüğü yüklemek için Wi-Fi ağına bağlanın. Yükledikten "
+"sonra sözlüğü çevrimdışı kullanabilirsiniz."
+
+msgid "Free downloads · use offline"
+msgstr "Ücretsiz indirme · çevrimdışı kullanım"
+
+msgid "Free · works offline"
+msgstr "Bedava · çevrimdışı çalışıyor"
+
+msgid "Get dictionaries"
+msgstr "Sözlük indir"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Çok kalın"
+
+msgid "Help with reading and controls"
+msgstr "Okuma ve kontrol için yardım"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Yüklü sürüm: $1\n"
+"Kullanılabilir sürüm: $2\n"
+"Bu güncelleme indirilsin mi? Ayarlarınız ve okuma geçmişiniz korunur. Doğrulamadan sonra ne zaman yeniden başlatacağınızı seçebilirsiniz."
+
+msgid "Jump to a chapter"
+msgstr "Bir bölüme atla"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Bir sonraki okuma oturumu için hazırlanmış bir kopya sakla"
+
+msgid "Later"
+msgstr "Daha sonra"
+
+msgid "Line spacing"
+msgstr "Satır aralığı"
+
+msgid "Look up a word"
+msgstr "Bir kelime ara"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Marjlar, bölme ve alt notlar"
+
+msgid "Mark the current page"
+msgstr "Mevcut sayfayı işaretle"
+
+msgid "Medium"
+msgstr "Orta"
+
+msgid "More tools"
+msgstr "Diğer araçlar"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Kullanılabilir sözlük yok. Yukarıdaki sözlük adına dokunup “Sözlük indir” "
+"seçeneğini seçin."
+
+msgid "No book to open!"
+msgstr "Açacak kitap yok!"
+
+msgid "No dictionaries installed."
+msgstr "Yüklü sözlük yok."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Bu model, firmware veya kanal için güncelleme yok.\n"
+"Model: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr "Bu sözlük paketini açmak için yeterli boş depolama alanı yok."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Yeterince boş depolama alanı yok. Okuyucuda biraz alan bırakın ve tekrar "
+"deneyin."
+
+msgid "Notes and highlights"
+msgstr "Notlar ve vurgular"
+
+msgid "Offline"
+msgstr "Çevrimdışı"
+
+msgid "Page layout"
+msgstr "Sayfa düzeni"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Sayfalar, notlar, son kitaplar ve yardım"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook ev"
+
+msgid "PocketBook versions"
+msgstr "PocketBook sürümleri"
+
+msgid "Prepare book for faster opening"
+msgstr "Hızlı açılmak için kitap hazırla"
+
+msgid "Read"
+msgstr "Oku"
+
+msgid "Reader defaults"
+msgstr "Okuyucu varsayılanları"
+
+msgid "Reader menu"
+msgstr "Okuma menüsü"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Sözlük çevrimdışı kullanıma hazır. “Sözlük”ü açıp sözlüğü seçmek için "
+"üstteki adına dokunun."
+
+msgid "Recent books"
+msgstr "Yakın tarihli kitaplar"
+
+msgid "Rendering, document styles and cache"
+msgstr "Renderleme, belge tarzları ve önbellek"
+
+msgid "Restart now"
+msgstr "Şimdi yeniden başlat"
+
+msgid "Return to a saved place"
+msgstr "Kaydedilmiş bir yere geri dön"
+
+msgid "Return to the device library"
+msgstr "Cihazın kitaplığına dön"
+
+msgid "Review saved passages"
+msgstr "Kaydedilmiş bölümleri gözden geçir"
+
+msgid "Russian definitions"
+msgstr "Rusça tanımlar"
+
+msgid "Russian dictionaries"
+msgstr "Rusça sözlükler"
+
+msgid "Russian → Czech"
+msgstr "Rusça → Çekçe"
+
+msgid "Russian → English"
+msgstr "Rusça → İngilizce"
+
+msgid "Save a bookmark"
+msgstr "Bir noktalama işareti kaydet"
+
+msgid "Save a passage from this page"
+msgstr "Bu sayfadan bir bölüm kaydet"
+
+msgid "Save reading progress"
+msgstr "Okuma ilerlemesini kaydet"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Mevcut konum ve notları şimdi kaydet"
+
+msgid "See the current button assignments"
+msgstr "Mevcut düğme görevlendirmelerini görüntüle"
+
+msgid "Select a word to look up first."
+msgstr "Önce bakılması gereken bir kelimeyi seçin."
+
+msgid "Selected"
+msgstr "Seçili"
+
+msgid "Semi-bold"
+msgstr "Yarı kalın"
+
+msgid "Slightly heavier"
+msgstr "Biraz daha kalın"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Son açılan bir kitapta geçiş yap"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Yukarıdaki sözlük adına dokunup “Sözlük indir” seçeneğini seçin. İndirmeler "
+"ücretsizdir ve sözlükler çevrimdışı çalışır."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "PocketBook tarayıcısı bu cihazda mevcut değildir."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "Arşiv bir eksiksiz StarDict sözlüğü içermelidir."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "Sözlük arşivi güvenli olmayan bir dosya adını içeriyor."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "Sözlük arşivi çelişkili dosya adları içerir."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "Sözlük arşivi eksik veya kaydedilemedi."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr "Sözlük indirme doğrulanamadı. Lütfen tekrar deneyin."
+
+msgid "The dictionary download is larger than expected."
+msgstr "Sözlük indirmesi beklenenden daha büyük."
+
+msgid "The downloaded file could not be checked."
+msgstr "İndirilen dosya kontrol edilemedi."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "İndirilen paket farklı bir sürüm içindir veya eksiktir."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr "İndirilen paket bu okuyucu ve firmware ile uyumlu değildir."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr ""
+"Ağ isteği başarısız oldu. Bağlantınızı kontrol edin ve tekrar deneyin."
+
+msgid "The server response exceeds the permitted size."
+msgstr "Sunucu cevabı izin verilen boyutu aştı."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "Pak edilmemiş sözlük bu okuyucu için çok büyük."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "Güncelleme arşivi geçersizdir veya güvenli olmayan yolları içerir."
+
+msgid "The update server returned HTTP "
+msgstr "Güncelleme sunucusu HTTP cevap verdi. "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"Güncelleme sunucusu bu okuyucu için geçersiz sürüm bilgisi veya uyumlu "
+"güncelleme vermedi. Lütfen daha sonra tekrar deneyin."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr "Bu StarDict sözlüğü eksiktir veya desteklenmeyen bir biçim kullanır."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Bu StarDict indirmesi desteklenen bir ZIP arşivi değildir."
+
+msgid "This book"
+msgstr "Bu kitap"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr "Bu sözlük zaten yüklenmiştir. Mevcut dosyanız korunmuştur."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr "Bu sözlük zaten yüklenmiştir. Mevcut dosyalarınız korunmuştur."
+
+msgid "Ukrainian definitions"
+msgstr "Ukraynaca tanımlar"
+
+msgid "Ukrainian dictionaries"
+msgstr "Ukraynaca sözlükler"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Bilinmeyen model veya desteklenmeyen firmware API. İçerisinde bulunan "
+"kılavuza bakınız."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "Güncelleme iptal edildi. Yüklü sürüm değişmedi."
+
+msgid "User manual"
+msgstr "Kullanıcı kılavuzu"
+
+msgid "Verifying and preparing the update..."
+msgstr "Güncelleme onaylanıyor ve hazırlanıyor..."
+
+msgid "Version"
+msgstr "Sürüm"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"$1 sürümü doğrulandı ve yüklemeye hazır.\n"
+"Hemen yüklemek için “Şimdi yeniden başlat”, CoolReader bir sonraki kez başladığında yüklemek için “Daha sonra” seçeneğini seçin."
+
+msgid "Version and software updates"
+msgstr "Sürüm ve yazılım güncellemeleri"
+
+msgid "Web lookup"
+msgstr "Web'e bak"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Sözcük bulunamadı."
+
+msgid "You have the latest version ($1)."
+msgstr "En son sürümüne ($1) sahipsiniz."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Otomatik kelime ayırma]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Sadece yumuşak işaretler kullanın]"
+
+msgid "Interface language"
+msgstr "Arayüz dili"
+
+msgid "Device language"
+msgstr "Cihaz dili"
+
+msgid "Could not change the interface language."
+msgstr "Arayüz dili değiştirilemedi."

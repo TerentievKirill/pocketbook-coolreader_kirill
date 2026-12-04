@@ -85,6 +85,15 @@ public:
     /// Get surface of images drawn on buffer
     int getDrawnImagesSurface() const { return _drawnImagesSurface; }
 
+    /// Reset drawing state before repainting a recycled page buffer.
+    void resetDrawState()
+    {
+        SetClipRect(nullptr);
+        _hidePartialGlyphs = true;
+        _invertImages = _ditherImages = _smoothImages = false;
+        _drawnImagesCount = _drawnImagesSurface = 0;
+    }
+
     LVBaseDrawBuf() : _dx(0), _dy(0), _rowsize(0), _data(NULL), _hidePartialGlyphs(true),
                         _invertImages(false), _ditherImages(false), _smoothImages(false),
                         _drawnImagesCount(0), _drawnImagesSurface(0) { }

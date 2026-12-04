@@ -135,17 +135,12 @@ class LVDocViewImageCache
         lUInt64 _used[CACHE_SIZE];
         lUInt64 _clock;
         int _last;
-    public:
-        /// return mutex
-        LVMutex & getMutex() { return _mutex; }
-        /// set page to cache
-        void set( int offset, int page, LVRef<LVDrawBuf> drawbuf, LVRef<LVThread> thread,
-                  bool headerDirty = false )
+        int findSlot(int page) const
         {
-            LVLock lock( _mutex );
             int slot = 0;
             for (int i = 0; i < CACHE_SIZE; ++i) {
-                if (!_items[i]._valid) { slot = i; break; }
+                if (!_items[i]._valid)
+                    return i;
 #ifdef POCKETBOOK_FW6
                 if (page >= 0 && _items[i]._page >= 0 && _items[slot]._page >= 0) {
                     lInt64 a = (lInt64)_items[i]._page - page;
@@ -157,6 +152,48 @@ class LVDocViewImageCache
 #endif
                 if (_used[i] < _used[slot]) slot = i;
             }
+            return slot;
+        }
+        static void finishItem(Item &item)
+        {
+            if (item._valid && !item._ready) {
+                item._thread->join();
+                item._thread.Clear();
+                item._ready = true;
+            }
+        }
+        static void clearItem(Item &item)
+        {
+            finishItem(item);
+            item._thread.Clear();
+            item._drawbuf.Clear();
+            item._valid = false;
+        }
+    public:
+        /// return mutex
+        LVMutex & getMutex() { return _mutex; }
+#if defined(POCKETBOOK_FW6) && CR_USE_THREADS != 1
+        /// Remove the victim and reuse its bitmap when the cache owns it exclusively.
+        LVRef<LVDrawBuf> takeBufferFor(int page)
+        {
+            LVLock lock(_mutex);
+            auto &item = _items[findSlot(page)];
+            if (!item._valid)
+                return LVRef<LVDrawBuf>();
+            finishItem(item);
+            LVRef<LVDrawBuf> buffer;
+            if (item._drawbuf.getRefCount() == 1)
+                buffer = item._drawbuf;
+            clearItem(item);
+            return buffer;
+        }
+#endif
+        /// set page to cache
+        void set( int offset, int page, LVRef<LVDrawBuf> drawbuf, LVRef<LVThread> thread,
+                  bool headerDirty = false )
+        {
+            LVLock lock(_mutex);
+            const int slot = findSlot(page);
             _last = slot;
             if (_items[slot]._valid && !_items[slot]._ready)
                 _items[slot]._thread->join();
@@ -176,11 +213,7 @@ class LVDocViewImageCache
                 if ( _items[i]._valid &&
                      ( (_items[i]._offset == offset && offset!=-1)
                       || (_items[i]._page==page && page!=-1)) ) {
-                    if ( !_items[i]._ready ) {
-                        _items[i]._thread->join();
-                        _items[i]._thread = NULL;
-                        _items[i]._ready = true;
-                    }
+                    finishItem(_items[i]);
                     _last = i;
                     _used[i] = ++_clock;
                     return _items[i]._drawbuf;
@@ -224,16 +257,8 @@ class LVDocViewImageCache
         void clear()
         {
             LVLock lock( _mutex );
-            for ( int i=0; i<CACHE_SIZE; i++ ) {
-                if ( _items[i]._valid && !_items[i]._ready ) {
-                    _items[i]._thread->join();
-                }
-                _items[i]._thread.Clear();
-                _items[i]._valid = false;
-                _items[i]._drawbuf.Clear();
-                _items[i]._offset = -1;
-                _items[i]._page = -1;
-            }
+            for (auto &item : _items)
+                clearItem(item);
         }
         LVDocViewImageCache()
         : _clock(0), _last(0)
@@ -329,7 +354,14 @@ typedef LVArray<int> LVBookMarkPercentInfo;
 class LVDocView : public CacheLoadingCallback
 {
     friend class LVDrawThread;
+public:
+    enum class PageSearchStatus { Pending, Found, NotFound, Canceled };
 private:
+    struct PageSearch;
+    std::unique_ptr<PageSearch> m_pageSearch;
+    std::unique_ptr<PageSearch> createPageSearch(const lString32 &pattern, int origin, int direction, int fromPage);
+    PageSearchStatus stepPageSearch(PageSearch &search, ldomTextSearch::Clock::time_point deadline,
+                                    int &foundPage);
     void updatePageNumbers(LVTocItem *item, LVTocSectionIndex *sections);
 
     int m_bitsPerPixel;
@@ -479,6 +511,7 @@ private:
     /// format of document from cache is known
     virtual void OnCacheFileFormatDetected( doc_format_t fmt );
     void insertBookmarkPercentInfo(int start_page, int end_y, int percent);
+    int getChapterPagesRemaining(int pageIndex, int pageCount);
 
     void updateDocStyleSheet();
 
@@ -712,6 +745,10 @@ public:
     /// page, 1 skips it, and -1 searches the other side of the current page.
     /// A previous match can anchor navigation on either page of the visible spread.
     int searchPages(const lString32 &pattern, int origin, int direction, int fromPage = -1);
+    /// Begin a search that can yield to the UI. Reflow and document changes cancel it.
+    bool beginPageSearch(const lString32 &pattern, int origin, int direction, int fromPage = -1);
+    PageSearchStatus continuePageSearch(int &foundPage);
+    void cancelPageSearch();
     /// get page text, -1 for current page
     lString32 getPageText( bool wrapWords, int pageIndex=-1 );
     /// returns number of non-space characters on current page

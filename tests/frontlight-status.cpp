@@ -31,6 +31,140 @@ static std::string rawPixels(LVDrawBuf &buf) {
   result.append((const char *)buf.GetScanLine(y),buf.GetRowSize());
  return result;
 }
+
+static bool statusTextMatches(LVDocView &view, int page, const lString32 &text,
+                              int iconWidth = 0, int iconHeight = 0) {
+    constexpr int width = 758;
+    constexpr int height = 64;
+    LVGrayDrawBuf actual(width, height, 8);
+    LVGrayDrawBuf reference(width, height, 8);
+    actual.Clear(0xffffff);
+    reference.Clear(0xffffff);
+    view.drawPageHeader(&actual, lvRect(0, 0, width, height), page,
+                        view.getPageHeaderInfo(), view.getPageCount());
+
+    // Draw the expected text through the left-aligned override, then align it
+    // with the right edge. The progress bar is outside the rows compared here.
+    constexpr int inset = 8;
+    view.setPageHeaderOverride(text);
+    view.drawPageHeader(&reference, lvRect(inset, 0, width, height), page, 0, view.getPageCount());
+    view.setPageHeaderOverride(lString32::empty_str);
+    int textRight = width;
+    int iconLeft = width - iconWidth - 3;
+    if (iconWidth)
+        textRight -= iconWidth + 4 + view.getInfoFont()->getTextWidth(U" ", 1);
+    int offset = textRight - view.getInfoFont()->getTextWidth(text.c_str(), text.length()) - inset;
+    int iconPixels = 0;
+    for (int y = 12; y < height - 12; ++y) {
+        for (int x = 0; x < width; ++x) {
+            if (iconWidth && x >= iconLeft && x < iconLeft + iconWidth) {
+                if (actual.GetPixel(x, y) == 0)
+                    ++iconPixels;
+                continue;
+            }
+            int sample = x < offset ? 0 : x - offset;
+            if (actual.GetPixel(x, y) != reference.GetPixel(sample, y)) {
+                fprintf(stderr, "Status line differs from '%s' at %d,%d\n",
+                        UnicodeToUtf8(text).c_str(), x, y);
+                return false;
+            }
+        }
+    }
+    return iconPixels == iconWidth * iconHeight;
+}
+
+static int testChapterCountdown() {
+    StatusTestView view(8);
+    view.setDefaultFontFace(lString8("DejaVu Sans"));
+    view.Resize(758, 1024);
+    view.overrideVisiblePageCount(1);
+    view.setShowCover(false);
+    CRPropRef props = LVCreatePropsContainer();
+    props->setString(PROP_STATUS_FONT_FACE, "DejaVu Sans");
+    props->setInt(PROP_STATUS_FONT_SIZE, 18);
+    props->setBool(PROP_SHOW_TIME, false);
+    props->setBool(PROP_SHOW_TITLE, false);
+    props->setBool(PROP_SHOW_BATTERY, true);
+    props->setBool(PROP_SHOW_BATTERY_PERCENT, true);
+    props->setBool(PROP_SHOW_POS_PERCENT, true);
+    props->setBool(PROP_SHOW_PAGE_NUMBER, true);
+    props->setBool(PROP_SHOW_PAGE_COUNT, true);
+    view.propsApply(props);
+
+    std::string xml = "<FictionBook><body>";
+    for (int chapter = 0; chapter < 2; ++chapter) {
+        xml += "<section><title><p>Chapter " + std::to_string(chapter + 1) + "</p></title>";
+        for (int paragraph = 0; paragraph < 100; ++paragraph)
+            xml += "<p>The chapter must span multiple pages for the countdown test.</p>";
+        xml += "</section>";
+    }
+    xml += "</body></FictionBook>";
+    CHECK(view.LoadDocument(LVCreateStringStream(lString8(xml.c_str())), U"status-countdown.fb2"));
+    view.Render();
+    view.setBatteryState(CR_BATTERY_STATE_DISCHARGING, CR_BATTERY_CHARGER_NO, 95);
+
+    auto percentageFields = [&view]() {
+        int percent = view.getPosPercent();
+        char text[32];
+        snprintf(text, sizeof(text), "%d%%  [95%%]", percent / 100);
+        return Utf8ToUnicode(text);
+    };
+    constexpr int iconWidth = 14;
+    constexpr int iconHeight = 10;
+    LVRefVec<LVImageSource> icons;
+    for (lUInt32 color : {0x444444u, 0x888888u, 0x000000u, 0xccccccu}) {
+        auto *icon = new LVColorDrawBuf(iconWidth, iconHeight, 32);
+        icon->Clear(color);
+        icons.add(LVCreateDrawBufImageSource(icon, true));
+    }
+    for (int mode : {0, 1}) {
+        CHECK(view.propApply(lString8(PROP_STATUS_LINE), lString32::itoa(mode)));
+        view.Render();
+        int page = 1;
+        CHECK(view.goToPage(page));
+        int total = view.getPageCount();
+        CHECK(total > 4);
+        lString32 basic = view.getPageHeaderPages(page, total, false);
+        lString32 countdown = view.getPageHeaderPages(page, total, true);
+        CHECK(countdown != basic);
+        CHECK(view.getPosPercent() % 100 != 0);
+        lString32 suffix = U"  " + percentageFields();
+
+        CHECK(statusTextMatches(view, page, basic + suffix));
+        CHECK(view.propApply(lString8(PROP_SHOW_CHAPTER_PAGES_REMAIN), U"1"));
+        CHECK(view.getPageHeaderInfo() & PGHDR_CHAPTER_PAGE_REM);
+        CHECK(statusTextMatches(view, page, countdown + suffix));
+        view.setBatteryIcons(icons);
+        CHECK(statusTextMatches(view, page, countdown + suffix, iconWidth, iconHeight));
+        CHECK(view.propApply(lString8(PROP_SHOW_BATTERY_PERCENT), U"0"));
+        CHECK(statusTextMatches(view, page, countdown + U"  " +
+                                lString32::itoa(view.getPosPercent() / 100) + U"%",
+                                iconWidth, iconHeight));
+        CHECK(view.propApply(lString8(PROP_SHOW_BATTERY_PERCENT), U"1"));
+        view.setBatteryIcons(LVRefVec<LVImageSource>());
+
+        CHECK(view.propApply(lString8(PROP_SHOW_PAGE_NUMBER), U"0"));
+        lString32 pageNumber = lString32::itoa(page + 1);
+        int prefixLength = pageNumber.length() + 3; // " / "
+        CHECK(statusTextMatches(view, page, countdown.substr(prefixLength) + suffix));
+        CHECK(view.propApply(lString8(PROP_SHOW_PAGE_COUNT), U"0"));
+        CHECK(statusTextMatches(view, page, percentageFields()));
+        CHECK(view.propApply(lString8(PROP_SHOW_PAGE_NUMBER), U"1"));
+        CHECK(statusTextMatches(view, page, pageNumber + suffix));
+        CHECK(view.propApply(lString8(PROP_SHOW_PAGE_COUNT), U"1"));
+
+        page = total - 1;
+        CHECK(view.goToPage(page));
+        suffix = U"  " + percentageFields();
+        CHECK(statusTextMatches(view, page, view.getPageHeaderPages(page, total, true) + suffix));
+        CHECK(view.propApply(lString8(PROP_SHOW_CHAPTER_PAGES_REMAIN), U"0"));
+        CHECK(!(view.getPageHeaderInfo() & PGHDR_CHAPTER_PAGE_REM));
+        CHECK(statusTextMatches(view, page, view.getPageHeaderPages(page, total, false) + suffix));
+    }
+    puts("PASS: chapter countdown toggles immediately and preserves status percentages and page preferences");
+    return 0;
+}
+
 static int testHeaderCache() {
  for(int mode=0;mode<3;++mode) for(int format=0;format<3;++format) {
   int bits=format==0 ? 8 : format==1 ? 4 : 2;
@@ -115,6 +249,7 @@ int main(int argc,char **argv) {
   CHECK(visible);
  }
  CHECK(argc==3);InitFontManager(lString8::empty_str);CHECK(fontMan->RegisterFont(lString8(argv[1])));
+ CHECK(testChapterCountdown()==0);
  CHECK(testHeaderCache()==0);
  {
  LVDocView view(8);view.setDefaultFontFace(lString8("DejaVu Sans"));view.Resize(1072,1448);

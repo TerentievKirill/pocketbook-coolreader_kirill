@@ -56,6 +56,120 @@ public:
 #include "../cr3gui/src/dictionary_download.h"
 #include "../cr3gui/src/dictionary_download_ui.h"
 #include "../cr3gui/src/stardict.h"
+#include "../cr3gui/src/pbdictionary.h"
+static int dictionaryCursor, dictionaryLength;
+static int stepDictionary(char **word, char **translation, int delta) {
+    static const char *words[] = {"a", "b", "duplicate", "duplicate", "e", "f", "g"};
+    const int next = dictionaryCursor + delta;
+    if (next < 0 || next >= dictionaryLength) return 0;
+    dictionaryCursor = next;
+    *word = const_cast<char *>(words[next]);
+    static char article[4];
+    snprintf(article, sizeof(article), "%d", next);
+    *translation = article;
+    return 1;
+}
+static int nextEntry(char **w, char **t) { return stepDictionary(w, t, 1); }
+static int previousEntry(char **w, char **t) { return stepDictionary(w, t, -1); }
+static void checkEntryPages() {
+    PbDictionary::EntryPages pages(nextEntry, previousEntry);
+    dictionaryLength = 1;
+    dictionaryCursor = 0;
+    pages.start(PbDictionary::ArticleSnapshot("a", "0"), 3, true);
+    CHECK(!pages.previousPage(3) && !pages.nextPage(3) && pages.entries().size()==1);
+    dictionaryLength = 7;
+    pages.start(PbDictionary::ArticleSnapshot("a", "0"), 3, true);
+    CHECK(!pages.previousPage(3) && dictionaryCursor==2);
+    CHECK(pages.nextPage(3));
+    CHECK(!strcmp(pages.entries()[0].word(), "duplicate") && !strcmp(pages.entries()[0].translation(), "3"));
+    CHECK(pages.nextPage(3) && pages.entries().size()==1);
+    CHECK(!pages.nextPage(3) && dictionaryCursor==6);
+    CHECK(pages.previousPage(3));
+    CHECK(pages.previousPage(3) && dictionaryCursor==2);
+    CHECK(!pages.previousPage(3));
+    dictionaryCursor = 1;
+    pages.start(PbDictionary::ArticleSnapshot("b", "1"), 3, true);
+    CHECK(pages.previousPage(3) && pages.entries().size()==1 && !pages.previousPage(3));
+    CHECK(pages.nextPage(3) && !strcmp(pages.entries()[0].word(), "b"));
+}
+static void checkArticleGestures() {
+    using dictview::TouchAction;
+    dictview::TouchGesture touch;
+    const lvRect panel(0,811,1072,1448);
+    CHECK(touch.release(lvPoint(200,1000))==TouchAction::None);
+    touch.begin(lvPoint(200,1000),true,panel);
+    CHECK(touch.captured());
+    CHECK(touch.release(lvPoint(204,1005))==TouchAction::Tap && !touch.captured());
+    touch.begin(lvPoint(200,980),true,panel);
+    CHECK(touch.release(lvPoint(213,775))==TouchAction::NextPage);
+    touch.begin(lvPoint(200,1100),true,panel);
+    CHECK(touch.release(lvPoint(197,1240))==TouchAction::PreviousPage);
+    touch.begin(lvPoint(200,1050),true,panel);
+    CHECK(touch.release(lvPoint(315,1060))==TouchAction::None);
+    touch.begin(lvPoint(200,1050),true,panel);
+    touch.move(lvPoint(200,970));
+    CHECK(touch.release(lvPoint(200,1052))==TouchAction::None);
+    touch.begin(lvPoint(200,850),false,panel);
+    CHECK(touch.release(lvPoint(200,970))==TouchAction::None);
+    touch.begin(lvPoint(200,1050),true,panel);
+    touch.cancel();
+    CHECK(touch.captured() && touch.release(lvPoint(200,940))==TouchAction::None);
+}
+static void checkDictionarySuggestions() {
+    char *packs[] = {
+        const_cast<char *>("ReaderTools en-ru"),
+        const_cast<char *>("ReaderTools ru-cs"),
+        const_cast<char *>("ReaderTools ru-en"),
+        const_cast<char *>("Русский-English FreeDict+WikDict dictionary (ru-en) (StarDict)"),
+        const_cast<char *>("reader.dict UK (StarDict)"),
+        const_cast<char *>("reader.dict FR (StarDict)"),
+        const_cast<char *>("Unknown dictionary"),
+    };
+    auto suggested = [&](const char *word, const char *book, int count) {
+        dictview::DictionaryPreference preference(lString32(word), lString32(book), lString32("en"), Utf8ToUnicode(packs[0]));
+        return dictview::suggestDictionary(preference, packs, count, 0);
+    };
+    CHECK(suggested("Синяя", "", 7)==3);
+    CHECK(suggested("Синяя", "", 2)==1);
+    CHECK(suggested("Синяя", "", 1)==-1);
+    CHECK(suggested("їжа", "ru", 7)==4);
+    CHECK(suggested("bleue", "fr-FR", 7)==5);
+    CHECK(suggested("bleue", "fr-FR", 5)==-1);
+    CHECK(suggested("123", "ru", 7)==-1);
+    CHECK(suggested("aб", "ru", 7)==-1);
+    dictview::DictionaryPreference russianBook(lString32("rus-RU"), lString32("en"));
+    CHECK(dictview::suggestDictionary(russianBook, packs, 7, -1)==3);
+    dictview::DictionaryPreference frenchBook(lString32("fr-CA"), lString32("en"));
+    CHECK(dictview::suggestDictionary(frenchBook, packs, 7, -1)==5);
+    dictview::DictionaryPreference unknownBook(lString32(), lString32("en"));
+    CHECK(dictview::suggestDictionary(unknownBook, packs, 7, -1)==-1);
+    CHECK(dictview::bookDictionaryKey(lString32()).empty());
+    lString8 firstKey = dictview::bookDictionaryKey(lString32("/Books/é/Книга=1.epub"));
+    lString8 secondKey = dictview::bookDictionaryKey(lString32("/Books/ru/Книга=1.epub"));
+    CHECK(firstKey != secondKey && firstKey.pos("=") < 0 && secondKey.pos("=") < 0);
+    CRPropRef preferences = LVCreatePropsContainer();
+    preferences->setString(firstKey.c_str(), "ReaderTools en-ru");
+    preferences->setString(secondKey.c_str(), "ReaderTools ru-en");
+    LVStreamRef saved = LVCreateMemoryStream();
+    CHECK(preferences->saveToStream(saved.get()));
+    saved->SetPos(0);
+    std::string serialized(saved->GetSize(), '\0');
+    lvsize_t size = 0;
+    CHECK(saved->Read(&serialized[0], serialized.size(), &size)==LVERR_OK && size==serialized.size());
+    CRPropRef loaded = LVCreatePropsContainer();
+    CHECK(loaded->loadFromStream(LVCreateStringStream(lString8(serialized.c_str())).get()));
+    CHECK(loaded->getStringDef(firstKey.c_str())=="ReaderTools en-ru");
+    CHECK(loaded->getStringDef(secondKey.c_str())=="ReaderTools ru-en");
+    CHECK(dictview::relevantSuggestion(lString32("ALPH"), lString32("alpha")));
+    CHECK(dictview::relevantSuggestion(lString32("ДОМ"), lString32("домик")));
+    CHECK(!dictview::relevantSuggestion(lString32("walking"), lString32("walk")));
+    CHECK(!dictview::relevantSuggestion(lString32("Синяя"), lString32("zebra")));
+    lvRect body(0,100,800,230);
+    dictview::MissLayout withSuggestion(body,true), editOnly(body,false);
+    CHECK(!withSuggestion.suggestion.isEmpty() && withSuggestion.suggestion.bottom==withSuggestion.edit.top);
+    CHECK(editOnly.suggestion.isEmpty() && editOnly.message.bottom==editOnly.edit.top);
+    CHECK(!editOnly.edit.isEmpty() && withSuggestion.edit.bottom<=body.bottom);
+}
 static void tick() { CHECK(timer); auto fn = timer; timer = NULL; fn(); }
 static void writeFile(const std::string &path, const std::string &data) { std::ofstream file(path,std::ios::binary); file << data; CHECK(file.good()); }
 static std::string readFile(const std::string &path) { std::ifstream file(path,std::ios::binary); return std::string((std::istreambuf_iterator<char>(file)),{}); }
@@ -97,10 +211,10 @@ static int check(const char *font, const char *skin, const char *out) {
     parent->setSkinName(lString32("#settings"));
     parent->enableSettingsEditor(LVCreatePropsContainer(),lString32("Dictionaries"));
     CRMenu *downloads = pbCreateDictionaryDownloadsMenu(parent,2); parent->addItem(downloads); wm.activateWindow(parent);
-    CHECK(downloads->getItems().length()==4 && downloads->getLabel()=="Dictionaries");
+    CHECK(downloads->getItems().length()==8 && downloads->getLabel()=="Dictionaries");
     CHECK(downloads->onSelect()==1 && wm.getTopVisibleWindow()==downloads);
     CRMenu *listing=static_cast<CRMenu*>(downloads->getItems()[0]);
-    CHECK(listing->getItems().length()==4 && listing->getLabel()=="English dictionaries");
+    CHECK(listing->getItems().length()==8 && listing->getLabel()=="English dictionaries");
     CHECK(listing->onSelect()==1 && wm.getTopVisibleWindow()==listing);
     for (int landscape=0;landscape<2;++landscape) {
         wm.reconfigure(landscape?1448:1072,landscape?1072:1448,landscape?CR_ROTATE_ANGLE_90:CR_ROTATE_ANGLE_0);
@@ -112,14 +226,25 @@ static int check(const char *font, const char *skin, const char *out) {
         for(int y=0;y<canvas->GetHeight();++y) for(int x=0;x<canvas->GetWidth();++x) fputc(canvas->GetPixel(x,y),f);
         fclose(f);
     }
-    // All languages have original StarDict downloads and optional PocketBook versions.
+    // The original language groups still offer their PocketBook versions.
     for (int i=0;i<4;++i) {
         CRMenu *language=static_cast<CRMenu*>(downloads->getItems()[i]);
-        CHECK(language->getItems().length()==(i==2?2:4));
+        CHECK(language->getItems().length()==(i==0?8:i==2?2:4));
         CRMenu *versions=static_cast<CRMenu*>(language->getItems()[language->getItems().length()-1]);
         CHECK(versions->getLabel()=="PocketBook versions");
         CHECK(versions->getItems().length()==(i==2?1:3));
     }
+    const char *additionalLanguages[] = {"French", "German", "Polish", "Spanish"};
+    for (int i=0;i<4;++i) {
+        const lString32 languageName(additionalLanguages[i]);
+        CRMenu *language=static_cast<CRMenu*>(downloads->getItems()[i+4]);
+        CHECK(language->getLabel()==languageName+U" dictionaries");
+        CHECK(language->getItems().length()==2);
+        CHECK(language->getItems()[0]->getLabel()==languageName+U" definitions");
+        CHECK(language->getItems()[1]->getLabel()==languageName+U" → English");
+    }
+    CHECK(dictview::name(lString32("reader.dict ES (StarDict)"))=="Spanish definitions");
+    CHECK(dictview::name(lString32("język polski-English FreeDict+WikDict dictionary (pl-en) (StarDict)"))==lString32("Polish → English"));
     CHECK(dictview::name(lString32("ReaderTools en-ru"))==lString32("English → Russian"));
     CHECK(dictview::name(lString32("reader.dict UK (StarDict)"))=="Ukrainian definitions");
     CHECK(dictview::name(lString32("Русский-English FreeDict+WikDict dictionary (ru-en) (StarDict)"))==lString32("Russian → English"));
@@ -127,36 +252,57 @@ static int check(const char *font, const char *skin, const char *out) {
     CHECK(dictview::entrySummary(lString32("/ ˈmed.sɪn /, / ˈmed.ɪ.sɪn / noun лекарство"))==lString32("noun лекарство"));
     CHECK(dictview::entrySummary(lString32("/dev/null is a device"))==lString32("/dev/null is a device"));
     CHECK(dictview::entrySummary(lString32("/ pronunciation /"))==lString32("/ pronunciation /"));
+    checkEntryPages();
+    checkArticleGestures();
+    checkDictionarySuggestions();
     const int dimensions[][2]={{1072,1448},{1448,1072},{800,600}};
     for (int d=0;d<3;++d) {
         int width=dimensions[d][0],height=dimensions[d][1];
         LVGrayDrawBuf canvas(width,height,8); canvas.FillRect(0,0,width,height,0xffffff);
         int top=height/2;
-        int titleHeight=dictview::titleHeight(lvRect(0,top,width,height));
+        lvRect windowRect(0,top,width,height);
+        int titleHeight=dictview::titleHeight(windowRect,true);
+        CHECK(dictview::titleHeight(windowRect,false)*2==titleHeight);
         lvRect title(0,top,width,top+titleHeight),body(0,top+titleHeight,width,height);
-        dictview::Header header(title); dictview::Entries entries(body);
+        dictview::Header header(title,true);
+        dictview::Header compact(lvRect(0,top,width,top+titleHeight/2),false);
+        for (int i=2;i<7;++i) CHECK(compact.buttons[i].isEmpty());
+        CHECK(compact.hit(width/2,top+titleHeight/2)==-1);
+        dictview::Entries entries(body);
         for (int i=0;i<7;++i) {
             const lvRect &button=header.buttons[i];
             CHECK(button.width()>0 && button.height()>=(width>=1000?72:56));
             CHECK(header.hit((button.left+button.right)/2,(button.top+button.bottom)/2)==i);
         }
         CHECK(header.hit(width/2,top-1)==-1);
-        CHECK(entries.count>0 && entries.area.bottom==entries.previous.top);
+        CHECK(entries.count>0 && entries.area==body);
         for (int i=0;i<entries.count;++i) {
             lvRect row=entries.row(i);
             CHECK(row.height()>=60);
             CHECK(entries.hit(width-2,(row.top+row.bottom)/2,entries.count)==i);
         }
-        CHECK(entries.hit(width/2,entries.next.top+1,entries.count)==-1);
+        CHECK(entries.hit(width/2,body.bottom-1,entries.count)==entries.count-1);
+        CHECK(entries.hit(width/2,body.bottom,entries.count)==-1);
         CHECK(entries.hit(width/2,entries.row(0).top,0)==-1);
         CRWindowSkinRef window=wm.getSkin()->getWindowSkin(U"#dict");
-        dictview::header(canvas,window->getTitleSkin(),title,lString32("English → Russian"),4,true);
+        dictview::header(canvas,window->getTitleSkin(),title,lString32("English → Russian"),4,true,true);
+        const dictview::Scrollbar single(body,0,1,1), first(body,0,5,2), last(body,4,5,2);
+        const dictview::Scrollbar before(body,false,true), between(body,true,true), after(body,true,false);
+        CHECK(dictview::Scrollbar(body,false,false).hitArea.isEmpty());
+        CHECK(before.relative && before.thumb.top==before.track.top && after.thumb.bottom==after.track.bottom);
+        CHECK(between.thumb.top>between.track.top && between.thumb.bottom<between.track.bottom);
+        CHECK(single.hitArea.isEmpty() && first.hitArea.width()==dictview::Scrollbar::gutterWidth);
+        CHECK(first.thumb.top==first.track.top && last.thumb.bottom==last.track.bottom);
+        CHECK(first.pageAt(first.track.top)==0 && first.pageAt(first.track.bottom)==4);
+        first.draw(canvas);
+        const int trackX = (first.track.left + first.track.right) / 2;
+        CHECK(canvas.GetPixel(trackX,first.thumb.bottom-1)==0);
+        CHECK((canvas.GetPixel(trackX,first.track.bottom-1) & 0xff)==0xaa);
         for (int i=0;i<entries.count;++i) {
             lvRect row=entries.row(i);
             dictview::entry(canvas,window->getClientSkin(),row,lString32(i==0?"medicine":"medicine ball"),
                 lString32(i==0?"noun · лекарство, медикамент; медицина":"noun · медбол, набивной мяч"),i==0);
         }
-        dictview::navigation(canvas,window->getClientSkin(),entries);
         std::string path=std::string(out)+"/dictionary-lookup-"+std::to_string(width)+".pgm";
         FILE *image=fopen(path.c_str(),"wb"); CHECK(image);
         fprintf(image,"P5\n%d %d\n255\n",width,height);
@@ -167,33 +313,33 @@ static int check(const char *font, const char *skin, const char *out) {
     CHECK(item.onSelect()==1 && dialogs==0 && wifi==0 && pbDictionaryDownloadBusy());
     CHECK(item.onSelect()==1); tick(); CHECK(dialogs==1 && button=="Download" && wifi==0);
     answer(2); CHECK(!pbDictionaryDownloadBusy() && wifi==0 && progress==0);
-    dictionarySchedule(entry); tick(); answer(1); CHECK(wifi==0); tick();
+    pbOfferDictionaryDownload(entry); tick(); answer(1); CHECK(wifi==0); tick();
     CHECK(wifi==1 && progress==1); tick(); CHECK(progress==1); tick(); CHECK(progress==1); tick();
     CHECK(progress==0 && !pbDictionaryDownloadBusy() && result.find("installed")!=std::string::npos);
     CHECK(readFile(target)==payload && access(dictui::temporary,F_OK));
     CRDictionaryDownloadItem installedItem(parent,1,entry); CHECK(installedItem.getSubmenuValue()=="Installed");
-    dictionarySchedule(entry); tick(); CHECK(result.find("Ready to use offline")!=std::string::npos && wifi==1);
+    pbOfferDictionaryDownload(entry); tick(); CHECK(result.find("Ready to use offline")!=std::string::npos && wifi==1);
     unlink(target.c_str());
-    online=false; dictionarySchedule(entry); tick(); answer(1); tick();
+    online=false; pbOfferDictionaryDownload(entry); tick(); answer(1); tick();
     CHECK(result.find("Wi-Fi")!=std::string::npos && progress==0 && !pbDictionaryDownloadBusy()); online=true;
-    failDownload=true; dictionarySchedule(entry); tick(); answer(1); tick(); tick(); tick();
+    failDownload=true; pbOfferDictionaryDownload(entry); tick(); answer(1); tick(); tick(); tick();
     CHECK(result.find("network failure")!=std::string::npos && progress==0 && access(target.c_str(),F_OK) && access(dictui::temporary,F_OK)); failDownload=false;
-    failStart=true; dictionarySchedule(entry); tick(); answer(1); tick();
+    failStart=true; pbOfferDictionaryDownload(entry); tick(); answer(1); tick();
     CHECK(progress==0 && access(dictui::temporary,F_OK) && !pbDictionaryDownloadBusy()); failStart=false;
-    dictionarySchedule(entry); tick(); answer(1); pbCancelDictionaryDownload(false); CHECK(pbDictionaryDownloadBusy()); tick();
+    pbOfferDictionaryDownload(entry); tick(); answer(1); pbCancelDictionaryDownload(false); CHECK(pbDictionaryDownloadBusy()); tick();
     CHECK(progress==1); cancelDownload(1); CHECK(progress==0 && access(dictui::temporary,F_OK) && !timer);
-    dictionarySchedule(entry); tick(); answer(1); tick(); pbCancelDictionaryDownload();
+    pbOfferDictionaryDownload(entry); tick(); answer(1); tick(); pbCancelDictionaryDownload();
     CHECK(progress==0 && !timer && !pbDictionaryDownloadBusy() && access(dictui::temporary,F_OK));
-    dictionarySchedule(entry); tick(); answer(1); pbCancelDictionaryDownload(); CHECK(!timer && !pbDictionaryDownloadBusy());
+    pbOfferDictionaryDownload(entry); tick(); answer(1); pbCancelDictionaryDownload(); CHECK(!timer && !pbDictionaryDownloadBusy());
     answer(1); CHECK(!timer); // stale confirmation after exit must not start a download
-    dictionarySchedule(entry); tick(); answer(1); tick(); tick(); tick();
+    pbOfferDictionaryDownload(entry); tick(); answer(1); tick(); tick(); tick();
     CHECK(dictui::state==dictui::Verifying); cancelDownload(1);
     CHECK(progress==0 && !timer && access(target.c_str(),F_OK) && access(dictui::temporary,F_OK));
-    payload.back()='y'; dictionarySchedule(entry); tick(); answer(1); tick(); tick(); tick(); tick();
+    payload.back()='y'; pbOfferDictionaryDownload(entry); tick(); answer(1); tick(); tick(); tick(); tick();
     CHECK(result.find("verified")!=std::string::npos && progress==0 && access(target.c_str(),F_OK));
     payload=readFile(std::string(out)+"/stardict-good.zip");checksum=hash(payload);
     cr3dict::Entry star={"Test StarDict","ui.stardict","https://example.org/dictionary.zip",checksum.c_str(),"CC BY-SA 4.0",payload.size(),"stardict",4096};
-    dictionarySchedule(star);tick();answer(1);
+    pbOfferDictionaryDownload(star);tick();answer(1);
     for(unsigned i=0;pbDictionaryDownloadBusy();++i){CHECK(i<100);tick();}
     CHECK(progress==0 && result.find("installed")!=std::string::npos);
     auto found=stardict::discover(std::string(dictui::directory)+"/ui.stardict");CHECK(found.size()==1);
@@ -208,14 +354,30 @@ static int check(const char *font, const char *skin, const char *out) {
     auto *russianListing = static_cast<CRMenu *>(russianDownloads->getItems()[0]);
     CHECK(russianListing->getLabel() == lString32("Словари английского языка"));
     CHECK(russianListing->getItems()[0]->getLabel() == lString32("Толковый словарь английского языка"));
-    CHECK(!strcmp(dictionaryLabel(cr3dict::catalog[0]), "Толковый словарь чешского языка"));
-    dictionarySchedule(cr3dict::catalog[0]); tick();
+    auto *russianGerman = static_cast<CRMenu *>(russianDownloads->getItems()[5]);
+    CHECK(russianGerman->getLabel() == lString32("Словари немецкого языка"));
+    CHECK(russianGerman->getItems()[1]->getLabel() == lString32("Немецкий → английский"));
+    CHECK(!strcmp(pbDictionaryDownloadLabel(cr3dict::catalog[0]), "Толковый словарь чешского языка"));
+    pbOfferDictionaryDownload(cr3dict::catalog[0]); tick();
     CHECK(button == "Загрузить" && result.find("Толковый словарь чешского языка") != std::string::npos);
     answer(2);
     std::string localizedError;
     CHECK(!cr3dict::prepare("/nonexistent/cr3-dictionary", entry, localizedError));
     CHECK(localizedError.find("Не удалось") != std::string::npos);
     CRI18NTranslator::setTranslator(NULL);
+    dictview::DictionaryPreference preference(lString32("дом"), lString32("ru"), lString32("en"), lString32("ReaderTools en-ru"));
+    const cr3dict::Entry *recommended = pbSuggestedDictionaryDownload(preference);
+    CHECK(recommended && !strcmp(recommended->filename,"wikdict-ru-en.stardict"));
+    pbOfferDictionaryDownload(*recommended); tick();
+    CHECK(button=="Download" && result.find("Russian → English")!=std::string::npos);
+    answer(2);
+    std::string copied = std::string(dictui::directory) + "/" + recommended->filename;
+    CHECK(mkdir(copied.c_str(),0755)==0);
+    CHECK(pbSuggestedDictionaryDownload(preference)!=recommended);
+    CHECK(rmdir(copied.c_str())==0);
+    dictview::DictionaryPreference newReader(lString32("hello"), lString32("en-GB"), lString32("en"), lString32());
+    recommended = pbSuggestedDictionaryDownload(newReader);
+    CHECK(recommended && !strcmp(recommended->filename,"reader-en.stardict"));
     // The parent owns the submenu, and the window manager owns active windows.
     // Detach before asking the manager to destroy the active child.
     parent->destroyMenu();

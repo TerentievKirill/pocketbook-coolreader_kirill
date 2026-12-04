@@ -1733,7 +1733,7 @@ public:
     }
 
     /// measure text of current paragraph
-    void measureText()
+    void measureText(bool singleFragment)
     {
         int i;
         src_text_fragment_t * lastSrc = NULL;
@@ -1759,7 +1759,28 @@ public:
         #endif
         int first_word_len = 0; // set to -1 when done with it (only used to check
                                 // for single char first word, see below)
-        for ( i=0; i<=m_length; i++ ) {
+        int firstBoundary = 0;
+#if USE_HARFBUZZ != 1 && USE_FRIBIDI != 1
+        // A single text fragment has one font and letter-spacing value.
+        // Go straight to its end when there are no internal segment breaks.
+        if (singleFragment && m_length > 0 && m_length <= MAX_TEXT_CHUNK_SIZE &&
+                !(m_flags[0] & (LCHAR_IS_OBJECT | LCHAR_IS_TO_IGNORE)) && m_text[0] != U'\t') {
+            // The first char can carry a paragraph-start marker.
+            int k = 1;
+            const int segmentBreak = LCHAR_IS_OBJECT | LCHAR_IS_TO_IGNORE | LCHAR_MANDATORY_NEWLINE;
+            while (k < m_length && !(m_flags[k] & segmentBreak) && m_text[k] != U'\t')
+                ++k;
+            if (k == m_length && m_srcs[0]->t.font) {
+                lastSrc = m_srcs[0];
+                lastFont = static_cast<LVFont *>(lastSrc->t.font);
+                lastLetterSpacing = lastSrc->letter_spacing;
+                firstBoundary = m_length;
+            }
+        }
+#else
+        CR_UNUSED(singleFragment);
+#endif
+        for ( i=firstBoundary; i<=m_length; i++ ) {
             LVFont * newFont = NULL;
             lInt16 newLetterSpacing = 0;
             src_text_fragment_t * newSrc = NULL;
@@ -2522,6 +2543,8 @@ public:
         if ( preFormattedOnly || !align )
             align = m_para_dir_is_rtl ? LTEXT_ALIGN_RIGHT : LTEXT_ALIGN_LEFT;
 
+        const bool mayAddLetterSpacing = !light_formatting && align == LTEXT_ALIGN_WIDTH &&
+                                         m_pbuffer->max_added_letter_spacing_percent > 0;
         TR("addLine(%d, %d) y=%d  align=%d", start, end, m_y, align);
 
         // Note: parameter needReduceSpace and variable splitBySpaces (which
@@ -2776,6 +2799,27 @@ public:
         if ( !first && (m_flags[start] & LCHAR_IS_SPACE) && !(lastSrc->flags & LTEXT_FLAG_PREFORMATTED) ) {
             start++;
             lastSrc = m_srcs[start];
+        }
+
+        // Pagination needs only the line box when a line is wholly within one text
+        // fragment and has no links or objects. Painting formats the block again.
+        if (light_formatting && start < end && !m_has_bidi && m_pbuffer->floatcount == 0 &&
+                lastSrc == m_srcs[end-1] &&
+                !(lastSrc->flags & (LTEXT_SRC_IS_OBJECT | LTEXT_IS_LINK | LTEXT_FLAG_PREFORMATTED |
+                                    LTEXT_STRUT_CONFINED | LTEXT_VALIGN_MASK)) &&
+                !(m_flags[start] & (LCHAR_IS_COLLAPSED_SPACE | LCHAR_IS_TO_IGNORE))) {
+            LVFont *font = static_cast<LVFont *>(lastSrc->t.font);
+            const int top = font->getBaseline() + (lastSrc->interval - font->getHeight()) / 2 - lastSrc->valign_dy;
+            if (top > frmline->baseline) {
+                frmline->height += top - frmline->baseline;
+                frmline->baseline = top;
+            }
+            const int height = frmline->baseline + lastSrc->interval - top;
+            if (height > frmline->height)
+                frmline->height = height;
+            m_y += frmline->height;
+            m_pbuffer->height = m_y;
+            return;
         }
 
         // Some words vertical-align positioning might need to be fixed
@@ -3208,6 +3252,7 @@ public:
                     // Flag word that are the start of a link (for in-page footnotes)
                     if ( word->t.start==0 && srcline->flags & LTEXT_IS_LINK ) {
                         word->flags |= LTEXT_WORD_IS_LINK_START;
+                        frmline->flags |= LTEXT_LINE_HAS_LINK_START;
                         // todo: we might miss some links if the source text starts with a space
                     }
 
@@ -3228,35 +3273,33 @@ public:
                     if ( trustDirection)
                         word->flags |= LTEXT_WORD_DIRECTION_KNOWN;
 
-                    // We need to compute how many glyphs can have letter_spacing added, that
-                    // might be done in alignLine() (or not). We have to do it now even if
-                    // not used, as we won't have that information anymore in alignLine().
+                    // Count adjustable glyphs only for lines that can use letter spacing.
                     word->added_letter_spacing = 0;
-                    word->distinct_glyphs = word->t.len; // start with all chars are distinct glyphs
-                    bool seen_non_space = false;
-                    int tailing_spaces = 0;
-                    for ( int j=i-1; j >= wstart; j-- ) {
-                        if ( m_flags[j] & LCHAR_LOCKED_SPACING ) {
-                            // A single char flagged with this makes the whole word non tweakable
-                            word->distinct_glyphs = 0;
-                            tailing_spaces = 0; // prevent tailing spaces correction
-                            break;
+                    word->distinct_glyphs = 0;
+                    if ( mayAddLetterSpacing ) {
+                        word->distinct_glyphs = word->t.len;
+                        bool seen_non_space = false;
+                        int trailing_spaces = 0;
+                        for ( int j=i-1; j >= wstart; j-- ) {
+                            if ( m_flags[j] & LCHAR_LOCKED_SPACING ) {
+                                // A single locked character prevents spacing across the word.
+                                word->distinct_glyphs = 0;
+                                trailing_spaces = 0;
+                                break;
+                            }
+                            if ( !seen_non_space && (m_flags[j] & LCHAR_IS_SPACE) ) {
+                                word->distinct_glyphs--;
+                                trailing_spaces++;
+                                continue;
+                            }
+                            seen_non_space = true;
+                            if ( m_flags[j] & (LCHAR_IS_CLUSTER_TAIL|LCHAR_IS_COLLAPSED_SPACE|LCHAR_IS_TO_IGNORE) ) {
+                                word->distinct_glyphs--;
+                            }
                         }
-                        if ( !seen_non_space && (m_flags[j] & LCHAR_IS_SPACE) ) {
-                            // We'd rather not include the space that ends most words.
-                            word->distinct_glyphs--;
-                            // But some words can be made of a single space, that we'd rather
-                            // not ignore when adjusting spacing.
-                            tailing_spaces++;
-                            continue;
-                        }
-                        seen_non_space = true;
-                        if ( m_flags[j] & (LCHAR_IS_CLUSTER_TAIL|LCHAR_IS_COLLAPSED_SPACE|LCHAR_IS_TO_IGNORE) ) {
-                            word->distinct_glyphs--;
-                        }
-                    }
-                    if ( !seen_non_space && tailing_spaces ) {
-                        word->distinct_glyphs += tailing_spaces;
+                        // Keep standalone spaces adjustable during justification.
+                        if ( !seen_non_space )
+                            word->distinct_glyphs += trailing_spaces;
                     }
 
                     // If we're asked to fit glyphs (avoid glyphs from overflowing line edges and
@@ -3829,7 +3872,7 @@ public:
         // copy paragraph text to buffer
         copyText( start, end );
         // measure paragraph text
-        measureText();
+        measureText(end - start == 1);
 
         // We keep as 'para' the first source text, as it carries
         // the text alignment to use with all added lines.

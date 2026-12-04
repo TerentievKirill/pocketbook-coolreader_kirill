@@ -42,7 +42,6 @@ public:
 #ifdef CR_POCKETBOOK
     virtual int getDefaultSelectionIndex();
     void showContextMenu();
-    void handleContextMenu(int index);
 #endif
     virtual bool onCommand( int command, int params );
 };
@@ -59,7 +58,6 @@ public:
     CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc);
 #ifdef CR_POCKETBOOK
     void showContextMenu();
-    void handleContextMenu(int index);
 #endif
     virtual bool onCommand( int command, int params );
 };

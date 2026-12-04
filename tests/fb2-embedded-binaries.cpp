@@ -96,11 +96,22 @@ static int checkChunkedBinaryStreams()
     }
     binary->insertChildText(lString8("W"));
     binary->insertChildText(lString8("g=\n=QUJD"));
-    auto stream = binary->createBase64Stream();
-    CHECK(!stream.isNull() && stream->GetSize() == 337);
+    auto sequential = binary->createBase64Stream(false);
+    CHECK(!sequential.isNull());
     char buffer[5];
     lvsize_t read = 0;
     lvpos_t pos = 0;
+    CHECK(sequential->Read(buffer, 3, &read) == LVERR_OK && read == 3);
+    CHECK(memcmp(buffer, "ABC", 3) == 0);
+    CHECK(sequential->GetSize() == 337 && sequential->GetPos() == 3);
+    CHECK(sequential->Read(buffer, 3, &read) == LVERR_OK && read == 3);
+    CHECK(memcmp(buffer, "ABC", 3) == 0);
+    CHECK(sequential->Seek(-2, LVSEEK_END, &pos) == LVERR_OK && pos == 335);
+    CHECK(sequential->Read(buffer, sizeof(buffer), &read) == LVERR_OK && read == 2);
+    CHECK(memcmp(buffer, "CZ", 2) == 0 && sequential->Eof());
+
+    auto stream = binary->createBase64Stream();
+    CHECK(!stream.isNull() && stream->GetSize() == 337);
     CHECK(stream->Seek(125, LVSEEK_SET, &pos) == LVERR_OK && pos == 125 && stream->GetPos() == pos);
     CHECK(stream->Read(buffer, sizeof(buffer), &read) == LVERR_OK && read == sizeof(buffer));
     CHECK(memcmp(buffer, "CABCA", sizeof(buffer)) == 0);

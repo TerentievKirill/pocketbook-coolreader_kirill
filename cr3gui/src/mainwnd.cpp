@@ -864,7 +864,7 @@ VIEWER_MENU_4ABOUT=About...
 			int key = 0;
 			int keyFlags = 0;
 			lString8 label( name );
-			if ( _acceleratorTable->findCommandKey( cmd, param, key, keyFlags ) ) {
+			if ( !_acceleratorTable.isNull() && _acceleratorTable->findCommandKey( cmd, param, key, keyFlags ) ) {
 				const char * keyname = getKeyName( key, keyFlags );
 				if ( keyname && keyname[0] )
 					label << "\t" << keyname;

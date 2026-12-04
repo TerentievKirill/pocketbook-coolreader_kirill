@@ -2,6 +2,14 @@
 #include "testutil.h"
 #include <string>
 int main() {
+    CHECK(PbDictionary::articleHtml("<head>&", " [ˈwɜːd]\r\n\003noun\001 & < 3\n\002example\ncontinued", false) ==
+        "<html><body><h2 class=\"dict-headword\"><b>&lt;head&gt;&amp;</b></h2>"
+        "<p><i>[ˈwɜːd]</i><br/><b>noun</b> &amp; &lt; 3<br/><i>example<br/>continued</i></p></body></html>");
+    CHECK(PbDictionary::nativeArticleBody("/dev/null is a device") == "<p>/dev/null is a device</p>");
+    CHECK(PbDictionary::nativeArticleBody("/ˈwɜːd/ noun") == "<p><i>/ˈwɜːd/</i> noun</p>");
+    CHECK(PbDictionary::nativeArticleBody("<div><em>word</em> &amp; meaning</div>\n") ==
+        "<div><em>word</em> &amp; meaning</div>\n");
+    CHECK(PbDictionary::articleHtml("word", "<ol><li>definition</li></ol>", true).pos("<ol><li>definition</li></ol>") >= 0);
     // Native SDIC dictionaries can contain exactly the same HTML as StarDict.
     CHECK(PbDictionary::preview("<div>/<font color=\"gray\">med.s(ı)n</font>/, <font color='green'>noun</font><div>лекарство &amp; медицина</div>") ==
         lString32("/ med.s(ı)n /, noun лекарство & медицина"));

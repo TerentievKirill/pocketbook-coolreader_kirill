@@ -412,7 +412,7 @@ msgstr "Изтриване на цитат"
 
 #: ../src/bmkdlg.cpp:332
 msgid "Citations"
-msgstr "Цитат"
+msgstr "Цитати"
 
 #: ../src/bmkdlg.cpp:448 ../src/viewdlg.cpp:574
 msgid "Cite selection dialog"
@@ -1115,7 +1115,7 @@ msgstr "Изполвай bytecode"
 
 #: ../src/settings.cpp:1489
 msgid "Autohinting"
-msgstr "Автоматични подсказки"
+msgstr "Автоматично изглаждане на контурите"
 
 #: ../src/settings.cpp:1490
 msgid "Light"
@@ -1184,7 +1184,7 @@ msgstr "Заглаждане"
 
 #: ../src/settings.cpp:1562
 msgid "Font hinting"
-msgstr "Подсказки на шрифта"
+msgstr "Напасване на контурите на шрифта"
 
 #: ../src/settings.cpp:1564
 msgid "Font kerning"
@@ -1400,7 +1400,7 @@ msgstr "Ъгъл на завъртане"
 
 #: ../src/settings.cpp:1828
 msgid "Tap action"
-msgstr "Действие при потупване"
+msgstr "Действие при докосване"
 
 #: ../src/settings.cpp:1830
 msgid "Long tap action"
@@ -1424,11 +1424,11 @@ msgstr "Ширина на средната зона за потупване"
 
 #: ../src/settings.cpp:1847
 msgid "Page Turn Swipes"
-msgstr "Замахвания при прелистване"
+msgstr "Прелистване с плъзгане"
 
 #: ../src/settings.cpp:1850
 msgid "Front Light Swipes"
-msgstr "Замахвания за подсветката"
+msgstr "Настройване на подсветката с плъзгане"
 
 #: ../src/settings.cpp:1854
 msgid "Pinch zoom"
@@ -1933,3 +1933,781 @@ msgstr "Потребителската тема е приложена. Прог�
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
 msgstr "Първоначалната тема е възстановена. Програмата ще се рестартира."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Всички поддържани формати"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Изберете кои формати да се отварят в CoolReader"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "CoolReader вече е четецът по подразбиране за избраните формати."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "CoolReader вече е зададен като четец по подразбиране за избраните формати."
+
+msgid "Could not save file associations."
+msgstr "Неуспешно запазване на файловите асоциации."
+
+msgid "Default reader"
+msgstr "Четец по подразбиране"
+
+msgid "Dictionary toolbar"
+msgstr "Лента с инструменти на речника"
+
+msgid "Download $1"
+msgstr "Изтегляне на $1"
+
+msgid "Edit word"
+msgstr "Редактиране на дума"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket и Palm"
+
+msgid "Office documents"
+msgstr "Офис документи"
+
+msgid "Plain text"
+msgstr "Обикновен текст"
+
+msgid "Suggested for this book"
+msgstr "Предложено за тази книга"
+
+msgid "Try $1"
+msgstr "Пробвайте $1"
+
+msgid "Web and help"
+msgstr "Уеб и помощ"
+
+msgid "French dictionaries"
+msgstr "Френски речници"
+
+msgid "German dictionaries"
+msgstr "Немски речници"
+
+msgid "Polish dictionaries"
+msgstr "Полски речници"
+
+msgid "Spanish dictionaries"
+msgstr "Испански речници"
+
+msgid "French definitions"
+msgstr "Определения на френски"
+
+msgid "German definitions"
+msgstr "Определения на немски"
+
+msgid "Polish definitions"
+msgstr "Определения на полски"
+
+msgid "Spanish definitions"
+msgstr "Определения на испански"
+
+msgid "English → French"
+msgstr "Английски → френски"
+
+msgid "English → German"
+msgstr "Английски → немски"
+
+msgid "English → Polish"
+msgstr "Английски → полски"
+
+msgid "English → Spanish"
+msgstr "Английски → испански"
+
+msgid "French → English"
+msgstr "Френски → английски"
+
+msgid "German → English"
+msgstr "Немски → английски"
+
+msgid "Polish → English"
+msgstr "Полски → английски"
+
+msgid "Spanish → English"
+msgstr "Испански → английски"
+
+msgid "Refresh, orientation and status line"
+msgstr "Опресняване, ориентация и лента на състоянието"
+
+msgid "Show frontlight brightness"
+msgstr "Показване на яркостта на подсветката"
+
+msgid "Show frontlight icon"
+msgstr "Показване на иконата на подсветката"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Показване на цветовата температура на подсветката (%)"
+
+msgid "Screen & sleep"
+msgstr "Екран и заспиване"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Close"
+msgstr "Затваряне"
+
+msgid "Dictionaries"
+msgstr "Речници"
+
+msgid "Download"
+msgstr "Изтегляне"
+
+msgid "Entries"
+msgstr "Речникови статии"
+
+msgid "Installed"
+msgstr "Инсталиран"
+
+msgid "Pick word"
+msgstr "Избор на дума"
+
+msgid ""
+"\n"
+"Firmware: "
+msgstr ""
+"\n"
+"Фърмуер: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"Инсталираната версия не е променена."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Файлът на речника е твърде голям за този четец."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr "Вече съществува речник с това име. Съществуващият файл е запазен."
+
+msgid "About & updates"
+msgstr "За приложението и актуализации"
+
+msgid "About CoolReader"
+msgstr "За CoolReader"
+
+msgid "Additional reader action"
+msgstr "Допълнително действие на читателя"
+
+msgid "Advanced"
+msgstr "Разширени"
+
+msgid "An insecure update URL was rejected."
+msgstr "Незащитен адрес за актуализация е отхвърлен."
+
+msgid "Book and application information"
+msgstr "Информация за книгата и приложението"
+
+msgid "Button shortcuts"
+msgstr "Бързи клавиши с бутони"
+
+msgid "Buttons, taps and gestures"
+msgstr "Бутони, докосвания и жестове"
+
+msgid "Cancel"
+msgstr "Отказ"
+
+msgid "Changes apply on Done"
+msgstr "Промените се прилагат на Готово"
+
+msgid "Check for updates"
+msgstr "Проверка за актуализации"
+
+msgid "Check for updates automatically"
+msgstr "Автоматична проверка за актуализации"
+
+msgid "Checking and installing..."
+msgstr "Проверка и инсталиране..."
+
+msgid "Checking for updates..."
+msgstr "Проверка за актуализации..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"Несъответствие в контролната сума. Изтегленият файл може да е повреден. "
+"Моля, опитайте отново."
+
+msgid "Choose an action"
+msgstr "Изберете действие"
+
+msgid "Choose dictionary"
+msgstr "Избор на речник"
+
+msgid "Connecting to the download server..."
+msgstr "Свързване към сървъра за изтегляне..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader OTA Актуализиране"
+
+msgid "Could not check for updates."
+msgstr "Проверката за актуализации не успя."
+
+msgid "Could not check for updates.\n"
+msgstr "Проверката за актуализации не успя.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Недовършеното изтегляне не може да бъде изтрито. Проверете паметта на четец."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Защитеното изтегляне не може да бъде завършено. Проверете връзката си и "
+"опитайте отново."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Временните файлове не можаха да се създадат. Проверете свободното място и "
+"достъпа до паметта през USB."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr ""
+"Не можа да се създадат папки за изчакване. Проверете свободното място за "
+"съхранение."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr "Не можа да се създаде папката с речника. Проверете паметта на четеца."
+
+msgid "Could not download the dictionary."
+msgstr "Речникът не може да бъде изтеглен."
+
+msgid "Could not download the update."
+msgstr "Актуализацията не може да бъде изтеглена."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Не можа да завърши инсталирането на речника."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Инсталирането на речника не може да бъде завършено. Проверете паметта на "
+"четеца и опитайте отново."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Не можа да завърши записването на речниковите файлове."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"Изтеглянето не може да бъде завършено. Проверете свободното място за "
+"съхранение."
+
+msgid "Could not initialize the network connection."
+msgstr "Не можа да се инициализира мрежовата връзка."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Не може да се подготви папката на речника."
+
+msgid "Could not read the downloaded package."
+msgstr "Изтегленият пакет не може да бъде прочетен."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr ""
+"Не може да се запазят файловете на речника. Проверете паметта на четеца."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"Позицията за четене и отметките не могат да бъдат запазени. Промените може "
+"да бъдат загубени."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Настройките не можаха да се запазят. Промените може да се изгубят при "
+"затваряне на CoolReader."
+
+msgid "Could not save staging files. Check free storage."
+msgstr ""
+"Не можа да се запише файловете за изчакване. Проверете свободното място за "
+"съхранение."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"Изтеглянето не може да бъде запазено. Проверете свободното място за "
+"съхранение и достъпа до него."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Подготвената актуализация не можа да се запази. Проверете свободното място.\n"
+"Инсталираната версия не е променена."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr "Не може да се насрочи рестартиране. Рестартирайте CoolReader ръчно."
+
+msgid "Could not start the download.\n"
+msgstr "Изтеглянето не може да започне.\n"
+
+msgid "Could not start the network connection."
+msgstr "Не може да се стартира мрежовата връзка."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Актуализацията не можа да се разархивира или запази. Проверете свободното "
+"място и я изтеглете отново."
+
+msgid "Could not unpack the dictionary."
+msgstr "Речникът не може да бъде разопакован."
+
+msgid "Could not write staging files. Check free storage."
+msgstr ""
+"Не можа да се запише в подготвителните файлове. Проверете свободното място "
+"за съхранение."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Неуспешно свързване с Wi-Fi. Проверете мрежовите настройки на четеца и "
+"опитайте отново."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"Не мога да се свържа към Wi-Fi. речникът все още е на разположение офлайн."
+
+msgid "Couldn't find the browser binary @"
+msgstr "Изпълнимият файл на браузъра не може да бъде намерен в @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "Не можах да намеря изпълнимия файл на предната светлина в @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "Не можах да намеря мрежовия изпълним файл на адрес @"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"Браузърът на PocketBook не можа да се отвори. Речникът е още отворен. "
+"Опитайте отново."
+
+msgid "Czech definitions"
+msgstr "Определения на чешки"
+
+msgid "Czech dictionaries"
+msgstr "Чешки речници"
+
+msgid "Czech → English"
+msgstr "Чешки → английски"
+
+msgid "Czech → Russian"
+msgstr "Чешки → руски"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Речникът е инсталиран. Отворете „Речник“ и докоснете името на речника "
+"отгоре, за да го изберете. Не е необходимо рестартиране."
+
+msgid "Done applies changes"
+msgstr "Прилагане на промените"
+
+msgid "Download cancelled."
+msgstr "Изтеглянето е отменено."
+
+msgid "Download dictionary"
+msgstr "Изтегляне на речник"
+
+msgid "Downloading $1: $2 KB"
+msgstr "Изтегляне на $1: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Речниците се инсталират веднага след изтеглянето"
+
+msgid "Empty TOC"
+msgstr "Съдържанието е празно"
+
+msgid "English definitions"
+msgstr "Определения на английски"
+
+msgid "English dictionaries"
+msgstr "Английски речници"
+
+msgid "English → Czech"
+msgstr "Английски → чешки"
+
+msgid "English → Russian"
+msgstr "Английски → руски"
+
+msgid "Enter a page number"
+msgstr "Въведете номера на страницата"
+
+msgid "Extra bold"
+msgstr "Силно удебелен"
+
+msgid "Extra heavy"
+msgstr "Максимално удебелен"
+
+msgid "Find text in this book"
+msgstr "Търсене на текст в тази книга"
+
+msgid "Font & text"
+msgstr "Шрифт и текст"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Шрифт, размер, тегло и разредка"
+
+msgid "Font sample"
+msgstr "Преглед на шрифта"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Примерен шрифт (мащабиран, за да се побере)"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Шрифт, оформление на страницата, контроли и речници"
+
+msgid "For other PocketBook apps too"
+msgstr "Също за други приложения на PocketBook"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Безплатно изтегляне. Свържете се с Wi-Fi, за да инсталирате речника. След "
+"това можете да го използвате офлайн."
+
+msgid "Free downloads · use offline"
+msgstr "Безплатни изтегляния · използване офлайн"
+
+msgid "Free · works offline"
+msgstr "Безплатно · работи офлайн"
+
+msgid "Get dictionaries"
+msgstr "Изтегляне на речници"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Много силно удебелен"
+
+msgid "Help with reading and controls"
+msgstr "Помощ при четене и контроли"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Инсталирана версия: $1\n"
+"Налична версия: $2\n"
+"Да се изтегли ли актуализацията? Настройките и историята на четене ще се запазят. След проверката можете да изберете кога да рестартирате."
+
+msgid "Jump to a chapter"
+msgstr "Преминаване към глава"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Запазете подготвено копие за следващата сесия на четене"
+
+msgid "Later"
+msgstr "По-късно"
+
+msgid "Line spacing"
+msgstr "Редова разредка"
+
+msgid "Look up a word"
+msgstr "Потърсете дума"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Полета, срички и бележки под линия"
+
+msgid "Mark the current page"
+msgstr "Маркиране на текущата страница"
+
+msgid "Medium"
+msgstr "Средно удебелен"
+
+msgid "More tools"
+msgstr "Още инструменти"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Няма достъпен речник. Докоснете името на речника отгоре, след което изберете"
+" „Изтегляне на речници“."
+
+msgid "No book to open!"
+msgstr "Няма книга за отваряне!"
+
+msgid "No dictionaries installed."
+msgstr "Няма инсталирани речници."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Няма актуализация за този модел, фърмуер или канал.\n"
+"Модел: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr "Няма достатъчно свободно място за разопаковане на този речник."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Нямате достатъчно свободно място за съхранение. Освободете малко място на "
+"терминала и опитайте отново."
+
+msgid "Notes and highlights"
+msgstr "Бележки и откроен текст"
+
+msgid "Offline"
+msgstr "Офлайн"
+
+msgid "Page layout"
+msgstr "Оформление на страницата"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Страници, бележки, скорошни книги и помощ"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook у дома"
+
+msgid "PocketBook versions"
+msgstr "Версии за PocketBook"
+
+msgid "Prepare book for faster opening"
+msgstr "Подгответе книгата за по-бързо отваряне"
+
+msgid "Read"
+msgstr "Четене"
+
+msgid "Reader defaults"
+msgstr "Настройки по подразбиране на четеца"
+
+msgid "Reader menu"
+msgstr "Меню за четене"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Готов за офлайн употреба. Отворете „Речник“ и докоснете името на речника "
+"отгоре, за да го изберете."
+
+msgid "Recent books"
+msgstr "Най-скорошни книги"
+
+msgid "Rendering, document styles and cache"
+msgstr "Рендиране, стилове на документи и кеш"
+
+msgid "Restart now"
+msgstr "Рестартиране сега"
+
+msgid "Return to a saved place"
+msgstr "Връщане към запазено място"
+
+msgid "Return to the device library"
+msgstr "Връщане към библиотеката на устройството"
+
+msgid "Review saved passages"
+msgstr "Преглед на запазени пасажи"
+
+msgid "Russian definitions"
+msgstr "Определения на руски"
+
+msgid "Russian dictionaries"
+msgstr "Руски речници"
+
+msgid "Russian → Czech"
+msgstr "Руски → чешки"
+
+msgid "Russian → English"
+msgstr "Руски → английски"
+
+msgid "Save a bookmark"
+msgstr "Запазване на отметка"
+
+msgid "Save a passage from this page"
+msgstr "Запазване на пасаж от тази страница"
+
+msgid "Save reading progress"
+msgstr "Запазване на напредъка в четенето"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Запазване на текущото място и отметките сега"
+
+msgid "See the current button assignments"
+msgstr "Вижте текущите задания на бутоните"
+
+msgid "Select a word to look up first."
+msgstr "Изберете думата, която искате да търсите първа."
+
+msgid "Selected"
+msgstr "Избрани"
+
+msgid "Semi-bold"
+msgstr "Полуудебелен"
+
+msgid "Slightly heavier"
+msgstr "Малко по-удебелен"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Превключване към наскоро отворена книга"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Докоснете името на речника отгоре, след което изберете „Изтегляне на "
+"речници“. Изтеглянията са безплатни и речниците работят офлайн."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "Браузърът PocketBook не е наличен на това устройство."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "Архивът трябва да съдържа един пълен StarDict речник."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "Архивът на речника съдържа опасно име на файл."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "Архивът на речника съдържа конфликтни имена на файлове."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "Архивът на речника е непълен или не може да бъде запазен."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr ""
+"Изтеглянето на речника не може да бъде проверено. Моля, опитайте отново."
+
+msgid "The dictionary download is larger than expected."
+msgstr "Изтегленият речник е по-голям от очакваното."
+
+msgid "The downloaded file could not be checked."
+msgstr "Изтегленият файл не може да бъде проверен."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "Изтегленият пакет е за различна версия или е непълен."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr "Изтегленият пакет не е съвместим с този четец и фърмуер."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr "Заявката за мрежата не успя. Проверете връзката и опитайте отново."
+
+msgid "The server response exceeds the permitted size."
+msgstr "Отговорът на сървъра надвишава разрешения размер."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "Разопакованият речник е твърде голям за този четец."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "Архивът за актуализация е невалиден или съдържа опасни пътища."
+
+msgid "The update server returned HTTP "
+msgstr "Сървърът за актуализация върна HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"Сървърът върна невалидна информация за версията или не предложи съвместима "
+"актуализация за този четец. Опитайте отново по-късно."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr "Този StarDict речник е непълна или използва неподдържан формат."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Това изтегляне StarDict не е поддържан архив ZIP."
+
+msgid "This book"
+msgstr "Тази книга"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr "Този речник вече е инсталиран. Съществуващият ви файл е запазен."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr "Този речник вече е инсталиран. Съществуващите ви файлове са запазени."
+
+msgid "Ukrainian definitions"
+msgstr "Определения на украински"
+
+msgid "Ukrainian dictionaries"
+msgstr "Украински речници"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Неизвестен модел или неподдържан интерфейс на фърмуера. Вижте приложеното "
+"ръководство."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "Актуализацията е отменена. Инсталираната версия не е променена."
+
+msgid "User manual"
+msgstr "Ръководство за потребителя"
+
+msgid "Verifying and preparing the update..."
+msgstr "Проверка и подготовка на актуализацията..."
+
+msgid "Version"
+msgstr "Версия"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"Версия $1 е проверена и е готова за инсталиране.\n"
+"Изберете „Рестартиране сега“, за да я инсталирате сега, или „По-късно“, за да я инсталирате при следващото стартиране на CoolReader."
+
+msgid "Version and software updates"
+msgstr "Версия и софтуерни актуализации"
+
+msgid "Web lookup"
+msgstr "Потърсете в мрежата"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Думата не е намерена."
+
+msgid "You have the latest version ($1)."
+msgstr "Имате най-новата версия ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Автоматично срязване на думи]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Използвайте само меки тирета]"
+
+msgid "Interface language"
+msgstr "Език на интерфейса"
+
+msgid "Device language"
+msgstr "Език на устройството"
+
+msgid "Could not change the interface language."
+msgstr "Езикът на интерфейса не можа да се смени."

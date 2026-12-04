@@ -24,6 +24,8 @@
 #include "lvfilemappedstream.h"
 #include "lvstreamutils.h"
 #include "crlog.h"
+#include <algorithm>
+#include <limits>
 
 #if !defined(__SYMBIAN32__) && defined(_WIN32)
 extern "C" {
@@ -40,25 +42,18 @@ extern "C" {
 #include <errno.h>
 #endif
 
-// To support "large files" on 32-bit platforms
-// Since we have defined own types 'lvoffset_t', 'lvpos_t' and do not use the system type 'off_t'
-// it is logical to define our own wrapper function 'lseek'.
-static inline lvpos_t cr3_lseek(int fd, lvoffset_t offset, int whence) {
-#if LVLONG_FILE_SUPPORT == 1
-    return (lvpos_t)::lseek64(fd, (off64_t)offset, whence);
-#else
-    return (lvpos_t)::lseek(fd, (off_t)offset, whence);
-#endif
-}
-
 LVStreamBufferRef LVFileMappedStream::GetReadBuffer(lvpos_t pos, lvpos_t size)
 {
     LVStreamBufferRef res;
-    if ( !m_map )
+    if ( (m_mode!=LVOM_APPEND && m_mode!=LVOM_READ) || pos > m_size || size > m_size - pos || size == 0 )
         return res;
-    if ( (m_mode!=LVOM_APPEND && m_mode!=LVOM_READ) || pos + size > m_size || size==0 )
+    if (!m_map) {
+        const lvpos_t savedPos = m_pos;
+        res = LVStream::GetReadBuffer(pos, size);
+        m_pos = savedPos;
         return res;
-    return LVStreamBufferRef ( new LVBuffer( LVStreamRef(this), m_map + pos, size, true ) );
+    }
+    return LVStreamBufferRef ( new LVBuffer( this, m_map + pos, size, true ) );
 }
 
 LVStreamBufferRef LVFileMappedStream::GetWriteBuffer(lvpos_t pos, lvpos_t size)
@@ -66,28 +61,15 @@ LVStreamBufferRef LVFileMappedStream::GetWriteBuffer(lvpos_t pos, lvpos_t size)
     LVStreamBufferRef res;
     if ( !m_map )
         return res;
-    if ( m_mode!=LVOM_APPEND || pos + size > m_size || size==0 )
+    if ( m_mode!=LVOM_APPEND || pos > m_size || size > m_size - pos || size == 0 )
         return res;
-    return LVStreamBufferRef ( new LVBuffer( LVStreamRef(this), m_map + pos, size, false ) );
+    return LVStreamBufferRef ( new LVBuffer( this, m_map + pos, size, false ) );
 }
 
 lverror_t LVFileMappedStream::Seek(lvoffset_t offset, lvseek_origin_t origin, lvpos_t* pNewPos)
 {
-    //
-    lvpos_t newpos = m_pos;
-    switch ( origin )
-    {
-        case LVSEEK_SET:
-            newpos = offset;
-            break;
-        case LVSEEK_CUR:
-            newpos += offset;
-            break;
-        case LVSEEK_END:
-            newpos = m_size + offset;
-            break;
-    }
-    if ( newpos>m_size )
+    lvpos_t newpos;
+    if (!LVSeekWithin(m_pos, m_size, offset, origin, newpos))
         return LVERR_FAIL;
     if ( pNewPos!=NULL )
         *pNewPos = newpos;
@@ -129,65 +111,116 @@ lverror_t LVFileMappedStream::error()
 #endif
     m_map = NULL;
     m_size = 0;
+    m_pos = 0;
     m_mode = LVOM_ERROR;
     return LVERR_FAIL;
 }
 
 lverror_t LVFileMappedStream::Read(void* buf, lvsize_t count, lvsize_t* nBytesRead)
 {
-    if ( !m_map )
-        return LVERR_FAIL;
-    int cnt = (int)count;
-    if ( m_pos + cnt > m_size )
-        cnt = (int)(m_size - m_pos);
-    if ( cnt <= 0 )
-        return LVERR_FAIL;
-    memcpy( buf, m_map + m_pos, cnt );
-    m_pos += cnt;
     if (nBytesRead)
-        *nBytesRead = cnt;
+        *nBytesRead = 0;
+    // ZIP headers can have empty extra fields.
+    if (!count)
+        return LVERR_OK;
+    if (m_pos >= m_size)
+        return LVERR_FAIL;
+    if (count > m_size - m_pos)
+        count = m_size - m_pos;
+    if (m_map) {
+        memcpy(buf, m_map + m_pos, count);
+    } else {
+#ifdef __linux__
+        // The archive keeps this stream after the initial mapping is released.
+        // Positional reads keep fragment seeks independent of the descriptor.
+        ssize_t bytes;
+        do {
+#if LVLONG_FILE_SUPPORT == 1
+            bytes = pread64(m_fd, buf, count, m_pos);
+#else
+            bytes = pread(m_fd, buf, count, m_pos);
+#endif
+        } while (bytes < 0 && errno == EINTR);
+        if (bytes <= 0)
+            return LVERR_FAIL;
+        count = static_cast<lvsize_t>(bytes);
+#else
+        return LVERR_FAIL;
+#endif
+    }
+    m_pos += count;
+    if (nBytesRead)
+        *nBytesRead = count;
     return LVERR_OK;
+}
+
+bool LVFileMappedStream::readExact(void *buf, lvsize_t count)
+{
+    const lvpos_t position = m_pos;
+    lvsize_t actual;
+    if (count <= m_size - position && Read(buf, count, &actual) == LVERR_OK && actual == count)
+        return true;
+    m_pos = position;
+    return false;
 }
 
 bool LVFileMappedStream::Read(lUInt8* buf)
 {
-    if ( m_pos < m_size ) {
-        *buf = m_map[ m_pos++ ];
-        return true;
-    }
-    return false;
+    return readExact(buf, 1);
 }
 
 bool LVFileMappedStream::Read(lUInt16* buf)
 {
-    if ( m_pos+1 < m_size ) {
-        *buf = m_map[ m_pos ] | ( ( (lUInt16)m_map[ m_pos+1 ] )<<8 );
-        m_pos += 2;
-        return true;
-    }
-    return false;
+    lUInt8 bytes[2];
+    if (!readExact(bytes, sizeof(bytes)))
+        return false;
+    *buf = bytes[0] | (static_cast<lUInt16>(bytes[1]) << 8);
+    return true;
 }
 
 bool LVFileMappedStream::Read(lUInt32* buf)
 {
-    if ( m_pos+3 < m_size ) {
-        *buf = m_map[ m_pos ] | ( ( (lUInt32)m_map[ m_pos+1 ] )<<8 )
-                | ( ( (lUInt32)m_map[ m_pos+2 ] )<<16 )
-                | ( ( (lUInt32)m_map[ m_pos+3 ] )<<24 )
-                ;
-        m_pos += 4;
-        return true;
-    }
-    return false;
+    lUInt8 bytes[4];
+    if (!readExact(bytes, sizeof(bytes)))
+        return false;
+    *buf = bytes[0] | (static_cast<lUInt32>(bytes[1]) << 8) |
+        (static_cast<lUInt32>(bytes[2]) << 16) | (static_cast<lUInt32>(bytes[3]) << 24);
+    return true;
 }
 
 int LVFileMappedStream::ReadByte()
 {
-    if ( m_pos < m_size ) {
-        return m_map[ m_pos++ ];
-    }
-    return -1;
+    lUInt8 byte;
+    return readExact(&byte, 1) ? byte : -1;
 }
+
+#ifdef __linux__
+lverror_t LVFileMappedStream::getcrc32(lUInt32 &dst)
+{
+    if (!m_map || m_mode != LVOM_READ)
+        return LVNamedStream::getcrc32(dst);
+    if (!_crc) {
+        // The checksum must scan the whole archive, even if most assets
+        // will be read much later. Drop our references to completed ranges.
+        constexpr lvsize_t chunkSize = 512 * 1024;
+        for (lvpos_t pos = 0; pos < m_size;) {
+            const lvsize_t count = std::min(chunkSize, m_size - pos);
+            _crc = lStr_crc32(_crc, m_map + pos, count);
+            if (m_size > chunkSize)
+                madvise(m_map + pos, count, MADV_DONTNEED);
+            pos += count;
+        }
+    }
+    dst = _crc;
+    return LVERR_OK;
+}
+
+void LVFileMappedStream::releaseReadMapping()
+{
+    if (m_map && m_mode == LVOM_READ && !m_bufferCount)
+        UnMap();
+}
+#endif
 
 lverror_t LVFileMappedStream::Write(const void* buf, lvsize_t count, lvsize_t* nBytesWritten)
 {
@@ -195,7 +228,7 @@ lverror_t LVFileMappedStream::Write(const void* buf, lvsize_t count, lvsize_t* n
         return LVERR_FAIL;
     lvsize_t maxSize = (lvsize_t)(m_size - m_pos);
     if ( maxSize<=0 )
-        return LVERR_FAIL; // end of file reached: resize is not supported yet
+        return LVERR_FAIL; // Writes are limited to the mapped extent.
     if ( count > maxSize || count > m_size )
         count = maxSize;
     memcpy( m_map + m_pos, buf, count );
@@ -205,7 +238,7 @@ lverror_t LVFileMappedStream::Write(const void* buf, lvsize_t count, lvsize_t* n
     return LVERR_OK;
 }
 
-LVFileMappedStream* LVFileMappedStream::CreateFileStream(lString32 fname, lvopen_mode_t mode, int minSize)
+LVFileMappedStream* LVFileMappedStream::CreateFileStream(lString32 fname, lvopen_mode_t mode, lvsize_t minSize)
 {
     LVFileMappedStream * f = new LVFileMappedStream();
     if ( f->OpenFile( fname, mode, minSize )==LVERR_OK ) {
@@ -218,6 +251,8 @@ LVFileMappedStream* LVFileMappedStream::CreateFileStream(lString32 fname, lvopen
 
 lverror_t LVFileMappedStream::Map()
 {
+    if (!m_size)
+        return m_mode == LVOM_APPEND ? LVERR_OK : error();
 #if defined(_WIN32)
     m_hMap = CreateFileMapping(
                  m_hFile,
@@ -246,11 +281,12 @@ lverror_t LVFileMappedStream::Map()
     return LVERR_OK;
 #else
     int mapFlags = (m_mode==LVOM_READ) ? PROT_READ : PROT_READ | PROT_WRITE;
-    m_map = (lUInt8*)mmap( 0, m_size, mapFlags, MAP_SHARED, m_fd, 0 );
-    if ( m_map == MAP_FAILED ) {
-        CRLog::error( "LVFileMappedStream::Map() -- Cannot map file to memory" );
+    void *mapping = mmap(0, m_size, mapFlags, MAP_SHARED, m_fd, 0);
+    if (mapping == MAP_FAILED) {
+        CRLog::error("LVFileMappedStream::Map() -- Cannot map file to memory");
         return error();
     }
+    m_map = static_cast<lUInt8 *>(mapping);
     return LVERR_OK;
 #endif
 }
@@ -273,70 +309,56 @@ lverror_t LVFileMappedStream::UnMap()
         }
         m_hMap = NULL;
     }
-    if ( res!=LVERR_OK )
-        return error();
     return res;
 #else
-    if ( m_map!=NULL && munmap( m_map, m_size ) == -1 ) {
-        m_map = NULL;
+    if (m_map && munmap(m_map, m_size) == -1) {
         CRLog::error("LVFileMappedStream::UnMap() -- Error while unmapping file");
-        return error();
+        return LVERR_FAIL;
     }
+    m_map = nullptr;
     return LVERR_OK;
 #endif
 }
 
 lverror_t LVFileMappedStream::SetSize(lvsize_t size)
 {
-    // support only size grow
-    if ( m_mode!=LVOM_APPEND )
+    if (m_mode != LVOM_APPEND)
         return LVERR_FAIL;
-    if ( size == m_size )
+    if (size == m_size)
         return LVERR_OK;
-    //if ( size < m_size )
-    //    return LVERR_FAIL;
-
-    bool wasMapped = false;
-    if ( m_map!=NULL ) {
-        wasMapped = true;
-        if ( UnMap()!=LVERR_OK )
-            return LVERR_FAIL;
-    }
-    m_size = size;
+    // A caller can keep a direct buffer alive independently of the stream.
+    if (m_bufferCount || size > std::numeric_limits<size_t>::max())
+        return LVERR_FAIL;
+#if defined(_WIN32)
+    using FileOffset = LONGLONG;
+#elif LVLONG_FILE_SUPPORT == 1
+    using FileOffset = off64_t;
+#else
+    using FileOffset = off_t;
+#endif
+    if (size > static_cast<lUInt64>(std::numeric_limits<FileOffset>::max()))
+        return LVERR_FAIL;
+    if (UnMap() != LVERR_OK)
+        return error();
 
 #if defined(_WIN32)
-    // WIN32
-    __int64 offset = size - 1;
-    lUInt32 pos_low = (lUInt32)((__int64)offset & 0xFFFFFFFF);
-    LONG pos_high = (long)(((__int64)offset >> 32) & 0xFFFFFFFF);
-    pos_low = SetFilePointer(m_hFile, pos_low, &pos_high, FILE_BEGIN );
-    if (pos_low == 0xFFFFFFFF) {
-        lUInt32 err = GetLastError();
-        if (err == ERROR_NOACCESS)
-            pos_low = (lUInt32)offset;
-        else if ( err != ERROR_SUCCESS)
-            return error();
-    }
-    DWORD bytesWritten = 0;
-    if ( !WriteFile( m_hFile, "", 1, &bytesWritten, NULL ) || bytesWritten!=1 )
-        return error();
+    LARGE_INTEGER end;
+    end.QuadPart = static_cast<FileOffset>(size);
+    const bool resized = SetFilePointerEx(m_hFile, end, nullptr, FILE_BEGIN) && SetEndOfFile(m_hFile);
+#elif LVLONG_FILE_SUPPORT == 1
+    const bool resized = ftruncate64(m_fd, static_cast<FileOffset>(size)) == 0;
 #else
-    // LINUX
-    if ( cr3_lseek( m_fd, size-1, SEEK_SET ) == (lvpos_t)-1 ) {
-        CRLog::error("LVFileMappedStream::SetSize() -- Seek error");
-        return error();
-    }
-    if ( write(m_fd, "", 1) != 1 ) {
-        CRLog::error("LVFileMappedStream::SetSize() -- File resize error");
-        return error();
-    }
+    const bool resized = ftruncate(m_fd, static_cast<FileOffset>(size)) == 0;
 #endif
-    if ( wasMapped ) {
-        if ( Map() != LVERR_OK ) {
-            return error();
-        }
+    if (!resized) {
+        CRLog::error("LVFileMappedStream::SetSize() -- File resize error");
+        Map(); // Keep the original file usable if it can still be mapped.
+        return LVERR_FAIL;
     }
-    return LVERR_OK;
+    m_size = size;
+    if (m_pos > m_size)
+        m_pos = m_size;
+    return Map();
 }
 
 lverror_t LVFileMappedStream::OpenFile(lString32 fname, lvopen_mode_t mode, lvsize_t minSize)
@@ -347,6 +369,7 @@ lverror_t LVFileMappedStream::OpenFile(lString32 fname, lvopen_mode_t mode, lvsi
     if ( minSize==(lvsize_t)-1 ) {
         if ( !LVFileExists(fname) )
             return LVERR_FAIL;
+        minSize = 0;
     }
     //if ( mode==LVOM_APPEND && minSize<=0 )
     //    return LVERR_FAIL;
@@ -398,27 +421,12 @@ lverror_t LVFileMappedStream::OpenFile(lString32 fname, lvopen_mode_t mode, lvsi
             return error();
         }
     }
-    // check size
-    lUInt32 hw=0;
-    m_size = GetFileSize( m_hFile, (LPDWORD)&hw );
-#if LVLONG_FILE_SUPPORT
-    if (hw)
-        m_size |= (((lvsize_t)hw)<<32);
-#endif
-
-    if ( mode == LVOM_APPEND && m_size < minSize ) {
-        if ( SetSize( minSize ) != LVERR_OK ) {
-            CRLog::error( "Cannot set file size for %s", fn8.c_str() );
-            return error();
-        }
-    }
-
-    if ( Map()!=LVERR_OK )
+    LARGE_INTEGER size;
+    if (!GetFileSizeEx(m_hFile, &size) || size.QuadPart < 0 ||
+            static_cast<lUInt64>(size.QuadPart) > std::numeric_limits<lvsize_t>::max() ||
+            static_cast<lUInt64>(size.QuadPart) > std::numeric_limits<size_t>::max())
         return error();
-
-    return LVERR_OK;
-
-
+    m_size = static_cast<lvsize_t>(size.QuadPart);
 #else
     //========================================================
     // LINUX IMPLEMENTATION
@@ -435,22 +443,15 @@ lverror_t LVFileMappedStream::OpenFile(lString32 fname, lvopen_mode_t mode, lvsi
         CRLog::error( "Cannot get file size for %s", fn8.c_str() );
         return error();
     }
-    m_size = (lvsize_t) stat.st_size;
-    if ( mode == LVOM_APPEND && m_size < minSize ) {
-        if ( SetSize( minSize ) != LVERR_OK ) {
-            CRLog::error( "Cannot set file size for %s", fn8.c_str() );
-            return error();
-        }
-    }
-
-    int mapFlags = (mode==LVOM_READ) ? PROT_READ : PROT_READ | PROT_WRITE;
-    m_map = (lUInt8*)mmap( 0, m_size, mapFlags, MAP_SHARED, m_fd, 0 );
-    if ( m_map == MAP_FAILED ) {
-        CRLog::error( "Cannot map file %s to memory", fn8.c_str() );
+    if (!S_ISREG(stat.st_mode) || stat.st_size < 0 ||
+            static_cast<lUInt64>(stat.st_size) > std::numeric_limits<lvsize_t>::max() ||
+            static_cast<lUInt64>(stat.st_size) > std::numeric_limits<size_t>::max())
         return error();
-    }
-    return LVERR_OK;
+    m_size = static_cast<lvsize_t>(stat.st_size);
 #endif
+    if (mode == LVOM_APPEND && m_size < minSize)
+        return SetSize(minSize);
+    return Map();
 }
 
 LVFileMappedStream::LVFileMappedStream()

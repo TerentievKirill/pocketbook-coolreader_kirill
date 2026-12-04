@@ -1955,11 +1955,11 @@ msgstr "Очень жирный"
 
 #: ../src/settings.cpp
 msgid "Heavy"
-msgstr "Толстый"
+msgstr "Сверхжирный"
 
 #: ../src/settings.cpp
 msgid "Extra heavy"
-msgstr "Очень толстый"
+msgstr "Максимально жирный"
 
 #: ../src/settings.cpp ../src/crgui.cpp
 msgid "Font & text"
@@ -2262,8 +2262,12 @@ msgid "Download dictionary"
 msgstr "Загрузить словарь"
 
 #: cr3gui/src/dictionary_download_ui.h:100
-msgid "Ready to use offline. Open Dictionary, then tap its name to select this dictionary."
-msgstr "Готов к работе без сети. Откройте словарь и нажмите на его название, чтобы выбрать этот словарь."
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Словарь доступен без интернета. Откройте «Словарь» и нажмите на название "
+"словаря вверху, чтобы выбрать его."
 
 #: cr3gui/src/dictionary_download_ui.h:104
 msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
@@ -2274,8 +2278,12 @@ msgid "Download"
 msgstr "Загрузить"
 
 #: cr3gui/src/dictionary_download_ui.h:124
-msgid "Dictionary installed. Open Dictionary and tap its name at the top to select it. No restart is needed."
-msgstr "Словарь установлен. Откройте словарь и нажмите на его название вверху, чтобы выбрать его. Перезапуск не требуется."
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Словарь установлен. Откройте «Словарь» и нажмите на название словаря вверху,"
+" чтобы выбрать его. Перезапуск не требуется."
 
 #: cr3gui/src/dictionary_download_ui.h:141
 msgid "Could not download the dictionary."
@@ -2714,6 +2722,72 @@ msgstr "[Переносы по мягким дефисам]"
 msgid "%.1f MB"
 msgstr "%.1f МБ"
 
+msgid "French dictionaries"
+msgstr "Словари французского языка"
+
+msgid "German dictionaries"
+msgstr "Словари немецкого языка"
+
+msgid "Polish dictionaries"
+msgstr "Словари польского языка"
+
+msgid "Spanish dictionaries"
+msgstr "Словари испанского языка"
+
+msgid "French definitions"
+msgstr "Толковый словарь французского языка"
+
+msgid "German definitions"
+msgstr "Толковый словарь немецкого языка"
+
+msgid "Polish definitions"
+msgstr "Толковый словарь польского языка"
+
+msgid "Spanish definitions"
+msgstr "Толковый словарь испанского языка"
+
+msgid "English → French"
+msgstr "Английский → французский"
+
+msgid "English → German"
+msgstr "Английский → немецкий"
+
+msgid "English → Polish"
+msgstr "Английский → польский"
+
+msgid "English → Spanish"
+msgstr "Английский → испанский"
+
+msgid "French → English"
+msgstr "Французский → английский"
+
+msgid "German → English"
+msgstr "Немецкий → английский"
+
+msgid "Polish → English"
+msgstr "Польский → английский"
+
+msgid "Spanish → English"
+msgstr "Испанский → английский"
+
+msgid "Dictionary toolbar"
+msgstr "Панель инструментов словаря"
+
+msgid "Tap the dictionary name to try another dictionary."
+msgstr "Нажмите на название словаря, чтобы выбрать другой."
+
+msgid "Try $1"
+msgstr "Попробовать: $1"
+
+msgid "Edit word"
+msgstr "Изменить слово"
+
+msgid "Download $1"
+msgstr "Загрузить: $1"
+
+msgid "Suggested for this book"
+msgstr "Рекомендуется для этой книги"
+
 msgid "CoolReader is now the default for the selected formats."
 msgstr "CoolReader назначен приложением по умолчанию для выбранных форматов."
 
@@ -2749,3 +2823,12 @@ msgstr "Mobipocket и Palm"
 
 msgid "Plain text"
 msgstr "Обычный текст"
+
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+msgid "Device language"
+msgstr "Язык устройства"
+
+msgid "Could not change the interface language."
+msgstr "Не удалось изменить язык интерфейса."

@@ -109,7 +109,7 @@
 extern const int gDOMVersionCurrent = DOM_VERSION_CURRENT;
 
 /// change in case of incompatible changes in swap/cache file format to avoid using incompatible swap file
-#define CACHE_FILE_FORMAT_VERSION "3.12.80"
+#define CACHE_FILE_FORMAT_VERSION "3.12.81"
 
 /// increment following value to force re-formatting of old book after load
 #define FORMATTING_VERSION_ID 0x0027
@@ -653,7 +653,7 @@ class CacheFile
     // searches for existing block
     CacheFileItem * findBlock( lUInt16 type, lUInt16 index );
     // alocates block at index, reuses existing one, if possible
-    CacheFileItem * allocBlock( lUInt16 type, lUInt16 index, int size );
+    CacheFileItem * allocBlock( lUInt16 type, lUInt16 index, int size, bool tightlyPacked = false );
     // mark block as free, for later reusing
     void freeBlock( CacheFileItem * block );
     // writes file header
@@ -681,7 +681,7 @@ class CacheFile
     bool zlibAllocUncompRes();
     void zlibUncompCleanup();
     /// pack data from buf to dstbuf (using zlib)
-    bool zlibPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize );
+    bool zlibPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize, bool binaryText );
     /// unpack data from compbuf to dstbuf (using zlib)
     bool zlibUnpack( const lUInt8 * compbuf, size_t compsize, lUInt8 * &dstbuf, lUInt32 & dstsize );
 #endif
@@ -701,7 +701,7 @@ public:
     // create new cache file in stream
     bool create( LVStreamRef stream );
     /// writes block to file
-    bool write( lUInt16 type, lUInt16 dataIndex, const lUInt8 * buf, int size, bool compress );
+    bool write( lUInt16 type, lUInt16 dataIndex, const lUInt8 * buf, int size, bool compress, bool binaryText = false );
     /// reads and allocates block in memory
     bool read( lUInt16 type, lUInt16 dataIndex, lUInt8 * &buf, int &size );
     /// reads and validates block
@@ -728,7 +728,7 @@ public:
     /// cleanup resources used by the decompressor
     void cleanupUncompressor();
     /// pack data from buf to dstbuf
-    bool ldomPack(const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize);
+    bool ldomPack(const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize, bool binaryText);
     /// unpack data from compbuf to dstbuf
     bool ldomUnpack( const lUInt8 * compbuf, size_t compsize, lUInt8 * &dstbuf, lUInt32 & dstsize );
 
@@ -1026,7 +1026,7 @@ CacheFileItem * CacheFile::findBlock( lUInt16 type, lUInt16 index )
 }
 
 // allocates index record for block, sets its new size
-CacheFileItem * CacheFile::allocBlock( lUInt16 type, lUInt16 index, int size )
+CacheFileItem * CacheFile::allocBlock( lUInt16 type, lUInt16 index, int size, bool tightlyPacked )
 {
     lUInt32 key = ((lUInt32)type)<<16 | index;
     CacheFileItem * existing = _map.get( key );
@@ -1064,7 +1064,9 @@ CacheFileItem * CacheFile::allocBlock( lUInt16 type, lUInt16 index, int size )
     // allocate new block
     CacheFileItem * block = new CacheFileItem( type, index );
     _map.set( key, block );
-    block->_blockSize = roundSector(size);
+    // Large, compressed FB2 payload blocks are appended during parsing.
+    // The index already stores their byte offsets, so sector padding is optional.
+    block->_blockSize = tightlyPacked ? size : roundSector(size);
     block->_dataSize = size;
     block->_blockIndex = _index.length();
     _index.add(block);
@@ -1179,7 +1181,7 @@ bool CacheFile::read( lUInt16 type, lUInt16 dataIndex, lUInt8 * &buf, int &size 
 }
 
 // writes block to file
-bool CacheFile::write( lUInt16 type, lUInt16 dataIndex, const lUInt8 * buf, int size, bool compress )
+bool CacheFile::write( lUInt16 type, lUInt16 dataIndex, const lUInt8 * buf, int size, bool compress, bool binaryText )
 {
     // check whether data is changed
     lUInt32 newhash = calcHash( buf, size );
@@ -1206,7 +1208,7 @@ bool CacheFile::write( lUInt16 type, lUInt16 dataIndex, const lUInt8 * buf, int 
     if ( compress ) {
         lUInt8 * dstbuf = NULL;
         lUInt32 dstsize = 0;
-        if ( !ldomPack( buf, size, dstbuf, dstsize ) ) {
+        if ( !ldomPack( buf, size, dstbuf, dstsize, binaryText ) ) {
             compress = false;
         } else {
             uncompressedSize = size;
@@ -1227,7 +1229,7 @@ bool CacheFile::write( lUInt16 type, lUInt16 dataIndex, const lUInt8 * buf, int 
         // allocate new block
         if ( existingblock )
             freeBlock( existingblock );
-        block = allocBlock( type, dataIndex, size );
+        block = allocBlock(type, dataIndex, size, compress && binaryText && type == CBT_TEXT_DATA);
     }
     if ( !block )
     {
@@ -1673,7 +1675,7 @@ void CacheFile::zlibUncompCleanup() {
 }
 
 /// pack data from buf to dstbuf (using zlib)
-bool CacheFile::zlibPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize ) {
+bool CacheFile::zlibPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize, bool binaryText ) {
     // printf("zlibtag: zlibPack() <- %p (%zu)\n", buf, bufsize);
 
     // Lazy init our resources, and keep 'em around
@@ -1691,6 +1693,11 @@ bool CacheFile::zlibPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, 
         CRLog::error("zlibtag: deflateReset() error: %d", ret);
         return false;
     }
+    // Base64 of compressed media still benefits from entropy coding, but
+    // searching it for repeated strings costs most of the swap time.
+    const int strategy = binaryText ? Z_HUFFMAN_ONLY : Z_DEFAULT_STRATEGY;
+    if (deflateParams(z, DOC_DATA_COMPRESSION_LEVEL, strategy) != Z_OK)
+        return false;
     z->avail_in = bufsize;
     z->next_in = (unsigned char *)buf;
     int compressed_size = 0;
@@ -1803,7 +1810,7 @@ void CacheFile::cleanupUncompressor() {
 }
 
 /// pack data from buf to dstbuf
-bool CacheFile::ldomPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize ) {
+bool CacheFile::ldomPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, lUInt32 & dstsize, bool binaryText ) {
     switch (_compType) {
     case CacheCompressionZSTD:
 #if (USE_ZSTD==1)
@@ -1812,7 +1819,7 @@ bool CacheFile::ldomPack( const lUInt8 * buf, size_t bufsize, lUInt8 * &dstbuf, 
         break;
     case CacheCompressionZlib:
 #if (USE_ZLIB==1)
-        return zlibPack(buf, bufsize, dstbuf, dstsize);
+        return zlibPack(buf, bufsize, dstbuf, dstsize, binaryText);
 #endif
         break;
     case CacheCompressionNone:
@@ -2822,7 +2829,9 @@ bool tinyNodeCollection::createCacheFile()
     CRLog::info("ldomDocument::createCacheFile() - initialized swapping of document %s to cache file", UnicodeToUtf8(fname).c_str() );
 
     lString32 cache_path;
-    LVStreamRef map = ldomDocCache::createNew( fname, crc, getPersistenceFlags(), sz, cache_path );
+    const bool bulkWrites = getProps()->getIntDef(DOC_PROP_FILE_FORMAT_ID) == doc_format_fb2 &&
+                            sz > TEXT_CACHE_UNPACKED_SPACE;
+    LVStreamRef map = ldomDocCache::createNew(fname, crc, getPersistenceFlags(), sz, cache_path, bulkWrites);
     if ( map.isNull() ) {
         CRLog::error("Cannot swap: failed to allocate cache map");
         delete f;
@@ -3479,7 +3488,7 @@ void ldomDataStorageManager::setRendRectData( lUInt32 elemDataIndex, const lvdom
 }
 
 #if BUILD_LITE!=1
-lUInt32 ldomDataStorageManager::allocText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text )
+lUInt32 ldomDataStorageManager::allocText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text, bool binaryText )
 {
     if ( !_activeChunk ) {
         _activeChunk = new ldomTextStorageChunk(this, _chunks.length());
@@ -3487,7 +3496,7 @@ lUInt32 ldomDataStorageManager::allocText( lUInt32 dataIndex, lUInt32 parentInde
         getChunk( (_chunks.length()-1)<<16 );
         compact( 0 );
     }
-    int offset = _activeChunk->addText( dataIndex, parentIndex, text );
+    int offset = _activeChunk->addText( dataIndex, parentIndex, text, binaryText );
     if ( offset<0 ) {
         // no space in current chunk, add one more chunk
         //_activeChunk->compact();
@@ -3495,7 +3504,7 @@ lUInt32 ldomDataStorageManager::allocText( lUInt32 dataIndex, lUInt32 parentInde
         _chunks.add( _activeChunk );
         getChunk( (_chunks.length()-1)<<16 );
         compact( 0 );
-        offset = _activeChunk->addText( dataIndex, parentIndex, text );
+        offset = _activeChunk->addText( dataIndex, parentIndex, text, binaryText );
         if ( offset<0 )
             crFatalError(1001, "Unexpected error while allocation of text");
     }
@@ -3694,7 +3703,9 @@ bool ldomTextStorageChunk::swapToCache( bool removeFromMemory )
 #if DEBUG_DOM_STORAGE==1
             CRLog::debug("Writing %d bytes of chunk %c%d to cache", _bufpos, _type, _index);
 #endif
-            if ( !_manager->_cache->write( _manager->cacheType(), _index, _buf, _bufpos, COMPRESS_NODE_STORAGE_DATA) ) {
+            const bool mostlyBinaryText = _binaryTextBytes && _binaryTextBytes >= _bufpos - _bufpos / 8;
+            if (!_manager->_cache->write(_manager->cacheType(), _index, _buf, _bufpos,
+                                         COMPRESS_NODE_STORAGE_DATA, mostlyBinaryText)) {
                 CRLog::error("Error while swapping of chunk %c%d to cache file", _type, _index);
                 crFatalError(-1, "Error while swapping of chunk to cache file");
                 return false;
@@ -3759,7 +3770,7 @@ int ldomTextStorageChunk::space()
 
 #if BUILD_LITE!=1
 /// returns free space in buffer
-int ldomTextStorageChunk::addText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text )
+int ldomTextStorageChunk::addText( lUInt32 dataIndex, lUInt32 parentIndex, const lString8 & text, bool binaryText )
 {
     lUInt32 itemsize = (sizeof(TextDataStorageItem)+text.length()-2 + 15) & 0xFFFFFFF0;
     if ( !_buf ) {
@@ -3780,6 +3791,8 @@ int ldomTextStorageChunk::addText( lUInt32 dataIndex, lUInt32 parentIndex, const
     p->type = LXML_TEXT_NODE;
     p->length = (lUInt16)text.length();
     memcpy(p->text, text.c_str(), p->length);
+    if (binaryText)
+        _binaryTextBytes += p->length;
     int res = _bufpos >> 4;
     _bufpos += itemsize;
     return res;
@@ -3862,6 +3875,7 @@ ElementDataStorageItem * ldomTextStorageChunk::getElem( int offset  )
 /// call to invalidate chunk if content is modified
 void ldomTextStorageChunk::modified()
 {
+    _binaryTextBytes = 0;
     if ( !_buf ) {
         CRLog::error("Modified is called for node which is not in memory");
     }
@@ -5197,6 +5211,47 @@ void ldomDocument::applyDocumentStyleSheet()
     }
 }
 
+ldomDocument::FragmentStylesheetCache::FragmentStylesheetCache(ldomDocument &document)
+    : _document(document), _previous(document._fragmentStylesheetCache),
+      _baseDepth(document._stylesheet.stackDepth())
+{
+    document._fragmentStylesheetCache = this;
+}
+
+ldomDocument::FragmentStylesheetCache::~FragmentStylesheetCache()
+{
+    _document._fragmentStylesheetCache = _previous;
+}
+
+bool ldomDocument::pushFragmentStylesheet(const lString32 &path)
+{
+    auto *cache = _fragmentStylesheetCache;
+    if (cache && _stylesheet.stackDepth() != cache->_baseDepth)
+        cache = nullptr;
+
+    const bool repeated = cache && cache->_path == path;
+    if (repeated && cache->_prepared) {
+        _stylesheet.pushPrepared(*cache->_prepared);
+        return true;
+    }
+
+    _stylesheet.push();
+    const bool changed = parseStyleSheet(path);
+    if (!changed)
+        _stylesheet.pop();
+
+    if (cache) {
+        if (!repeated) {
+            cache->_path = path;
+            cache->_prepared.reset();
+        } else if (changed) {
+            // Save a composed copy only once a second chapter uses this file.
+            cache->_prepared.reset(new LVStyleSheet(_stylesheet));
+        }
+    }
+    return changed;
+}
+
 bool ldomDocument::parseStyleSheet(lString32 codeBase, lString32 css)
 {
     LVImportStylesheetParser parser(this);
@@ -5398,7 +5453,10 @@ bool ldomDocument::render( LVRendPageList * pages, LVDocViewCallback * callback,
         _stylesheet.push();
         CRLog::trace("Init node styles...");
         applyDocumentStyleSheet();
-        getRootNode()->initNodeStyleRecursive( callback );
+        {
+            FragmentStylesheetCache fragmentStylesheets(*this);
+            getRootNode()->initNodeStyleRecursive(callback);
+        }
         CRLog::trace("Restoring stylesheet...");
         _stylesheet.pop();
 
@@ -8111,10 +8169,19 @@ bool ldomNode::applyNodeStylesheet()
     bool stylesheetChanged = false;
 
     if ( getNodeId() == el_DocFragment && hasAttribute(attr_StyleSheet) ) {
-        getDocument()->_stylesheet.push();
-        stylesheetChanged = getDocument()->parseStyleSheet(getAttributeValue(attr_StyleSheet));
-        if ( !stylesheetChanged )
-            getDocument()->_stylesheet.pop();
+        ldomDocument *doc = getDocument();
+        const lString32 path = getAttributeValue(attr_StyleSheet);
+        const ldomNode *firstChild = getChildCount() ? getChildNode(0) : nullptr;
+        if (firstChild && firstChild->getNodeId() == el_stylesheet) {
+            // Inline rules are appended to this scope. Keep them out of the
+            // reusable sheet for other chapters that link to the same file.
+            doc->_stylesheet.push();
+            stylesheetChanged = doc->parseStyleSheet(path);
+            if (!stylesheetChanged)
+                doc->_stylesheet.pop();
+        } else {
+            stylesheetChanged = doc->pushFragmentStylesheet(path);
+        }
     }
     if ( getChildCount() > 0 ) {
         ldomNode *styleNode = getChildNode(0);
@@ -8735,30 +8802,28 @@ public:
         : m_elem(element), m_size(decodedSize)
     {
         rewind();
-        if (decodedSize)
-            return;
-
-        // Calculate the size using the same decoder that will read the stream.
-        m_size = bytesAvailable();
-        for (;;) {
-            int bytesRead = readNextBytes();
-            if ( !bytesRead )
-                break;
-            m_bytes_count = 0;
-            m_bytes_pos = 0;
-            m_size += bytesRead;
-        }
-        // rewind
-        rewind();
     }
     virtual bool Eof()
     {
-        return m_pos >= m_size;
+        return m_pos >= GetSize();
     }
-    virtual lvsize_t  GetSize()
+    virtual lvsize_t GetSize()
     {
+        // PNG and JPEG can read sequentially without the total length.
+        // Leave the active cursor intact if a decoder asks for it.
+        if (m_size == LV_INVALID_SIZE) {
+            LVBase64NodeStream counter(m_elem, LV_INVALID_SIZE);
+            m_size = 0;
+            while (const int read = counter.readNextBytes()) {
+                m_size += read;
+                counter.m_bytes_count = 0;
+                counter.m_bytes_pos = 0;
+            }
+        }
         return m_size;
     }
+
+    lvsize_t knownSize() const { return m_size; }
 
     virtual lvpos_t GetPos()
     {
@@ -8784,10 +8849,10 @@ public:
             npos = currpos + offset;
             break;
         case LVSEEK_END:
-            npos = m_size + offset;
+            npos = GetSize() + offset;
             break;
         }
-        if (npos > m_size)
+        if (m_size != LV_INVALID_SIZE && npos > m_size)
             return LVERR_FAIL;
         if ( npos != currpos )
         {
@@ -8824,7 +8889,7 @@ public:
                 m_bytes_pos = m_bytes_count = 0;
                 sz = readNextBytes();
                 if (!sz) {
-                    if ( !bytesRead || m_pos!=m_size) //
+                    if (!bytesRead || (m_size != LV_INVALID_SIZE && m_pos != m_size))
                         return LVERR_FAIL;
                     break;
                 }
@@ -11092,6 +11157,29 @@ void ldomXRangeList::split( ldomXRange * r )
 
 #if BUILD_LITE!=1
 
+// Resolve a range edge in logical text order. Page edges can fall in empty
+// space, so try nearby Y positions, then fall back from the document edge.
+static bool findSearchBoundary(ldomDocument &doc, bool start, bool reverse, int fullHeight,
+                               int &y, bool &fallback, ldomXPointer &point)
+{
+    const int direction = start
+        ? (reverse ? PT_DIR_SCAN_BACKWARD_LOGICAL_FIRST : PT_DIR_SCAN_FORWARD_LOGICAL_FIRST)
+        : (reverse ? PT_DIR_SCAN_BACKWARD_LOGICAL_LAST : PT_DIR_SCAN_FORWARD_LOGICAL_LAST);
+    point = doc.createXPointer(lvPoint(start ? 0 : 10000, y), direction);
+    if (!point.isNull())
+        return true;
+    const int step = start != fallback ? -1 : 1;
+    if ((step < 0 && y > 0) || (step > 0 && y < fullHeight)) {
+        y += step;
+        return false;
+    }
+    if (fallback)
+        return true;
+    fallback = true;
+    y = start ? 0 : fullHeight;
+    return false;
+}
+
 bool ldomDocument::findText( lString32 pattern, bool caseInsensitive, bool reverse, int minY, int maxY, LVArray<ldomWord> & words, int maxCount, int maxHeight, int maxHeightCheckStartY, const ldomWordFilter &accept )
 {
     if ( minY<0 )
@@ -11099,47 +11187,14 @@ bool ldomDocument::findText( lString32 pattern, bool caseInsensitive, bool rever
     int fh = getFullHeight();
     if ( maxY<=0 || maxY>fh )
         maxY = fh;
-    // ldomXPointer start = createXPointer( lvPoint(0, minY), reverse?-1:1 );
-    // ldomXPointer end = createXPointer( lvPoint(10000, maxY), reverse?-1:1 );
-    // If we're provided with minY or maxY in some empty space (margins, empty
-    // elements...), they may not resolve to a XPointer.
-    // Find a valid y near each of them that does resolve to a XPointer:
-    // We also want to get start/end point to logical-order HTML nodes,
-    // which might be different from visual-order in bidi text.
     ldomXPointer start;
     ldomXPointer end;
-    for (int y = minY; y >= 0; y--) {
-        start = createXPointer( lvPoint(0, y), reverse ? PT_DIR_SCAN_BACKWARD_LOGICAL_FIRST
-                                                       : PT_DIR_SCAN_FORWARD_LOGICAL_FIRST );
-        if (!start.isNull())
-            break;
-    }
-    if (start.isNull()) {
-        // If none found (can happen when minY=0 and blank content at start
-        // of document like a <br/>), scan forward from document start
-        for (int y = 0; y <= fh; y++) {
-            start = createXPointer( lvPoint(0, y), reverse ? PT_DIR_SCAN_BACKWARD_LOGICAL_FIRST
-                                                           : PT_DIR_SCAN_FORWARD_LOGICAL_FIRST );
-            if (!start.isNull())
-                break;
-        }
-    }
-    for (int y = maxY; y <= fh; y++) {
-        end = createXPointer( lvPoint(10000, y), reverse ? PT_DIR_SCAN_BACKWARD_LOGICAL_LAST
-                                                         : PT_DIR_SCAN_FORWARD_LOGICAL_LAST );
-        if (!end.isNull())
-            break;
-    }
-    if (end.isNull()) {
-        // If none found (can happen when maxY=fh and blank content at end
-        // of book like a <br/>), scan backward from document end
-        for (int y = fh; y >= 0; y--) {
-            end = createXPointer( lvPoint(10000, y), reverse ? PT_DIR_SCAN_BACKWARD_LOGICAL_LAST
-                                                             : PT_DIR_SCAN_FORWARD_LOGICAL_LAST );
-            if (!end.isNull())
-                break;
-        }
-    }
+    int y = minY;
+    bool fallback = false;
+    while (!findSearchBoundary(*this, true, reverse, fh, y, fallback, start)) {}
+    y = maxY;
+    fallback = false;
+    while (!findSearchBoundary(*this, false, reverse, fh, y, fallback, end)) {}
 
     if ( start.isNull() || end.isNull() )
         return false;
@@ -11179,6 +11234,129 @@ static int matchTextAt(const lChar32 *text, const lChar32 *end,
         ++current;
     }
     return current - text;
+}
+
+ldomTextSearch::ldomTextSearch(ldomDocument &doc, const lString32 &pattern, bool reverse,
+                               int minY, int maxY)
+    : _doc(doc), _pattern(pattern), _reverse(reverse), _fullHeight(doc.getFullHeight()),
+      _maxY(maxY <= 0 ? _fullHeight : std::min(maxY, _fullHeight)), _probeY(std::max(0, minY))
+{
+    _pattern.lowercase();
+}
+
+bool ldomTextSearch::prepareBoundary(bool start)
+{
+    ldomXPointerEx &edge = start ? _range.getStart() : _range.getEnd();
+    if (!_advanceBoundary) {
+        ldomXPointer point;
+        if (!findSearchBoundary(_doc, start, _reverse, _fullHeight, _probeY, _fallback, point))
+            return false;
+        if (point.isNull())
+            return true;
+        edge = point;
+        const bool missingPosition = edge.toPoint().y == -1;
+        _advanceBoundary = missingPosition || (start != _reverse && !edge.isText());
+        _useNodeEnd = !start && !missingPosition;
+    }
+    if (!_advanceBoundary)
+        return true;
+    if (!(start ? edge.nextText() : edge.prevText())) {
+        edge.clear();
+        return true;
+    }
+    if (!edge.isVisible())
+        return false;
+    if (_useNodeEnd)
+        edge.setOffset(edge.getNode()->getText().length());
+    return true;
+}
+
+bool ldomTextSearch::advance(Clock::time_point deadline, LVArray<ldomWord> &words,
+                            int maxCount, const ldomWordFilter &accept)
+{
+    if (_pattern.empty())
+        return true;
+    const bool timed = deadline != Clock::time_point::max();
+    int batches = 2048;
+    while (_stage != Stage::Done && words.length() < maxCount) {
+        if (timed && (batches-- == 0 || Clock::now() >= deadline))
+            return false;
+        if (_stage == Stage::Start) {
+            if (prepareBoundary(true)) {
+                if (_range.getStart().isNull())
+                    return true;
+                _stage = Stage::End;
+                _probeY = _maxY;
+                _fallback = _advanceBoundary = false;
+            }
+            continue;
+        }
+        if (_stage == Stage::End) {
+            if (prepareBoundary(false)) {
+                if (_range.isNull())
+                    return true;
+                _stage = Stage::Scan;
+            }
+            continue;
+        }
+
+        ldomXPointerEx &node = _reverse ? _range.getEnd() : _range.getStart();
+        ldomXPointerEx &other = _reverse ? _range.getStart() : _range.getEnd();
+        const int length = _pattern.length();
+        if (_loadText) {
+            _text = node.getNode()->getText();
+            _text.lowercase();
+            const int last = _text.length() - length;
+            const bool sameNode = node.getNode() == other.getNode();
+            if (_reverse) {
+                _offset = _useCurrentOffset ? std::min(last, node.getOffset()) : last;
+                _limit = sameNode ? std::max(0, other.getOffset()) : 0;
+            } else {
+                _offset = _useCurrentOffset ? node.getOffset() : 0;
+                _limit = sameNode && other.getOffset() >= 0 ? std::min(last, other.getOffset()) : last;
+            }
+            _useCurrentOffset = _loadText = false;
+        }
+
+        const int step = _reverse ? -1 : 1;
+        const lChar32 *text = _text.c_str();
+        const lChar32 *end = text + _text.length();
+        // Bound each batch even when one DOM node contains many pages of text.
+        const int candidates = _reverse ? _offset - _limit + 1 : _limit - _offset + 1;
+        for (int i = 0; _offset >= 0 && i < std::min(candidates, 256); ++i) {
+            const int offset = _offset;
+            _offset += step;
+            const int matched = matchTextAt(text + offset, end, _pattern.c_str(), length);
+            if (matched) {
+                const ldomWord word(node.getNode(), offset, offset + matched);
+                if (accept(word)) {
+                    words.add(word);
+                    if (words.length() == maxCount)
+                        return true;
+                }
+                if (timed && Clock::now() >= deadline)
+                    return false;
+            }
+        }
+        if (_offset >= 0 && (_reverse ? _offset >= _limit : _offset <= _limit))
+            continue;
+
+        // Visit hidden text nodes individually so a hidden chapter can yield too.
+        do {
+            if (!(_reverse ? node.prevText() : node.nextText()) ||
+                    (node.getNode() != other.getNode() && _range.isNull())) {
+                _stage = Stage::Done;
+                return true;
+            }
+            if (node.isVisible()) {
+                _loadText = true;
+                break;
+            }
+            if (timed && (batches-- == 0 || Clock::now() >= deadline))
+                return false;
+        } while (true);
+    }
+    return true;
 }
 
 static bool findText( const lString32 & str, int & pos, int & endpos, const lString32 & pattern, int lastStart )
@@ -16502,8 +16680,19 @@ public:
     }
 
     /// create new cache file
-    LVStreamRef createNew( lString32 filename, lUInt32 crc, lUInt32 docFlags, lUInt32 fileSize, lString32 &cachePath )
+    LVStreamRef createNew( lString32 filename, lUInt32 crc, lUInt32 docFlags, lUInt32 fileSize,
+                           lString32 &cachePath, bool bulkWrites )
     {
+#if ENABLED_BLOCK_WRITE_CACHE
+        // New large FB2 caches receive mostly sequential writes. Coalesce
+        // them into larger requests within the usual write-buffer budget.
+        const int bufferSlots = WRITE_CACHE_BLOCK_COUNT - 1;
+        // Keep at least two buffers for interleaved writes, such as the cache
+        // header and the current run of compressed text blocks.
+        const int blocksPerWrite = bulkWrites && bufferSlots >= 8 ? std::min(bufferSlots / 2, 12) : 1;
+        const int blockSize = blocksPerWrite * WRITE_CACHE_BLOCK_SIZE;
+        const int blockCount = bufferSlots / blocksPerWrite + 1;
+#endif
         lString32 fn = makeFileName( filename, crc, docFlags );
         LVStreamRef res;
         lString32 pathname = _cacheDir + fn;
@@ -16521,7 +16710,7 @@ public:
                 CRLog::info( "ldomDocCache::createNew - re-creating user renamed cache file %s", UnicodeToUtf8(fn_keep).c_str() );
                 cachePath = fn_keep;
 #if ENABLED_BLOCK_WRITE_CACHE
-                stream = LVCreateBlockWriteStream( stream, WRITE_CACHE_BLOCK_SIZE, WRITE_CACHE_BLOCK_COUNT );
+                stream = LVCreateBlockWriteStream( stream, blockSize, blockCount );
 #endif
                 return stream;
             }
@@ -16538,7 +16727,7 @@ public:
         }
         cachePath = pathname;
 #if ENABLED_BLOCK_WRITE_CACHE
-        res = LVCreateBlockWriteStream( res, WRITE_CACHE_BLOCK_SIZE, WRITE_CACHE_BLOCK_COUNT );
+        res = LVCreateBlockWriteStream( res, blockSize, blockCount );
 #if TEST_BLOCK_STREAM
         LVStreamRef stream2 = LVOpenFileStream( (pathname+U"_c").c_str(), LVOM_APPEND );
         if ( !stream2 ) {
@@ -16591,11 +16780,12 @@ LVStreamRef ldomDocCache::openExisting( lString32 filename, lUInt32 crc, lUInt32
 }
 
 /// create new cache file
-LVStreamRef ldomDocCache::createNew( lString32 filename, lUInt32 crc, lUInt32 docFlags, lUInt32 fileSize, lString32 &cachePath )
+LVStreamRef ldomDocCache::createNew( lString32 filename, lUInt32 crc, lUInt32 docFlags, lUInt32 fileSize,
+                           lString32 &cachePath, bool bulkWrites )
 {
     if ( !_cacheInstance )
         return LVStreamRef();
-    return _cacheInstance->createNew( filename, crc, docFlags, fileSize, cachePath );
+    return _cacheInstance->createNew(filename, crc, docFlags, fileSize, cachePath, bulkWrites);
 }
 
 /// delete all cache files
@@ -19033,7 +19223,7 @@ ldomNode * ldomNode::insertChildText( lUInt32 index, const lString32 & value )
         ldomNode * node = getDocument()->allocTinyNode( NT_PTEXT );
         //node->_data._ptext_addr._parentIndex = _handle._dataIndex;
         lString8 s8 = UnicodeToUtf8(value);
-        node->_data._ptext_addr = getDocument()->_textStorage.allocText( node->_handle._dataIndex, _handle._dataIndex, s8 );
+        node->_data._ptext_addr = getDocument()->_textStorage.allocText( node->_handle._dataIndex, _handle._dataIndex, s8, getNodeId() == el_binary );
 #endif
         me->_children.insert( index, node->getDataIndex() );
         return node;
@@ -19061,7 +19251,7 @@ ldomNode * ldomNode::insertChildText( const lString32 & value )
 #else
         ldomNode * node = getDocument()->allocTinyNode( NT_PTEXT );
         lString8 s8 = UnicodeToUtf8(value);
-        node->_data._ptext_addr = getDocument()->_textStorage.allocText( node->_handle._dataIndex, _handle._dataIndex, s8 );
+        node->_data._ptext_addr = getDocument()->_textStorage.allocText( node->_handle._dataIndex, _handle._dataIndex, s8, getNodeId() == el_binary );
 #endif
         me->_children.insert( me->_children.length(), node->getDataIndex() );
         return node;
@@ -19087,7 +19277,7 @@ ldomNode * ldomNode::insertChildText(const lString8 & s8, bool before_last_child
         node->_data._text_ptr = new ldomTextNode(_handle._dataIndex, s8);
 #else
         ldomNode * node = getDocument()->allocTinyNode( NT_PTEXT );
-        node->_data._ptext_addr = getDocument()->_textStorage.allocText( node->_handle._dataIndex, _handle._dataIndex, s8 );
+        node->_data._ptext_addr = getDocument()->_textStorage.allocText( node->_handle._dataIndex, _handle._dataIndex, s8, getNodeId() == el_binary );
 #endif
         int index = me->_children.length();
         if ( before_last_child && index > 0 )
@@ -19119,7 +19309,18 @@ ldomNode * ldomNode::removeChild( lUInt32 index )
 }
 
 /// creates stream to read base64 encoded data from element
-LVStreamRef ldomNode::createBase64Stream()
+static bool hasOnlyTextChildren(ldomNode *node)
+{
+    const int count = node->getChildCount();
+    for (int i = 0; i < count; ++i) {
+        const auto *child = node->getChildNode(i);
+        if (!child || !child->isText())
+            return false;
+    }
+    return true;
+}
+
+LVStreamRef ldomNode::createBase64Stream(bool measureSize)
 {
     ASSERT_NODE_NOT_NULL;
     if ( !isElement() )
@@ -19147,35 +19348,20 @@ LVStreamRef ldomNode::createBase64Stream()
             return LVStreamRef();
     }
 
-    LVStream *stream = new LVBase64NodeStream(this, info.size);
-    const lvsize_t size = stream->GetSize();
-    if (binary && !hasSize) {
-        // An FB2 binary contains text only. Preserve decoding of nested content
-        // without caching it, so edits to deeper descendants need no tracking.
-        const int childCount = getChildCount();
-        int child = 0;
-        for (; child < childCount; ++child) {
-            ldomNode *node = getChildNode(child);
-            if (!node || !node->isText())
-                break;
-        }
-        if (child == childCount) {
-            if (!doc->_decodedBinarySizes)
-                doc->_decodedBinarySizes.reset(new LVHashTable<lUInt32, ldomDocument::EmbeddedBinaryInfo>(16));
-            info.size = size;
-            doc->_decodedBinarySizes->set(getDataIndex(), info);
-            doc->_hasDecodedBinarySizes.store(true, std::memory_order_relaxed);
-        }
+    LVStreamRef istream(new LVBase64NodeStream(this, info.size));
+    if (!measureSize)
+        return istream;
+    const lvsize_t size = istream->GetSize();
+    // Only cache results whose mutations the binary node can track.
+    if (binary && info.size == LV_INVALID_SIZE && hasOnlyTextChildren(this)) {
+        if (!doc->_decodedBinarySizes)
+            doc->_decodedBinarySizes.reset(new LVHashTable<lUInt32, ldomDocument::EmbeddedBinaryInfo>(16));
+        info.size = size;
+        doc->_decodedBinarySizes->set(getDataIndex(), info);
+        doc->_hasDecodedBinarySizes.store(true, std::memory_order_relaxed);
     }
-    if ( !size )
-    {
-#if DEBUG_BASE64_IMAGE==1
-        printf("    cannot create base64 decoder stream!!!\n");
-#endif
-        delete stream;
+    if (!size)
         return LVStreamRef();
-    }
-    LVStreamRef istream( stream );
 
 #if DEBUG_BASE64_IMAGE==1
     LVPumpStream( ostream, istream );
@@ -19405,18 +19591,27 @@ bool ldomDocument::getObjectImageMetadata(const lString32 &name, LVImageMetadata
         if (getCachedImageMetadata(name, metadata))
             return true;
     }
-    if (!LVReadImageMetadata(getObjectImageStream(name), metadata))
+    const LVStreamRef stream = openObjectImageStream(name, false);
+    if (!LVReadImageMetadata(stream, metadata))
         return false;
 #if CR_USE_THREADS==1
     std::lock_guard<std::mutex> lock(_decodedBinarySizeMutex);
 #endif
     if (ldomNode *binary = findImageBinary(name)) {
         EmbeddedBinaryInfo info;
-        // The size cache only includes binaries whose children are all text.
-        if (binary->isElement() && binary->getNodeId() == el_binary && _decodedBinarySizes &&
-                _decodedBinarySizes->get(binary->getDataIndex(), info)) {
+        if (binary->isElement() && binary->getNodeId() == el_binary && hasOnlyTextChildren(binary)) {
+            if (!_decodedBinarySizes)
+                _decodedBinarySizes.reset(new LVHashTable<lUInt32, EmbeddedBinaryInfo>(16));
+            else
+                _decodedBinarySizes->get(binary->getDataIndex(), info);
+            // Some decoders, such as GIF, need the length while probing.
+            if (const auto *embedded = dynamic_cast<const LVBase64NodeStream *>(stream.get())) {
+                if (embedded->knownSize() != LV_INVALID_SIZE)
+                    info.size = embedded->knownSize();
+            }
             info.image = metadata;
             _decodedBinarySizes->set(binary->getDataIndex(), info);
+            _hasDecodedBinarySizes.store(true, std::memory_order_relaxed);
         }
     } else if (syncArchiveImageCache(name)) {
         _archiveImageMetadata.set(name, metadata);
@@ -19453,11 +19648,11 @@ bool ldomDocument::decodeObjectImage(const lString32 &name, LVImageDecoderCallba
     }
     if (cached && cached->Decode(callback))
         return true;
-    LVStreamRef stream = getObjectImageStream(name);
-    if (stream.isNull())
-        return false;
     if (hasMetadata && !callback)
         return true;
+    LVStreamRef stream = openObjectImageStream(name, false);
+    if (stream.isNull())
+        return false;
     LVImageSourceRef image = hasMetadata ? LVCreateStreamImageDecoder(stream, metadata.format)
                                          : LVCreateStreamImageSource(stream);
     if (image.isNull())
@@ -19478,7 +19673,12 @@ bool ldomDocument::decodeObjectImage(const lString32 &name, LVImageDecoderCallba
 }
 
 /// returns object image stream
-LVStreamRef ldomDocument::getObjectImageStream( lString32 refName )
+LVStreamRef ldomDocument::getObjectImageStream(lString32 refName)
+{
+    return openObjectImageStream(refName, true);
+}
+
+LVStreamRef ldomDocument::openObjectImageStream(lString32 refName, bool measureSize)
 {
     LVStreamRef ref;
     if ( refName.startsWith(lString32(BLOB_NAME_PREFIX)) ) {
@@ -19529,7 +19729,7 @@ LVStreamRef ldomDocument::getObjectImageStream( lString32 refName )
     ldomNode *objnode = findImageBinary(refName);
     if ( !objnode || !objnode->isElement())
         return ref;
-    ref = objnode->createBase64Stream();
+    ref = objnode->createBase64Stream(measureSize);
     return ref;
 }
 
@@ -19732,11 +19932,12 @@ ldomNode * ldomNode::persist()
             delete elem;
         } else {
             // TEXT->PTEXT
+            const auto *parent = getParentNode();
             lString8 utf8 = _data._text_ptr->getText();
             lUInt32 parentIndex = _data._text_ptr->getParentIndex();
             delete _data._text_ptr;
             _handle._dataIndex = (_handle._dataIndex & ~0xF) | NT_PTEXT;
-            _data._ptext_addr = getDocument()->_textStorage.allocText(_handle._dataIndex, parentIndex, utf8 );
+            _data._ptext_addr = getDocument()->_textStorage.allocText(_handle._dataIndex, parentIndex, utf8, parent && parent->getNodeId() == el_binary);
             // change type
         }
     }

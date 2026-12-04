@@ -34,6 +34,7 @@
 #include "../include/lvxmlparser.h"
 #include "../include/lvxmlutils.h"
 #include "../include/crlog.h"
+#include <limits>
 
 void CRFileHist::clear()
 {
@@ -206,24 +207,26 @@ public:
             int n = lString32( attrvalue ).atoi();
             _curr_bookmark->setShortcut( n );
         } else if ( lStr_cmp(attrname, "percent")==0 && state==in_bm ) {
-            int n1=0, n2=0;
-            int i=0;
-            for ( ; attrvalue[i]>='0' && attrvalue[i]<='9'; i++)
-                n1 = n1*10 + (attrvalue[i]-'0');
-            if ( attrvalue[i]=='.' ) {
-                i++;
-                if (attrvalue[i]>='0' && attrvalue[i]<='9')
-                    n2 = (attrvalue[i++]-'0')*10;
-                if (attrvalue[i]>='0' && attrvalue[i]<='9')
-                    n2 = (attrvalue[i++]-'0');
+            int whole = 0;
+            const lChar32 *s = attrvalue;
+            while (*s >= '0' && *s <= '9') {
+                whole = whole * 10 + (*s++ - '0');
+                if (whole > 100)
+                    return;
             }
-            _curr_bookmark->setPercent( n1*100 + n2 );
+            int fraction = 0;
+            if (*s == '.' && s[1] >= '0' && s[1] <= '9') {
+                fraction = (s[1] - '0') * 10;
+                if (s[2] >= '0' && s[2] <= '9')
+                    fraction += s[2] - '0';
+            }
+            if (whole < 100 || !fraction)
+                _curr_bookmark->setPercent(whole * 100 + fraction);
         } else if ( lStr_cmp(attrname, "timestamp")==0 && state==in_bm ) {
-            time_t n1=0;
-            int i=0;
-            for ( ; attrvalue[i]>='0' && attrvalue[i]<='9'; i++)
-                n1 = n1*10 + (attrvalue[i]-'0');
-            _curr_bookmark->setTimestamp( n1 );
+            lInt64 timestamp = 0;
+            if (lString32(attrvalue).atoi(timestamp) && timestamp >= 0 &&
+                    static_cast<lUInt64>(timestamp) <= static_cast<lUInt64>(std::numeric_limits<time_t>::max()))
+                _curr_bookmark->setTimestamp(static_cast<time_t>(timestamp));
         } else if (lStr_cmp(attrname, "page")==0 && state==in_bm) {
             _curr_bookmark->setBookmarkPage(lString32( attrvalue ).atoi());
         }
@@ -266,8 +269,8 @@ public:
             break;
         case in_filesize: {
             lInt64 size = 0;
-            if (txt.atoi(size))
-                _curr_file->setFileSize( size );
+            if (txt.atoi(size) && size >= 0 && static_cast<lUInt64>(size) <= std::numeric_limits<lvsize_t>::max())
+                _curr_file->setFileSize(static_cast<lvsize_t>(size));
             break;
         }
         case in_dom_version:
@@ -280,6 +283,7 @@ public:
     /// destructor
     virtual ~CRHistoryFileParserCallback()
     {
+        delete _curr_bookmark;
         if ( _curr_file )
             delete _curr_file;
     }
@@ -331,9 +335,9 @@ static void putBookmark( LVStream * stream, CRBookmark * bmk )
     static const char * tnames[] = {"lastpos", "position", "comment", "correction"};
     const char * tname = bmk->getType()>=bmkt_lastpos && bmk->getType()<=bmkt_correction ? tnames[bmk->getType()] : "unknown";
     char bmktag[256];
-    sprintf(bmktag, "bookmark type=\"%s\" percent=\"%d.%02d%%\" timestamp=\"%d\" shortcut=\"%d\" page=\"%d\"", tname,
+    snprintf(bmktag, sizeof(bmktag), "bookmark type=\"%s\" percent=\"%d.%02d%%\" timestamp=\"%lld\" shortcut=\"%d\" page=\"%d\"", tname,
             bmk->getPercent()/100, bmk->getPercent()%100,
-            (int)bmk->getTimestamp(), (int)bmk->getShortcut(), (int)bmk->getBookmarkPage());
+            static_cast<long long>(bmk->getTimestamp()), (int)bmk->getShortcut(), (int)bmk->getBookmarkPage());
     putTag(stream, 3, bmktag);
     putTagValue( stream, 4, "start-point", bmk->getStartPos() );
     putTagValue( stream, 4, "end-point", bmk->getEndPos() );
@@ -361,7 +365,7 @@ bool CRFileHist::saveToStream( LVStream * targetStream )
         putTagValue( stream, 3, "doc-series", rec->getSeries() );
         putTagValue( stream, 3, "doc-filename", rec->getFileName() );
         putTagValue( stream, 3, "doc-filepath", rec->getFilePath() );
-        putTagValue( stream, 3, "doc-filesize", lString32::itoa( (unsigned int)rec->getFileSize() ) );
+        putTagValue( stream, 3, "doc-filesize", lString32::itoa(static_cast<lUInt64>(rec->getFileSize())) );
         putTagValue( stream, 3, "doc-dom-version", lString32::itoa( (unsigned int)rec->getDOMversion() ) );
         putTag( stream, 2, "/file-info" );
         putTag( stream, 2, "bookmark-list" );
@@ -400,17 +404,17 @@ CRBookmark * CRFileHistRecord::setShortcutBookmark( int shortcut, ldomXPointer p
 {
     if ( ptr.isNull() )
         return NULL;
-    CRBookmark * bmk = new CRBookmark( ptr );
-    bmk->setType( bmkt_pos );
-    bmk->setShortcut( shortcut );
-    for ( int i=0; i<_bookmarks.length(); i++ ) {
-        if ( _bookmarks[i]->getShortcut() == shortcut ) {
-            _bookmarks[i] = bmk;
-            return bmk;
-        }
+    CRBookmark bookmark(ptr);
+    bookmark.setType(bmkt_pos);
+    bookmark.setShortcut(shortcut);
+    CRBookmark *existing = getShortcutBookmark(shortcut);
+    if (existing) {
+        *existing = bookmark;
+        return existing;
     }
-    _bookmarks.insert( 0, bmk );
-    return bmk;
+    auto *added = new CRBookmark(bookmark);
+    _bookmarks.insert(0, added);
+    return added;
 }
 
 CRBookmark * CRFileHistRecord::getShortcutBookmark( int shortcut )

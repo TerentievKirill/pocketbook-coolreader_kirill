@@ -130,6 +130,36 @@
     "url": "https://readertools.eu/downloads/dictionaries/stardict-20261110/wikdict-en-cs.zip"
   },
   {
+    "label": "English → French",
+    "filename": "wikdict-en-fr.stardict",
+    "format": "stardict",
+    "size": 3877443,
+    "installed_size": 18714886,
+    "sha256": "5ed52126e5f28594899a3083215d5a375ef09ad555efe4482f5dd10bd7fc1312",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-en-fr.zip"
+  },
+  {
+    "label": "English → German",
+    "filename": "wikdict-en-de.stardict",
+    "format": "stardict",
+    "size": 4097949,
+    "installed_size": 19479007,
+    "sha256": "bc136bb357659b3e3eae9ea08258561804166db88a58cbda64691925ced063f0",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-en-de.zip"
+  },
+  {
+    "label": "English → Polish",
+    "filename": "wikdict-en-pl.stardict",
+    "format": "stardict",
+    "size": 3723843,
+    "installed_size": 17642698,
+    "sha256": "50af7ba2d971236d6eeeecbbdfa41b9e8b15fe09c357405f548ea0fb7493f0bb",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-en-pl.zip"
+  },
+  {
     "label": "English → Russian",
     "filename": "wikdict-en-ru.stardict",
     "format": "stardict",
@@ -138,6 +168,76 @@
     "sha256": "1c227fd9aad1e94efdf73a22228f43b7aad6e99ed97001b9039ca62b4f647751",
     "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
     "url": "https://readertools.eu/downloads/dictionaries/stardict-20261110/wikdict-en-ru.zip"
+  },
+  {
+    "label": "English → Spanish",
+    "filename": "wikdict-en-es.stardict",
+    "format": "stardict",
+    "size": 3673548,
+    "installed_size": 17953417,
+    "sha256": "d9ca6c453f286d7458a93465bb5caff5e515610647437467934c308dcc92b083",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-en-es.zip"
+  },
+  {
+    "label": "French definitions",
+    "filename": "reader-fr.stardict",
+    "format": "stardict",
+    "size": 32142939,
+    "installed_size": 60783583,
+    "sha256": "71009e36f93b9e9a29a8c0b19d42c61f8a99cae96cc296be9dcb6c3a0ac8ce3c",
+    "credit": "reader.dict / Wiktionary\nCC BY-SA 4.0\nhttps://www.reader-dict.com/legal-mentions",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/reader-fr.zip"
+  },
+  {
+    "label": "French → English",
+    "filename": "wikdict-fr-en.stardict",
+    "format": "stardict",
+    "size": 4960884,
+    "installed_size": 26357279,
+    "sha256": "ebedd55bdc39677c5dc0b699d221f830354c9790642b955813f7d36643edb0fd",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-fr-en.zip"
+  },
+  {
+    "label": "German definitions",
+    "filename": "reader-de.stardict",
+    "format": "stardict",
+    "size": 14659134,
+    "installed_size": 28199259,
+    "sha256": "a4c59587dd639a69be7585a873c943edbb726029e380c4031f574a8d576f0144",
+    "credit": "reader.dict / Wiktionary\nCC BY-SA 4.0\nhttps://www.reader-dict.com/legal-mentions",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/reader-de.zip"
+  },
+  {
+    "label": "German → English",
+    "filename": "wikdict-de-en.stardict",
+    "format": "stardict",
+    "size": 12263007,
+    "installed_size": 57242957,
+    "sha256": "d62ac2f5aae4e06cca68b9f832efc45ae9ab3e1fc26565b33e543435a130ed66",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-de-en.zip"
+  },
+  {
+    "label": "Polish definitions",
+    "filename": "reader-pl.stardict",
+    "format": "stardict",
+    "size": 9029889,
+    "installed_size": 20470991,
+    "sha256": "4fb8c5997a38b61f6bb4af439c0e50f8a1dab5b2f8488123ccc69310bb272044",
+    "credit": "reader.dict / Wiktionary\nCC BY-SA 4.0\nhttps://www.reader-dict.com/legal-mentions",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/reader-pl.zip"
+  },
+  {
+    "label": "Polish → English",
+    "filename": "wikdict-pl-en.stardict",
+    "format": "stardict",
+    "size": 2962431,
+    "installed_size": 12027490,
+    "sha256": "b7faa335bc2fcd6343fa33bb2710d41cfa663b074ba2f86ce2c940ed6e7093cd",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-pl-en.zip"
   },
   {
     "label": "Russian definitions",
@@ -168,6 +268,26 @@
     "sha256": "248f59b0f331bbbc8272774135e68de4e7d713b41ad1e179ae8158a0e6220504",
     "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
     "url": "https://readertools.eu/downloads/dictionaries/stardict-20261110/wikdict-ru-en.zip"
+  },
+  {
+    "label": "Spanish definitions",
+    "filename": "reader-es.stardict",
+    "format": "stardict",
+    "size": 9545437,
+    "installed_size": 20631565,
+    "sha256": "aa89deffe47a2a787f8f1e76f0788817c7f33789132fc40d6c594c87ca6f74ad",
+    "credit": "reader.dict / Wiktionary\nCC BY-SA 4.0\nhttps://www.reader-dict.com/legal-mentions",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/reader-es.zip"
+  },
+  {
+    "label": "Spanish → English",
+    "filename": "wikdict-es-en.stardict",
+    "format": "stardict",
+    "size": 987049,
+    "installed_size": 4083132,
+    "sha256": "883a8cd25c9ba918dc390abdcd676f8b8885f2f0ac685e4a2a0c5bd12fb4d9ea",
+    "credit": "WikDict / FreeDict / Wiktionary / DBnary\nCC BY-SA 4.0\nhttps://www.wikdict.com/page/about",
+    "url": "https://readertools.eu/downloads/dictionaries/stardict-20261201/wikdict-es-en.zip"
   },
   {
     "label": "Ukrainian definitions",

@@ -77,7 +77,7 @@ msgstr "Deschide carte recentă"
 
 #: ../src/mainwnd.cpp:909 ../src/viewdlg.cpp:164
 msgid "Dictionary"
-msgstr "Dicţionar"
+msgstr "Dicționar"
 
 #: ../src/mainwnd.cpp:914 ../src/settings.cpp:1500
 msgid "Cite"
@@ -569,11 +569,11 @@ msgstr "Normal"
 
 #: ../src/settings.cpp:876 ../src/settings.cpp:1179
 msgid "Bold"
-msgstr "Bold"
+msgstr "Aldin"
 
 #: ../src/settings.cpp:877
 msgid "Bolder"
-msgstr "Mai mult bold"
+msgstr "Mai gros"
 
 #: ../src/settings.cpp:878
 msgid "Lighter"
@@ -605,11 +605,11 @@ msgstr "Linie dedesubt"
 
 #: ../src/settings.cpp:930
 msgid "Subscript"
-msgstr "Subscript"
+msgstr "Indice inferior"
 
 #: ../src/settings.cpp:931
 msgid "Superscript"
-msgstr "Superscript"
+msgstr "Indice superior"
 
 #: ../src/settings.cpp:937 ../src/settings.cpp:945
 msgid "Black"
@@ -692,7 +692,7 @@ msgstr "Mărime font"
 
 #: ../src/settings.cpp:1025 ../src/settings.cpp:1557 ../src/settings.cpp:1672
 msgid "Font weight"
-msgstr "Grosime font"
+msgstr "Grosimea fontului"
 
 #: ../src/settings.cpp:1027
 msgid "Font style"
@@ -1358,7 +1358,7 @@ msgstr "Evidenţiază semne de carte"
 
 #: ../src/settings.cpp:1747
 msgid "Display update mode"
-msgstr "Mod actualizare display"
+msgstr "Mod de actualizare a ecranului"
 
 #: ../src/settings.cpp:1755
 msgid "Standby"
@@ -1398,7 +1398,7 @@ msgstr "Unghi întoarcere pagină"
 
 #: ../src/settings.cpp:1828
 msgid "Tap action"
-msgstr "Acţiune atingere ecran"
+msgstr "Acțiune la atingere"
 
 #: ../src/settings.cpp:1830
 msgid "Long tap action"
@@ -1422,11 +1422,11 @@ msgstr "Lăţimea zonei din centru"
 
 #: ../src/settings.cpp:1847
 msgid "Page Turn Swipes"
-msgstr "Întoarcere pagină cu swipe"
+msgstr "Răsfoirea paginilor prin glisare"
 
 #: ../src/settings.cpp:1850
 msgid "Front Light Swipes"
-msgstr "Reglare luminozitate cu swipe"
+msgstr "Reglarea luminii frontale prin glisare"
 
 #: ../src/settings.cpp:1854
 msgid "Pinch zoom"
@@ -1931,3 +1931,794 @@ msgstr "Temă custom aplicată. CR3 se va restarta."
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
 msgstr "Temă implicită aplicată. CR3 se va restarta."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Toate formatele acceptate"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Alegeți ce formate se deschid în CoolReader"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "CoolReader este deja cititorul implicit pentru formatele selectate."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "CoolReader este acum cititorul implicit pentru formatele selectate."
+
+msgid "Could not save file associations."
+msgstr "Nu s-au putut salva asocierile de fișiere."
+
+msgid "Default reader"
+msgstr "Cititor implicit"
+
+msgid "Dictionary toolbar"
+msgstr "Bara de instrumente a dicționarului"
+
+msgid "Download $1"
+msgstr "Descarcă $1"
+
+msgid "Edit word"
+msgstr "Editează cuvântul"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket și Palm"
+
+msgid "Office documents"
+msgstr "Documente de birou"
+
+msgid "Plain text"
+msgstr "Text simplu"
+
+msgid "Suggested for this book"
+msgstr "Recomandat pentru această carte"
+
+msgid "Try $1"
+msgstr "Încearcă $1"
+
+msgid "Web and help"
+msgstr "Web și ajutor"
+
+msgid "French dictionaries"
+msgstr "Dicționare de franceză"
+
+msgid "German dictionaries"
+msgstr "Dicționare de germană"
+
+msgid "Polish dictionaries"
+msgstr "Dicționare de polonă"
+
+msgid "Spanish dictionaries"
+msgstr "Dicționare de spaniolă"
+
+msgid "French definitions"
+msgstr "Definiții în franceză"
+
+msgid "German definitions"
+msgstr "Definiții în germană"
+
+msgid "Polish definitions"
+msgstr "Definiții în polonă"
+
+msgid "Spanish definitions"
+msgstr "Definiții în spaniolă"
+
+msgid "English → French"
+msgstr "Engleză → franceză"
+
+msgid "English → German"
+msgstr "Engleză → germană"
+
+msgid "English → Polish"
+msgstr "Engleză → polonă"
+
+msgid "English → Spanish"
+msgstr "Engleză → spaniolă"
+
+msgid "French → English"
+msgstr "Franceză → engleză"
+
+msgid "German → English"
+msgstr "Germană → engleză"
+
+msgid "Polish → English"
+msgstr "Polonă → engleză"
+
+msgid "Spanish → English"
+msgstr "Spaniolă → engleză"
+
+msgid "Refresh, orientation and status line"
+msgstr "Reîmprospătarea ecranului, orientare și bara de stare"
+
+msgid "Show frontlight brightness"
+msgstr "Arată luminozitatea iluminării frontale"
+
+msgid "Show frontlight icon"
+msgstr "Arată pictograma iluminării frontale"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Arată temperatura de culoare a iluminării frontale (%)"
+
+msgid "Screen & sleep"
+msgstr "Ecran și repaus"
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Done"
+msgstr "Gata"
+
+msgid "Close"
+msgstr "Închide"
+
+msgid "Dictionaries"
+msgstr "Dicționare"
+
+msgid "Download"
+msgstr "Descarcă"
+
+msgid "Entries"
+msgstr "Intrări"
+
+msgid "Installed"
+msgstr "Instalat"
+
+msgid "Pick word"
+msgstr "Alege un cuvânt"
+
+msgid ""
+"\n"
+"Firmware: "
+msgstr ""
+"\n"
+"Firmware: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"Versiunea instalată a rămas neschimbată."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Un fișier dicționar este prea mare pentru acest cititor."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr ""
+"Există deja un dicționar cu acest nume de fișier. Fișierul existent a fost "
+"păstrat."
+
+msgid "About & updates"
+msgstr "Despre aplicație și actualizări"
+
+msgid "About CoolReader"
+msgstr "Despre CoolReader"
+
+msgid "Additional reader action"
+msgstr "Acțiune suplimentară a cititorului"
+
+msgid "Advanced"
+msgstr "Avansat"
+
+msgid "An insecure update URL was rejected."
+msgstr "Un URL de actualizare nesigur a fost respins."
+
+msgid "Book and application information"
+msgstr "Informații despre carte și aplicație"
+
+msgid "Button shortcuts"
+msgstr "Comenzi rapide pentru butoane"
+
+msgid "Buttons, taps and gestures"
+msgstr "Butoane, atingeri și gesturi"
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Changes apply on Done"
+msgstr "Modificările se aplică imediat"
+
+msgid "Check for updates"
+msgstr "Caută actualizări"
+
+msgid "Check for updates automatically"
+msgstr "Caută automat actualizări"
+
+msgid "Checking and installing..."
+msgstr "Verificarea și instalarea..."
+
+msgid "Checking for updates..."
+msgstr "Se caută actualizări..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"Suma de control nu corespunde. Fișierul descărcat poate fi deteriorat. "
+"Încearcă din nou."
+
+msgid "Choose an action"
+msgstr "Alegeți o acțiune"
+
+msgid "Choose dictionary"
+msgstr "Alege un dicționar"
+
+msgid "Connecting to the download server..."
+msgstr "Se conectează la serverul de descărcare..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader OTA Actualizarea"
+
+msgid "Could not check for updates."
+msgstr "Nu s-au putut verifica actualizările."
+
+msgid "Could not check for updates.\n"
+msgstr "Nu s-au putut verifica actualizările.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Nu s-a putut șterge descărcarea neterminată. Verificați spațiul de stocare "
+"al cititorului."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Descărcarea securizată nu a putut fi finalizată. Verificați conexiunea și "
+"încercați din nou."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Nu s-au putut crea fișierele temporare. Verifică spațiul liber și accesul la"
+" stocare prin USB."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr ""
+"Nu s-au putut crea foldere intermediare. Verificați spațiul de stocare "
+"disponibil."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr ""
+"Nu s-a putut crea dosarul dicționarului. Verificați spațiul de stocare al "
+"cititorului."
+
+msgid "Could not download the dictionary."
+msgstr "Nu s-a putut descărca dicționarul."
+
+msgid "Could not download the update."
+msgstr "Nu s-a putut descărca actualizarea."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Nu s-a putut termina instalarea dicționarului."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Nu s-a putut finaliza instalarea dicționarului. Verificați spațiul de "
+"stocare al cititorului și încercați din nou."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Nu s-a putut termina salvarea fișierelor de dicționar."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"Nu s-a putut finaliza salvarea descărcării. Verificați spațiul de stocare "
+"disponibil."
+
+msgid "Could not initialize the network connection."
+msgstr "Nu s-a putut inițializa conexiunea de rețea."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Nu s-a putut pregăti folderul dicționarului."
+
+msgid "Could not read the downloaded package."
+msgstr "Imposibil de citit pachetul descărcat."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr ""
+"Nu s-au putut salva fișierele dicționarului. Verificați spațiul de stocare "
+"al cititorului."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"Imposibil de salvat poziția de citire și marcajele. Modificările pot fi "
+"pierdute."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Imposibil de salvat setările. Modificările pot fi pierdute atunci când "
+"CoolReader se închide."
+
+msgid "Could not save staging files. Check free storage."
+msgstr ""
+"Imposibil de salvat fișierele intermediare. Verificați spațiul de stocare "
+"liber."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"Nu s-a putut salva descărcarea. Verificați spațiul de stocare disponibil și "
+"accesul la acesta."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Nu s-a putut salva actualizarea pregătită pentru instalare. Verifică spațiul liber.\n"
+"Versiunea instalată a rămas neschimbată."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr "Nu s-a putut programa repornirea. Reporniți CoolReader manual."
+
+msgid "Could not start the download.\n"
+msgstr "Nu s-a putut porni descărcarea.\n"
+
+msgid "Could not start the network connection."
+msgstr "Nu s-a putut porni conexiunea la rețea."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Nu s-a putut dezarhiva sau salva actualizarea. Verificați spațiul de stocare"
+" disponibil și încercați din nou descărcarea."
+
+msgid "Could not unpack the dictionary."
+msgstr "Nu s-a putut dezarhiva dicționarul."
+
+msgid "Could not write staging files. Check free storage."
+msgstr ""
+"Nu s-au putut scrie fișierele intermediare. Verificați spațiul de stocare "
+"liber."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Nu am putut să mă conectez la Wi-Fi. Verificați setările de rețea ale "
+"cititorului și încercați din nou."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"Nu s-a putut conecta la Wi-Fi. Dicționarul este încă disponibil offline."
+
+msgid "Couldn't find the browser binary @"
+msgstr "Nu s-a putut găsi fișierul executabil al browserului la @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "Nu s-a putut găsi executabilul luminii frontale la @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "Nu s-a putut găsi executabilul de rețea la @"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"Nu s-a putut deschide browserul PocketBook. Dicționarul a rămas deschis. "
+"Încearcă din nou."
+
+msgid "Czech definitions"
+msgstr "Definiții în cehă"
+
+msgid "Czech dictionaries"
+msgstr "Dicționare de cehă"
+
+msgid "Czech → English"
+msgstr "Cehă → engleză"
+
+msgid "Czech → Russian"
+msgstr "Cehă → rusă"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Dicționarul a fost instalat. Deschide „Dicționar” și atinge numele "
+"dicționarului din partea de sus pentru a-l selecta. Nu este nevoie să "
+"repornești aplicația."
+
+msgid "Done applies changes"
+msgstr "Terminat aplică modificările"
+
+msgid "Download cancelled."
+msgstr "Descărcarea a fost anulată."
+
+msgid "Download dictionary"
+msgstr "Descarcă un dicționar"
+
+msgid "Downloading $1: $2 KB"
+msgstr "Se descarcă $1: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Dicționarele se instalează imediat după descărcare"
+
+msgid "Empty TOC"
+msgstr "Cuprinsul este gol"
+
+msgid "English definitions"
+msgstr "Definiții în engleză"
+
+msgid "English dictionaries"
+msgstr "Dicționare de engleză"
+
+msgid "English → Czech"
+msgstr "Engleză → cehă"
+
+msgid "English → Russian"
+msgstr "Engleză → rusă"
+
+msgid "Enter a page number"
+msgstr "Introduceți numărul paginii"
+
+msgid "Extra bold"
+msgstr "Extra aldin"
+
+msgid "Extra heavy"
+msgstr "Grosime maximă"
+
+msgid "Find text in this book"
+msgstr "Găsiți text în această carte"
+
+msgid "Font & text"
+msgstr "Font și text"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Fața fontului, dimensiunea, greutatea și spațierea"
+
+msgid "Font sample"
+msgstr "Previzualizare font"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Exemplu de font (scalat pentru a se potrivi)"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Font, aspect de pagină, controale și dicționare"
+
+msgid "For other PocketBook apps too"
+msgstr "Pentru alte PocketBook aplicații, de asemenea"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Descărcarea este gratuită. Conectează-te la Wi-Fi pentru a instala "
+"dicționarul. Apoi îl poți folosi fără internet."
+
+msgid "Free downloads · use offline"
+msgstr "Descărcări gratuite · utilizare offline"
+
+msgid "Free · works offline"
+msgstr "Gratuit · funcționează offline"
+
+msgid "Get dictionaries"
+msgstr "Descarcă dicționare"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Foarte gros"
+
+msgid "Help with reading and controls"
+msgstr "Ajutor pentru citire și comenzi"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Versiune instalată: $1\n"
+"Versiune disponibilă: $2\n"
+"Descarci această actualizare? Setările și istoricul de lectură vor fi păstrate. După verificare, poți alege când să repornești aplicația."
+
+msgid "Jump to a chapter"
+msgstr "Salt la un capitol"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Păstrați o copie pregătită pentru următoarea sesiune de lectură"
+
+msgid "Later"
+msgstr "Mai târziu"
+
+msgid "Line spacing"
+msgstr "Spațiere între linii"
+
+msgid "Look up a word"
+msgstr "Căutarea unui cuvânt"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Margini, împărțire în silabe și note de subsol"
+
+msgid "Mark the current page"
+msgstr "Marcați pagina curentă"
+
+msgid "Medium"
+msgstr "Mediu"
+
+msgid "More tools"
+msgstr "Mai multe instrumente"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Nu este disponibil niciun dicționar. Atinge numele dicționarului de mai sus "
+"și alege „Descarcă dicționare”."
+
+msgid "No book to open!"
+msgstr "Nici o carte de deschis!"
+
+msgid "No dictionaries installed."
+msgstr "Nu există dicționare instalate."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Nicio actualizare pentru acest model, firmware sau canal.\n"
+"Model: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr ""
+"Nu este suficient spațiu de stocare liber pentru a despacheta acest "
+"dicționar."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Nu este suficient spațiu de stocare disponibil. Eliberați spațiu pe cititor "
+"și încercați din nou."
+
+msgid "Notes and highlights"
+msgstr "Note și evidențieri"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Page layout"
+msgstr "Aspectul paginii"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Pagini, note, cărți recente și ajutor"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook acasă"
+
+msgid "PocketBook versions"
+msgstr "Versiuni pentru PocketBook"
+
+msgid "Prepare book for faster opening"
+msgstr "Pregătirea cărții pentru deschidere mai rapidă"
+
+msgid "Read"
+msgstr "Citește"
+
+msgid "Reader defaults"
+msgstr "Setările implicite ale cititorului"
+
+msgid "Reader menu"
+msgstr "Meniu de lectură"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Dicționarul este disponibil și fără internet. Deschide „Dicționar” și atinge"
+" numele dicționarului din partea de sus pentru a-l selecta."
+
+msgid "Recent books"
+msgstr "Cărți recente"
+
+msgid "Rendering, document styles and cache"
+msgstr "Redare, stiluri de document și cache"
+
+msgid "Restart now"
+msgstr "Repornește acum"
+
+msgid "Return to a saved place"
+msgstr "Revenirea la un loc salvat"
+
+msgid "Return to the device library"
+msgstr "Revenirea la biblioteca dispozitivului"
+
+msgid "Review saved passages"
+msgstr "Revizuirea pasajelor salvate"
+
+msgid "Russian definitions"
+msgstr "Definiții în rusă"
+
+msgid "Russian dictionaries"
+msgstr "Dicționare de rusă"
+
+msgid "Russian → Czech"
+msgstr "Rusă → cehă"
+
+msgid "Russian → English"
+msgstr "Rusă → engleză"
+
+msgid "Save a bookmark"
+msgstr "Salvarea unui marcaj"
+
+msgid "Save a passage from this page"
+msgstr "Salvează un pasaj din această pagină"
+
+msgid "Save reading progress"
+msgstr "Salvează progresul lecturii"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Salvează locul curent și marcajele acum"
+
+msgid "See the current button assignments"
+msgstr "Vizualizarea atribuirilor curente ale butoanelor"
+
+msgid "Select a word to look up first."
+msgstr "Selectați un cuvânt pentru a căuta mai întâi."
+
+msgid "Selected"
+msgstr "Selectat"
+
+msgid "Semi-bold"
+msgstr "Semialdin"
+
+msgid "Slightly heavier"
+msgstr "Puțin mai gros"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Comutarea la o carte deschisă recent"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Atinge numele dicționarului de mai sus și alege „Descarcă dicționare”. "
+"Descărcările sunt gratuite, iar dicționarele funcționează fără internet."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "Browserul PocketBook nu este disponibil pe acest dispozitiv."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "Arhiva trebuie să conțină un dicționar StarDict complet."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "Arhiva dicționarului conține un nume de fișier nesigur."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "Arhiva dicționarului conține nume de fișiere conflictuale."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "Arhiva dicționarului este incompletă sau nu a putut fi salvată."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr ""
+"Descărcarea dicționarului nu a putut fi verificată. Vă rugăm să încercați "
+"din nou."
+
+msgid "The dictionary download is larger than expected."
+msgstr "Descărcarea dicționarului este mai mare decât se aștepta."
+
+msgid "The downloaded file could not be checked."
+msgstr "Fișierul descărcat nu a putut fi verificat."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr ""
+"Pachetul descărcat este pentru o versiune diferită sau este incomplet."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr "Pachetul descărcat nu este compatibil cu acest cititor și firmware."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr ""
+"Solicitarea de rețea a eșuat. Verificați conexiunea și încercați din nou."
+
+msgid "The server response exceeds the permitted size."
+msgstr "Răspunsul serverului depășește dimensiunea permisă."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "Dicționarul despachetat este prea mare pentru acest cititor."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "Arhiva de actualizare este nevalidă sau conține căi nesigure."
+
+msgid "The update server returned HTTP "
+msgstr "Serverul de actualizare a returnat HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"Serverul a furnizat informații nevalide despre versiune sau nu a oferit "
+"nicio actualizare compatibilă cu acest cititor. Încearcă din nou mai târziu."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr ""
+"Acest dicționar StarDict este incomplet sau utilizează un format neacceptat."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Această descărcare StarDict nu este o arhivă acceptată ZIP."
+
+msgid "This book"
+msgstr "Această carte"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr "Acest dicționar este deja instalat. Fișierul existent a fost păstrat."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr ""
+"Acest dicționar este deja instalat. Fișierele existente au fost păstrate."
+
+msgid "Ukrainian definitions"
+msgstr "Definiții în ucraineană"
+
+msgid "Ukrainian dictionaries"
+msgstr "Dicționare de ucraineană"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Model necunoscut sau API firmware neacceptat. Consultați ghidul inclus."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "Actualizarea a fost anulată. Versiunea instalată a rămas neschimbată."
+
+msgid "User manual"
+msgstr "Manual de utilizare"
+
+msgid "Verifying and preparing the update..."
+msgstr "Se verifică și se pregătește actualizarea..."
+
+msgid "Version"
+msgstr "Versiune"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"Versiunea $1 a fost verificată și este gata de instalare.\n"
+"Alege „Repornește acum” pentru a o instala acum sau „Mai târziu” pentru a o instala la următoarea pornire a aplicației CoolReader."
+
+msgid "Version and software updates"
+msgstr "Actualizări de versiune și software"
+
+msgid "Web lookup"
+msgstr "Căutați pe web"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Cuvântul nu a fost găsit."
+
+msgid "You have the latest version ($1)."
+msgstr "Aveți cea mai recentă versiune ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Citirea automată a cuvintelor]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Folosiți numai cratime ușoare]"
+
+msgid "Interface language"
+msgstr "Limba interfeței"
+
+msgid "Device language"
+msgstr "Limba dispozitivului"
+
+msgid "Could not change the interface language."
+msgstr "Nu s-a putut schimba limba interfeței."

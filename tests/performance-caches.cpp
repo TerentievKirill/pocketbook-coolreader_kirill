@@ -34,15 +34,18 @@ static int glyphs() {
 }
 
 static int screen() {
-    LVGrayDrawBuf packedSource(16, 2, 4);
-    for (int x = 0; x < 16; ++x) packedSource.FillRect(x, 0, x+1, 2, x * 0x101010);
-    for (int width = 1; width <= 7; ++width) {
-        unsigned char packed[16]; memset(packed, 0xa5, sizeof(packed));
+    LVGrayDrawBuf packedSource(192, 2, 4);
+    for (int x = 0; x < 192; ++x)
+        packedSource.FillRect(x, 0, x+1, 2, (x % 16) * 0x101010);
+    for (int width : {1, 2, 3, 4, 5, 6, 7, 127, 128, 129}) {
+        unsigned char packed[192]; memset(packed, 0xa5, sizeof(packed));
         pbPackGray4(packedSource, packed, 3, 0, width, 2);
         for (int y = 0; y < 2; ++y) for (int x = 0; x < width; ++x) {
             int shift = x % 2 ? 0 : 4;
-            CHECK(((packed[y * ((width+1)/2) + x/2] >> shift) & 15) == x + 3);
+            CHECK(((packed[y * ((width+1)/2) + x/2] >> shift) & 15) == (x + 3) % 16);
         }
+        if (width % 2)
+            CHECK((packed[(width+1)/2 - 1] & 15) == 0);
         CHECK(packed[((width+1)/2) * 2] == 0xa5);
     }
     for (int bits : {1, 2, 3, 4, 8}) {
@@ -73,6 +76,11 @@ static int screen() {
         bool gray = false;
         CHECK(!pbSyncScreenRegion(canvas, front, lvRect(4, 0, 8, 4), gray).isEmpty());
         CHECK(gray);
+        canvas.FillRect(4, 0, 5, 4, 0x808080);
+        lvRect dirty(4, 0, 8, 4);
+        CHECK(!pbSyncScreenRegion(canvas, front, dirty, gray, false).isEmpty());
+        CHECK(!gray && front.GetPixel(4, 0) == canvas.GetPixel(4, 0));
+        CHECK(pbSyncScreenRegion(canvas, front, dirty, gray, false).isEmpty());
     }
     puts("PASS: narrow/clipped screen synchronization, packed pixels, unchanged rows and gray-to-white transitions");
     return 0;

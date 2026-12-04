@@ -440,6 +440,7 @@ public:
 
     /// append or insert footnote link to last added line
     void addLink( lString32 id, int pos=-1 );
+    bool hasLinkedFootnote(const lString32 &id) { return !footNotes.get(id).isNull(); }
 
     /// get gathered links when !gather_lines
     // (returns a reference to avoid lString32Collection destructor from

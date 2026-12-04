@@ -156,6 +156,58 @@ int CssPageBreak2Flags( css_page_break_t prop );
 
 #define TABLE_BORDER_WIDTH 1
 
+// FB2 uses supplemental bodies for several kinds of material. Explicit note
+// links can opt a section there into in-page display regardless of body name.
+static bool isSupplementalFb2Section(ldomNode *node)
+{
+    if (node->getNodeId() != el_section ||
+            node->getDocument()->getProps()->getIntDef(DOC_PROP_FILE_FORMAT_ID) != doc_format_fb2)
+        return false;
+    for (auto *parent = node->getParentNode(); parent; parent = parent->getParentNode()) {
+        if (parent->getNodeId() == el_body)
+            return parent->hasAttribute(attr_NonLinear);
+    }
+    return false;
+}
+
+static lString32 footnoteContainerId(ldomNode *node, const css_style_ref_t &style,
+                                    LVRendPageContext &context)
+{
+    if (STYLE_HAS_CR_HINT(style, FOOTNOTE_INPAGE))
+        return node->getFirstInnerAttributeValue(attr_id);
+    if (isSupplementalFb2Section(node)) {
+        const auto &id = node->getFirstInnerAttributeValue(attr_id);
+        if (!id.empty() && context.hasLinkedFootnote(id))
+            return id;
+    }
+    return lString32();
+}
+
+static lString32 footnoteLinkId(ldomNode *link)
+{
+    const auto &href = link->getAttributeValue(LXML_NS_ANY, attr_href);
+    if (!href.startsWith(U"#") || href.length() < 2)
+        return lString32();
+    lString32 id = href.substr(1);
+    auto *doc = link->getDocument();
+    if (doc->getProps()->getIntDef(DOC_PROP_FILE_FORMAT_ID) != doc_format_fb2)
+        return id;
+
+    const bool typed = link->getAttributeValue(LXML_NS_ANY, attr_type) == U"note";
+    for (auto *target = doc->getElementById(id.c_str());
+            target && target->getNodeId() != el_body; target = target->getParentNode()) {
+        const auto style = target->getStyle();
+        if (style.isNull())
+            continue;
+        if (STYLE_HAS_CR_HINT(style, FOOTNOTE_INPAGE) || (typed && isSupplementalFb2Section(target))) {
+            const auto &canonical = target->getFirstInnerAttributeValue(attr_id);
+            if (!canonical.empty())
+                return canonical;
+        }
+    }
+    return lString32();
+}
+
 class CCRTableCol;
 class CCRTableRow;
 
@@ -1741,7 +1793,9 @@ public:
                                     else
                                         link_insert_pos = -1; // append
                                 }
-                                for ( int w=0; w<line->word_count; w++ ) { // check link start flag for every word
+                                if ( !(line->flags & LTEXT_LINE_HAS_LINK_START) )
+                                    continue;
+                                for ( int w=0; w<line->word_count; w++ ) {
                                     if ( line->words[w].flags & LTEXT_WORD_IS_LINK_START ) {
                                         const src_text_fragment_t * src = txform->GetSrcInfo( line->words[w].src_text_index );
                                         if ( src && src->object ) {
@@ -1750,9 +1804,8 @@ public:
                                             while (parent && parent->getNodeId() != el_a)
                                                 parent = parent->getParentNode();
                                             if ( parent && parent->hasAttribute(LXML_NS_ANY, attr_href ) ) {
-                                                lString32 href = parent->getAttributeValue(LXML_NS_ANY, attr_href );
-                                                if ( href.length()>0 && href.at(0)=='#' ) {
-                                                    href.erase(0,1);
+                                                const lString32 href = footnoteLinkId(parent);
+                                                if (!href.empty()) {
                                                     if ( is_single_column )
                                                         row->single_col_context->addLink( href, link_insert_pos );
                                                     else
@@ -4388,53 +4441,9 @@ int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int
     if ( enode->isElement() )
     {
         css_style_ref_t style = enode->getStyle();
-        bool isFootNoteBody = false;
-        lString32 footnoteId;
-        // Allow displaying footnote content at the bottom of all pages that contain a link
-        // to it, when -cr-hint: footnote-inpage is set on the footnote block container.
-        if ( STYLE_HAS_CR_HINT(style, FOOTNOTE_INPAGE) &&
-                    enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES)) {
-            footnoteId = enode->getFirstInnerAttributeValue(attr_id);
-            if ( !footnoteId.empty() )
-                isFootNoteBody = true;
-            // Notes:
-            // It fails when that block element has itself an id, but links
-            // do target an other inline sub element id (getFirstInnerAttributeValue()
-            // would get the block element id, and there would be no existing footnote
-            // for the link target id).
-            // Not tested how it would behave with nested "-cr-hint: footnote-inpage"
-        }
-        // For fb2 documents. Description of the <body> element from FictionBook2.2.xsd:
-        //   Main content of the book, multiple bodies are used for additional
-        //   information, like footnotes, that do not appear in the main book
-        //   flow. The first body is presented to the reader by default, and
-        //   content in the other bodies should be accessible by hyperlinks. Name
-        //   attribute should describe the meaning of this body, this is optional
-        //   for the main body.
-        /* Don't do that anymore in this hardcoded / not disable'able way: one can
-         * enable in-page footnotes in fb2.css or a style tweak by just using:
-         *     body[name="notes"] section    { -cr-hint: footnote-inpage; }
-         *     body[name="comments"] section { -cr-hint: footnote-inpage; }
-         * which will be hanbled by previous check.
-         *
-        if ( enode->getNodeId()==el_section && enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES) ) {
-            ldomNode * body = enode->getParentNode();
-            while ( body != NULL && body->getNodeId()!=el_body )
-                body = body->getParentNode();
-            if ( body ) {
-                if (body->getAttributeValue(attr_name) == "notes" || body->getAttributeValue(attr_name) == "comments")
-                    footnoteId = enode->getAttributeValue(attr_id);
-                    if ( !footnoteId.empty() )
-                        isFootNoteBody = true;
-            }
-        }
-        */
-//        if ( isFootNoteBody )
-//            CRLog::trace("renderBlockElement() : Footnote body detected! %s", LCSTR(ldomXPointer(enode,0).toString()) );
-        //if (!fmt)
-        //    crFatalError();
-//        if ( enode->getNodeId() == el_empty_line )
-//            x = x;
+        const lString32 footnoteId = enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES)
+            ? footnoteContainerId(enode, style, context) : lString32();
+        const bool isFootNoteBody = !footnoteId.empty();
 
         int em = enode->getFont()->getSize();
         int margin_left = lengthToPx( enode, style->margin[0], width ) + DEBUG_TREE_DRAW;
@@ -4901,7 +4910,8 @@ int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int
                         context.AddLine(rect.bottom, rect.bottom + margin_bottom, pb_flag);
                     }
                     // footnote links analysis
-                    if ( !isFootNoteBody && enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES) ) { // disable footnotes for footnotes
+                    if ( (line->flags & LTEXT_LINE_HAS_LINK_START) && !isFootNoteBody &&
+                            enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES) ) {
                         // If paragraph is RTL, we are meeting words in the reverse of the reading order:
                         // so, insert each link for this line at the same position, instead of at the end.
                         int link_insert_pos = -1; // append
@@ -4922,9 +4932,8 @@ int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int
                                             // but we want to be able to gather in-page footnotes by only
                                             // specifying a -cr-hint: to the footnote target, with no need
                                             // to set one to the link itself
-                                        lString32 href = parent->getAttributeValue(LXML_NS_ANY, attr_href );
-                                        if ( href.length()>0 && href.at(0)=='#' ) {
-                                            href.erase(0,1);
+                                        const lString32 href = footnoteLinkId(parent);
+                                        if (!href.empty()) {
                                             context.addLink( href, link_insert_pos );
                                         }
                                     }
@@ -4940,7 +4949,8 @@ int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int
                 int count = txform->GetLineCount();
                 for (int i=0; i<count; i++) {
                     const formatted_line_t * line = txform->GetLineInfo(i);
-                    if ( !isFootNoteBody && enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES) ) {
+                    if ( (line->flags & LTEXT_LINE_HAS_LINK_START) && !isFootNoteBody &&
+                            enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES) ) {
                         // If paragraph is RTL, we are meeting words in the reverse of the reading order:
                         // so, insert each link for this line at the same position, instead of at the end.
                         int link_insert_pos = -1; // append
@@ -4957,9 +4967,8 @@ int renderBlockElementLegacy( LVRendPageContext & context, ldomNode * enode, int
                                     while (parent && parent->getNodeId() != el_a)
                                         parent = parent->getParentNode();
                                     if ( parent && parent->hasAttribute(LXML_NS_ANY, attr_href ) ) {
-                                        lString32 href = parent->getAttributeValue(LXML_NS_ANY, attr_href );
-                                        if ( href.length()>0 && href.at(0)=='#' ) {
-                                            href.erase(0,1);
+                                        const lString32 href = footnoteLinkId(parent);
+                                        if (!href.empty()) {
                                             context.addLink( href, link_insert_pos );
                                         }
                                     }
@@ -6820,48 +6829,9 @@ void renderBlockElementEnhanced( FlowState * flow, ldomNode * enode, int x, int 
         has_lang_attribute = true;
     }
 
-    // See if this block is a footnote container, so we can deal with it accordingly
-    bool isFootNoteBody = false;
-    lString32 footnoteId;
-    // Allow displaying footnote content at the bottom of all pages that contain a link
-    // to it, when -cr-hint: footnote-inpage is set on the footnote block container.
-    if ( STYLE_HAS_CR_HINT(style, FOOTNOTE_INPAGE) &&
-                enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES)) {
-        footnoteId = enode->getFirstInnerAttributeValue(attr_id);
-        if ( !footnoteId.empty() )
-            isFootNoteBody = true;
-        // Notes:
-        // It fails when that block element has itself an id, but links
-        // do target an other inline sub element id (getFirstInnerAttributeValue()
-        // would get the block element id, and there would be no existing footnote
-        // for the link target id).
-        // Not tested how it would behave with nested "-cr-hint: footnote-inpage"
-    }
-    // For fb2 documents. Description of the <body> element from FictionBook2.2.xsd:
-    //   Main content of the book, multiple bodies are used for additional
-    //   information, like footnotes, that do not appear in the main book
-    //   flow. The first body is presented to the reader by default, and
-    //   content in the other bodies should be accessible by hyperlinks. Name
-    //   attribute should describe the meaning of this body, this is optional
-    //   for the main body.
-    /* Don't do that anymore in this hardcoded / not disable'able way: one can
-     * enable in-page footnotes in fb2.css or a style tweak by just using:
-     *     body[name="notes"] section    { -cr-hint: footnote-inpage; }
-     *     body[name="comments"] section { -cr-hint: footnote-inpage; }
-     * which will be hanbled by previous check.
-     *
-    if ( enode->getNodeId()==el_section && enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES) ) {
-        ldomNode * body = enode->getParentNode();
-        while ( body != NULL && body->getNodeId()!=el_body )
-            body = body->getParentNode();
-        if ( body ) {
-            if (body->getAttributeValue(attr_name) == "notes" || body->getAttributeValue(attr_name) == "comments")
-                footnoteId = enode->getAttributeValue(attr_id);
-                if ( !footnoteId.empty() )
-                    isFootNoteBody = true;
-        }
-    }
-    */
+    const lString32 footnoteId = enode->getDocument()->getDocFlag(DOC_FLAG_ENABLE_FOOTNOTES)
+        ? footnoteContainerId(enode, style, *flow->getPageContext()) : lString32();
+    const bool isFootNoteBody = !footnoteId.empty();
 
     // is this a floating float container (floatBox)?
     bool is_floating = BLOCK_RENDERING(flags, FLOAT_FLOATBOXES) && enode->isFloatingBox();
@@ -8258,7 +8228,8 @@ void renderBlockElementEnhanced( FlowState * flow, ldomNode * enode, int x, int 
                         if ( line->flags & LTEXT_LINE_PARA_IS_RTL ) {
                             link_insert_pos = flow->getPageContext()->getCurrentLinksCount();
                         }
-                        for ( int w=0; w<line->word_count; w++ ) {
+                        const int wordsToCheck = (line->flags & LTEXT_LINE_HAS_LINK_START) ? line->word_count : 0;
+                        for ( int w=0; w<wordsToCheck; w++ ) {
                             // check link start flag for every word
                             if ( line->words[w].flags & LTEXT_WORD_IS_LINK_START ) {
                                 const src_text_fragment_t * src = txform->GetSrcInfo( line->words[w].src_text_index );
@@ -8272,9 +8243,8 @@ void renderBlockElementEnhanced( FlowState * flow, ldomNode * enode, int x, int 
                                             // but we want to be able to gather in-page footnotes by only
                                             // specifying a -cr-hint: to the footnote target, with no need
                                             // to set one to the link itself
-                                        lString32 href = parent->getAttributeValue(LXML_NS_ANY, attr_href );
-                                        if ( href.length()>0 && href.at(0)=='#' ) {
-                                            href.erase(0,1);
+                                        const lString32 href = footnoteLinkId(parent);
+                                        if (!href.empty()) {
                                             flow->getPageContext()->addLink( href, link_insert_pos );
                                         }
                                     }

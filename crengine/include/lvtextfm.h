@@ -209,8 +209,7 @@ typedef struct
 #define LTEXT_LINE_SPLIT_AVOID_AFTER         0x02
 #define LTEXT_LINE_IS_BIDI                   0x04
 #define LTEXT_LINE_PARA_IS_RTL               0x08
-
-#define LTEXT_LINE__AVAILABLE_BIT_05__       0x10
+#define LTEXT_LINE_HAS_LINK_START            0x10
 #define LTEXT_LINE__AVAILABLE_BIT_06__       0x20
 #define LTEXT_LINE__AVAILABLE_BIT_07__       0x40
 #define LTEXT_LINE__AVAILABLE_BIT_08__       0x80

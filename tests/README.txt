@@ -196,11 +196,12 @@ of sizes 0 through 40, plus all entries and an upper-bound miss in the compiled
 Russian catalog. This guards against reading beyond the catalog when a lookup
 sorts after its final entry (the localized Settings SIGSEGV).
 
-Russian UI coverage
--------------------
+UI translation coverage
+-----------------------
 python3 tools/test-translations.py extracts current frontend/header and engine UI
-keys, checks complete Russian coverage and validates gettext formats and $1/$2
-substitution tokens. The ARM runner performs this check before running groups.
+keys and checks that every shipped catalog covers them. It validates gettext formats
+and numbered substitution tokens. The ARM runner performs this check before running
+groups.
 The dictionary-download and ota-ui groups load the real Russian catalog and
 check translated menu labels, dictionary offers, storage errors, version prompts
 and restart buttons. Internal catalog keys and filenames remain language-neutral.

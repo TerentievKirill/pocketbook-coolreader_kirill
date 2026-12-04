@@ -164,7 +164,23 @@ void LVImageScaledDrawCallback::OnStartDecode(LVImageSource *)
 {
 }
 
+bool LVImageScaledDrawCallback::OnDecodedImage(LVImageSource *source, const lUInt32 *pixels)
+{
+    if (smoothscale || source->GetWidth() != src_dx || source->GetHeight() != src_dy)
+        return false;
+    for (int y = 0; y < src_dy; ++y) {
+        drawLine(y, pixels);
+        pixels += src_dx;
+    }
+    return true;
+}
+
 bool LVImageScaledDrawCallback::OnLineDecoded(LVImageSource *, int y, lUInt32 *data)
+{
+    return drawLine(y, data);
+}
+
+bool LVImageScaledDrawCallback::drawLine(int y, const lUInt32 *data)
 {
     //fprintf( stderr, "l_%d ", y );
     if (y < 0 || y >= src_dy)
@@ -443,11 +459,11 @@ bool LVImageScaledDrawCallback::OnLineDecoded(LVImageSource *, int y, lUInt32 *d
     return true;
 }
 
-void LVImageScaledDrawCallback::OnEndDecode(LVImageSource *obj, bool)
+void LVImageScaledDrawCallback::OnEndDecode(LVImageSource *obj, bool errors)
 {
     // If we're not smooth scaling, we're done!
 #ifndef ANDROID
-    if (!smoothscale)
+    if (errors || !smoothscale)
     {
         return;
     }
