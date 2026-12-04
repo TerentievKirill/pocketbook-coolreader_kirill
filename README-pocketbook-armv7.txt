@@ -30,6 +30,15 @@ modern ARM Linux soft-float userland; it is not an Android, ARM64 or hard-float
 build. Older PocketBook firmware may not supply its required system libraries.
 The compiled CPU baseline is ARMv7-A, NEON/VFPv3, softfp calling convention.
 
+New in 1.0.12
+-------------
+EPUB and FB2 opening, page turns and in-book search do less repeated work.
+Long dictionary definitions, the Entries list and search suggestions have
+vertical scrollbars. Swipe the content, drag the thumb or tap the track.
+Entries is available in the compact header. Dictionary entries preserve rich
+formatting and show bold headwords and italic pronunciation where identifiable.
+See doc/release-notes.md for details.
+
 New in 1.0.11
 -------------
 Choose the interface language in Settings. The choice is applied on Done and
