@@ -10,7 +10,7 @@ msgstr ""
 "PO-Revision-Date: 2010-02-24 21:50+0300\n"
 "Last-Translator: Stanislovas Zacharovas\n"
 "Language-Team: Lithuanian\n"
-"Language: \n"
+"Language: lt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,23 +19,23 @@ msgstr ""
 
 #: ../src/citedlg.cpp:194
 msgid "Select next/prev paragraph"
-msgstr ""
+msgstr "Pasirinkti kitą / ankstesnę pastraipą"
 
 #: ../src/citedlg.cpp:197
 msgid "Select one more paragraph"
-msgstr ""
+msgstr "Pažymėti dar vieną pastraipą"
 
 #: ../src/citedlg.cpp:200
 msgid "Deselect paragraph"
-msgstr ""
+msgstr "Atšaukti pastraipos žymėjimą"
 
 #: ../src/citedlg.cpp:203
 msgid "Select one more phrase"
-msgstr ""
+msgstr "Pasirinkite dar vieną frazę"
 
 #: ../src/citedlg.cpp:206
 msgid "Deselect phrase"
-msgstr ""
+msgstr "Atšaukti frazės pasirinkimą"
 
 #: ../src/citedlg.cpp:220
 msgid "Select text"
@@ -166,7 +166,6 @@ msgid "File info"
 msgstr "Informacija apie failą"
 
 #: ../src/mainwnd.cpp:1078
-#, fuzzy
 msgctxt "Book"
 msgid "Title"
 msgstr "Pavadinimas"
@@ -193,7 +192,7 @@ msgstr "Žanras"
 
 #: ../src/mainwnd.cpp:1084
 msgid "Language"
-msgstr ""
+msgstr "Kalba"
 
 #: ../src/mainwnd.cpp:1085
 msgid "Translator"
@@ -201,7 +200,7 @@ msgstr "Vertėjas"
 
 #: ../src/mainwnd.cpp:1086
 msgid "Source language"
-msgstr ""
+msgstr "Kalba šaltinis"
 
 #: ../src/mainwnd.cpp:1087
 msgid "Book info"
@@ -233,11 +232,11 @@ msgstr "Pakeitimų istorija"
 
 #: ../src/mainwnd.cpp:1096
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: ../src/mainwnd.cpp:1097
 msgid "Program used"
-msgstr ""
+msgstr "Naudota programa"
 
 #: ../src/mainwnd.cpp:1098
 msgid "Document info"
@@ -273,53 +272,51 @@ msgstr "Kita informacija"
 
 #: ../src/mainwnd.cpp:1112
 msgid "CoolReader for PocketBook"
-msgstr ""
+msgstr "CoolReader vietoj PocketBook"
 
 #: ../src/mainwnd.cpp:1113
 msgid "Build date"
-msgstr ""
+msgstr "Pagaminimo data"
 
 #: ../src/mainwnd.cpp:1114
 msgid "Build type"
-msgstr ""
+msgstr "Programinės įrangos kūrimo tipas"
 
 #: ../src/mainwnd.cpp:1115
 msgid "About program"
-msgstr ""
+msgstr "Apie programą"
 
 #: ../src/mainwnd.cpp:1118
 msgid "Hardware type"
-msgstr ""
+msgstr "Aparatūros tipas"
 
 #: ../src/mainwnd.cpp:1119
-#, fuzzy
 msgid "Firmware version"
-msgstr "Dokumento versija"
+msgstr "Programinės aparatinės įrangos versija"
 
 #: ../src/mainwnd.cpp:1120
-#, fuzzy
 msgid "Keyboard type"
-msgstr "Klavišų priskyrimas"
+msgstr "Klaviatūros tipas"
 
 #: ../src/mainwnd.cpp:1121
 msgid "Screen type"
-msgstr ""
+msgstr "Ekrano tipas LCD"
 
 #: ../src/mainwnd.cpp:1122
 msgid "Config file"
-msgstr ""
+msgstr "Konfigūravimo failas"
 
 #: ../src/mainwnd.cpp:1123
 msgid "Keymap file"
-msgstr ""
+msgstr "Klaviatūros schemos failas"
 
 #: ../src/mainwnd.cpp:1124
 msgid "Skin file"
-msgstr ""
+msgstr "Sąsajos temos failas"
 
 #: ../src/mainwnd.cpp:1125
 msgid "Debug information"
-msgstr ""
+msgstr "Derinimo informacija"
 
 #: ../src/mainwnd.cpp:1276
 msgid "Loading: please wait..."
@@ -402,18 +399,16 @@ msgid "Delete bookmark"
 msgstr "Ištrinti žymes"
 
 #: ../src/bmkdlg.cpp:316
-#, fuzzy
 msgid "Go to citation"
-msgstr "Prie pozicijos"
+msgstr "Eiti į citatą"
 
 #: ../src/bmkdlg.cpp:317
-#, fuzzy
 msgid "Delete citation"
-msgstr "Ištrinti įrašą"
+msgstr "Ištrinti citatą"
 
 #: ../src/bmkdlg.cpp:332
 msgid "Citations"
-msgstr ""
+msgstr "Citatos"
 
 #: ../src/bmkdlg.cpp:448 ../src/viewdlg.cpp:574
 msgid "Cite selection dialog"
@@ -437,7 +432,7 @@ msgstr "Klavišų paskirtis"
 
 #: ../src/settings.cpp:388
 msgid "(No action)"
-msgstr ""
+msgstr "(Nedaryk nieko)"
 
 #: ../src/settings.cpp:541
 msgid "[Command is not assigned]"
@@ -473,101 +468,97 @@ msgstr "Įlinkdama fechtuotojo špaga sublykčiojusi pragręžė apvalų arbūz�
 
 #: ../src/settings.cpp:832
 msgid "Justify"
-msgstr ""
+msgstr "Lygiuoti"
 
 #: ../src/settings.cpp:833
-#, fuzzy
 msgctxt "CSS"
 msgid "Left"
-msgstr "Į kairė"
+msgstr "Kairėn"
 
 #: ../src/settings.cpp:834
 msgid "Center"
-msgstr ""
+msgstr "Centruotas"
 
 #: ../src/settings.cpp:835
-#, fuzzy
 msgctxt "CSS"
 msgid "Right"
-msgstr "Į dešinę"
+msgstr "Dešinėn"
 
 #: ../src/settings.cpp:841
 msgid "No indent"
-msgstr ""
+msgstr "Be įtraukos"
 
 #: ../src/settings.cpp:842
 msgid "Small indent"
-msgstr ""
+msgstr "Maža įtrauka"
 
 #: ../src/settings.cpp:843
 msgid "Big indent"
-msgstr ""
+msgstr "Didelė įtrauka"
 
 #: ../src/settings.cpp:844
 msgid "Small outdent"
-msgstr ""
+msgstr "Maža kabančioji įtrauka"
 
 #: ../src/settings.cpp:845
 msgid "Big outdent"
-msgstr ""
+msgstr "Didelė kabančioji įtrauka"
 
 #: ../src/settings.cpp:851
 msgid "[Default sans-serif font]"
-msgstr ""
+msgstr "[Numatytasis sans-serif šriftas]"
 
 #: ../src/settings.cpp:852
-#, fuzzy
 msgid "[Default serif font]"
-msgstr "Šrifto dydis"
+msgstr "[Numatytasis serif šriftas]"
 
 #: ../src/settings.cpp:853
-#, fuzzy
 msgid "[Default monospace font]"
-msgstr "Šriftas"
+msgstr "[Numatytasis monospace šriftas]"
 
 #: ../src/settings.cpp:859
 msgid "Bigger (105%)"
-msgstr ""
+msgstr "Didesnis (105%)"
 
 #: ../src/settings.cpp:860
 msgid "Bigger (110%)"
-msgstr ""
+msgstr "Didesnis (110 proc.)"
 
 #: ../src/settings.cpp:861
 msgid "Bigger (115%)"
-msgstr ""
+msgstr "Didesnis (115 proc.)"
 
 #: ../src/settings.cpp:862
 msgid "Bigger (120%)"
-msgstr ""
+msgstr "Didesnis (120 proc.)"
 
 #: ../src/settings.cpp:863
 msgid "Bigger (150%)"
-msgstr ""
+msgstr "Didesnis (150 proc.)"
 
 #: ../src/settings.cpp:864
 msgid "Smaller (95%)"
-msgstr ""
+msgstr "Mažesnis (95 proc.)"
 
 #: ../src/settings.cpp:865
 msgid "Smaller (90%)"
-msgstr ""
+msgstr "Mažesnis (90 proc.)"
 
 #: ../src/settings.cpp:866
 msgid "Smaller (85%)"
-msgstr ""
+msgstr "Mažesnis (85 proc.)"
 
 #: ../src/settings.cpp:867
 msgid "Smaller (80%)"
-msgstr ""
+msgstr "Mažesnis (80 proc.)"
 
 #: ../src/settings.cpp:868
 msgid "Smaller (70%)"
-msgstr ""
+msgstr "Mažesnis (70 proc.)"
 
 #: ../src/settings.cpp:869
 msgid "Smaller (60%)"
-msgstr ""
+msgstr "Mažesnis (60 proc.)"
 
 #: ../src/settings.cpp:875 ../src/settings.cpp:884 ../src/settings.cpp:1172
 #: ../src/settings.cpp:1178
@@ -579,139 +570,131 @@ msgid "Bold"
 msgstr "Pastorintas"
 
 #: ../src/settings.cpp:877
-#, fuzzy
 msgid "Bolder"
-msgstr "Pastorintas"
+msgstr "Didesnis šrifto svoris"
 
 #: ../src/settings.cpp:878
-#, fuzzy
 msgid "Lighter"
-msgstr "Į dešinę"
+msgstr "Žiebtuvėlis"
 
 #: ../src/settings.cpp:885
 msgid "Italic"
-msgstr ""
+msgstr "Kursyvas"
 
 #: ../src/settings.cpp:920 ../src/settings.cpp:1099
 msgid "None"
-msgstr ""
+msgstr "Nėra"
 
 #: ../src/settings.cpp:921 ../src/settings.cpp:1101
 msgid "Underline"
-msgstr ""
+msgstr "Pabraukta"
 
 #: ../src/settings.cpp:922
 msgid "Line through"
-msgstr ""
+msgstr "Perbraukta"
 
 #: ../src/settings.cpp:923
 msgid "Overline"
-msgstr ""
+msgstr "Viršutinė eilutė"
 
 #: ../src/settings.cpp:929
-#, fuzzy
 msgid "Baseline"
-msgstr "Informacinė eilutė"
+msgstr "Pradinis lygis"
 
 #: ../src/settings.cpp:930
 msgid "Subscript"
-msgstr ""
+msgstr "Apatinis tekstas"
 
 #: ../src/settings.cpp:931
 msgid "Superscript"
-msgstr ""
+msgstr "Viršutinis tekstas"
 
 #: ../src/settings.cpp:937 ../src/settings.cpp:945
 msgid "Black"
-msgstr ""
+msgstr "Juoda"
 
 #: ../src/settings.cpp:938 ../src/settings.cpp:946
 msgid "Gray"
-msgstr ""
+msgstr "Pilka"
 
 #: ../src/settings.cpp:939 ../src/settings.cpp:947
 msgid "White"
-msgstr ""
+msgstr "Balta"
 
 #: ../src/settings.cpp:954 ../src/settings.cpp:965
 msgid "0.2 of line height"
-msgstr ""
+msgstr "0,2 linijos aukščio"
 
 #: ../src/settings.cpp:955 ../src/settings.cpp:966
 msgid "0.3 of line height"
-msgstr ""
+msgstr "0,3 linijos aukščio"
 
 #: ../src/settings.cpp:956 ../src/settings.cpp:967 ../src/settings.cpp:976
 #: ../src/settings.cpp:992
 msgid "0.5 of line height"
-msgstr ""
+msgstr "0,5 linijos aukščio"
 
 #: ../src/settings.cpp:957 ../src/settings.cpp:968 ../src/settings.cpp:977
 #: ../src/settings.cpp:993
 msgid "1 line height"
-msgstr ""
+msgstr "1 eilutės aukštis"
 
 #: ../src/settings.cpp:958 ../src/settings.cpp:969 ../src/settings.cpp:979
 #: ../src/settings.cpp:995
 msgid "2 of line height"
-msgstr ""
+msgstr "2 iš linijos aukščio"
 
 #: ../src/settings.cpp:978 ../src/settings.cpp:994
 msgid "1.5 of line height"
-msgstr ""
+msgstr "1,5 linijos aukščio"
 
 #: ../src/settings.cpp:980 ../src/settings.cpp:996
 msgid "4 of line height"
-msgstr ""
+msgstr "4 linijos aukščio"
 
 #: ../src/settings.cpp:981 ../src/settings.cpp:997
 msgid "5% of line width"
-msgstr ""
+msgstr "5 % eilutės pločio"
 
 #: ../src/settings.cpp:982 ../src/settings.cpp:998
 msgid "10% of line width"
-msgstr ""
+msgstr "10 % eilutės pločio"
 
 #: ../src/settings.cpp:983 ../src/settings.cpp:999
 msgid "15% of line width"
-msgstr ""
+msgstr "15 % eilutės pločio"
 
 #: ../src/settings.cpp:984 ../src/settings.cpp:1000
 msgid "20% of line width"
-msgstr ""
+msgstr "20 % eilutės pločio"
 
 #: ../src/settings.cpp:985 ../src/settings.cpp:1001
 msgid "30% of line width"
-msgstr ""
+msgstr "30 % eilutės pločio"
 
 #: ../src/settings.cpp:1004
-#, fuzzy
 msgid "Text alignment"
-msgstr "Sekanti nuoroda"
+msgstr "Teksto lygiavimas"
 
 #: ../src/settings.cpp:1006
-#, fuzzy
 msgid "First line indent"
-msgstr "Pirma nuoroda"
+msgstr "Pirmos eilutės įtrauka"
 
 #: ../src/settings.cpp:1009 ../src/settings.cpp:1663
-#, fuzzy
 msgid "Font face"
 msgstr "Šriftas"
 
 #: ../src/settings.cpp:1023
-#, fuzzy
 msgid "Font size"
-msgstr "Šrifto dydžio nustatymai"
+msgstr "Šrifto dydis"
 
 #: ../src/settings.cpp:1025 ../src/settings.cpp:1557 ../src/settings.cpp:1672
 msgid "Font weight"
 msgstr "Šrifto storis"
 
 #: ../src/settings.cpp:1027
-#, fuzzy
 msgid "Font style"
-msgstr "Šrifto dydžio nustatymai"
+msgstr "Šrifto stilius"
 
 #: ../src/settings.cpp:1029 ../src/settings.cpp:1586
 msgid "Interline space"
@@ -719,41 +702,39 @@ msgstr "Atstumas tarp eilučių"
 
 #: ../src/settings.cpp:1031
 msgid "Letter spacing"
-msgstr ""
+msgstr "Tarpai tarp raidžių"
 
 #: ../src/settings.cpp:1033
-#, fuzzy
 msgid "Text decoration"
-msgstr "Ištrinti įrašą"
+msgstr "Teksto apdaila"
 
 #: ../src/settings.cpp:1035
-#, fuzzy
 msgid "Text vertical alignment"
-msgstr "Sekanti nuoroda"
+msgstr "Teksto vertikalus lygiavimas"
 
 #: ../src/settings.cpp:1037
 msgid "Text color"
-msgstr ""
+msgstr "Teksto spalva"
 
 #: ../src/settings.cpp:1039
 msgid "Background color"
-msgstr ""
+msgstr "Fono spalva"
 
 #: ../src/settings.cpp:1041
 msgid "Margin before"
-msgstr ""
+msgstr "Marža prieš"
 
 #: ../src/settings.cpp:1043
 msgid "Margin after"
-msgstr ""
+msgstr "Marža po"
 
 #: ../src/settings.cpp:1045
 msgid "Margin left"
-msgstr ""
+msgstr "Kairė paraštė"
 
 #: ../src/settings.cpp:1047
 msgid "Margin right"
-msgstr ""
+msgstr "Paraštės dešinė"
 
 #: ../src/settings.cpp:1080
 msgid "On for all fonts"
@@ -774,15 +755,15 @@ msgstr "Įjungta"
 
 #: ../src/settings.cpp:1093
 msgid "AM/PM"
-msgstr ""
+msgstr "AM/PM"
 
 #: ../src/settings.cpp:1094
 msgid "24h"
-msgstr ""
+msgstr "24 val."
 
 #: ../src/settings.cpp:1100
 msgid "Solid"
-msgstr ""
+msgstr "Kietas"
 
 #: ../src/settings.cpp:1173
 msgid "Inverse"
@@ -813,9 +794,8 @@ msgid "80%"
 msgstr "80%"
 
 #: ../src/settings.cpp:1200
-#, fuzzy
 msgid "85%"
-msgstr "75%%"
+msgstr "85%"
 
 #: ../src/settings.cpp:1201
 msgid "90%"
@@ -891,80 +871,71 @@ msgstr "Nenaudoti greito atnaujinimo"
 
 #: ../src/settings.cpp:1299
 msgid "Full updates every 2 pages"
-msgstr "Pilnai atnaujinti kas 2 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 2 psl."
 
 #: ../src/settings.cpp:1300
 msgid "Full updates every 3 pages"
-msgstr "Pilnai atnaujinti kas 3 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 3 psl."
 
 #: ../src/settings.cpp:1301
 msgid "Full updates every 4 pages"
-msgstr "Pilnai atnaujinti kas 4 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 4 psl."
 
 #: ../src/settings.cpp:1302
 msgid "Full updates every 5 pages"
-msgstr "Pilnai atnaujinti kas 5 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 5 psl."
 
 #: ../src/settings.cpp:1303
 msgid "Full updates every 6 pages"
-msgstr "Pilnai atnaujinti kas 6 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 6 psl."
 
 #: ../src/settings.cpp:1304
-#, fuzzy
 msgid "Full updates every 7 pages"
-msgstr "Pilnai atnaujinti kas 2 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 7 psl."
 
 #: ../src/settings.cpp:1305
 msgid "Full updates every 8 pages"
-msgstr "Pilnai atnaujinti kas 8 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 8 psl."
 
 #: ../src/settings.cpp:1306
-#, fuzzy
 msgid "Full updates every 9 pages"
-msgstr "Pilnai atnaujinti kas 2 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 9 psl."
 
 #: ../src/settings.cpp:1307
 msgid "Full updates every 10 pages"
-msgstr "Pilnai atnaujinti kas 10 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 10 psl."
 
 #: ../src/settings.cpp:1308
 msgid "Full updates every 14 pages"
-msgstr "Pilnai atnaujinti kas 14 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 14 psl."
 
 #: ../src/settings.cpp:1309
-#, fuzzy
 msgid "Full updates every 20 pages"
-msgstr "Pilnai atnaujinti kas 2 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 20 psl."
 
 #: ../src/settings.cpp:1310
-#, fuzzy
 msgid "Full updates every 25 pages"
-msgstr "Pilnai atnaujinti kas 2 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 25 psl."
 
 #: ../src/settings.cpp:1311
-#, fuzzy
 msgid "Full updates every 30 pages"
-msgstr "Pilnai atnaujinti kas 3 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 30 psl."
 
 #: ../src/settings.cpp:1312
-#, fuzzy
 msgid "Full updates every 35 pages"
-msgstr "Pilnai atnaujinti kas 3 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 35 psl."
 
 #: ../src/settings.cpp:1313
-#, fuzzy
 msgid "Full updates every 40 pages"
-msgstr "Pilnai atnaujinti kas 4 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 40 psl."
 
 #: ../src/settings.cpp:1314
-#, fuzzy
 msgid "Full updates every 45 pages"
-msgstr "Pilnai atnaujinti kas 4 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 45 psl."
 
 #: ../src/settings.cpp:1315
-#, fuzzy
 msgid "Full updates every 50 pages"
-msgstr "Pilnai atnaujinti kas 5 puslapiai"
+msgstr "Visas ekranas atnaujinamas kas 50 psl."
 
 #: ../src/settings.cpp:1320
 msgid "Turbo mode disabled"
@@ -976,249 +947,240 @@ msgstr "Turbo režimas įjungtas"
 
 #: ../src/settings.cpp:1326
 msgid "1 minute"
-msgstr ""
+msgstr "1 minutė"
 
 #: ../src/settings.cpp:1327
 msgid "2 minutes"
-msgstr ""
+msgstr "2 minutės"
 
 #: ../src/settings.cpp:1328
 msgid "3 minutes"
-msgstr ""
+msgstr "3 minutės"
 
 #: ../src/settings.cpp:1329
 msgid "4 minutes"
-msgstr ""
+msgstr "4 minutės"
 
 #: ../src/settings.cpp:1330
 msgid "5 minutes"
-msgstr ""
+msgstr "5 minutės"
 
 #: ../src/settings.cpp:1331
 msgid "6 minutes"
-msgstr ""
+msgstr "6 minutės"
 
 #: ../src/settings.cpp:1332
 msgid "7 minutes"
-msgstr ""
+msgstr "7 minutės"
 
 #: ../src/settings.cpp:1333
 msgid "8 minutes"
-msgstr ""
+msgstr "8 minutės"
 
 #: ../src/settings.cpp:1334
 msgid "9 minutes"
-msgstr ""
+msgstr "9 minutės"
 
 #: ../src/settings.cpp:1335
 msgid "10 minutes"
-msgstr ""
+msgstr "10 minučių"
 
 #: ../src/settings.cpp:1336
 msgid "15 minutes"
-msgstr ""
+msgstr "15 minučių"
 
 #: ../src/settings.cpp:1337
 msgid "20 minutes"
-msgstr ""
+msgstr "20 minučių"
 
 #: ../src/settings.cpp:1338
 msgid "25 minutes"
-msgstr ""
+msgstr "25 min"
 
 #: ../src/settings.cpp:1339
 msgid "30 minutes"
-msgstr ""
+msgstr "30 minučių"
 
 #: ../src/settings.cpp:1340
 msgid "35 minutes"
-msgstr ""
+msgstr "35 min"
 
 #: ../src/settings.cpp:1341
 msgid "40 minutes"
-msgstr ""
+msgstr "40 minučių"
 
 #: ../src/settings.cpp:1342
 msgid "45 minutes"
-msgstr ""
+msgstr "45 min"
 
 #: ../src/settings.cpp:1343
 msgid "50 minutes"
-msgstr ""
+msgstr "50 minučių"
 
 #: ../src/settings.cpp:1344
 msgid "55 minutes"
-msgstr ""
+msgstr "55 minutės"
 
 #: ../src/settings.cpp:1345
 msgid "1 hour"
-msgstr ""
+msgstr "1 valanda"
 
 #: ../src/settings.cpp:1346
 msgid "2 hours"
-msgstr ""
+msgstr "2 valandos"
 
 #: ../src/settings.cpp:1352
 msgid "Fixed"
-msgstr ""
+msgstr "Fiksuotas"
 
 #: ../src/settings.cpp:1353
 msgid "Dynamic"
-msgstr ""
+msgstr "Dinaminis"
 
 #: ../src/settings.cpp:1361
 msgid "180+slow next page"
-msgstr ""
+msgstr "180° + kitas puslapis (lėtai)"
 
 #: ../src/settings.cpp:1362
 msgid "180+slow prev/next page"
-msgstr ""
+msgstr "180° + ankstesnis / kitas puslapis (lėtai)"
 
 #: ../src/settings.cpp:1363
 msgid "180+FAST next page"
-msgstr ""
+msgstr "180° + kitas puslapis (greitai)"
 
 #: ../src/settings.cpp:1364
 msgid "180+FAST prev/next page"
-msgstr ""
+msgstr "180° + ankstesnis / kitas puslapis (greitai)"
 
 #: ../src/settings.cpp:1365
 msgid "180+FAST next/prev page"
-msgstr ""
+msgstr "180° + kitas / ankstesnis puslapis (greitai)"
 
 #: ../src/settings.cpp:1383 ../src/settings.cpp:1400
 msgid "Auto"
-msgstr ""
+msgstr "Automatinis"
 
 #: ../src/settings.cpp:1384
 msgid "2 BPP"
-msgstr ""
+msgstr "2 BPP"
 
 #: ../src/settings.cpp:1385
 msgid "3 BPP"
-msgstr ""
+msgstr "3 BPP"
 
 #: ../src/settings.cpp:1386
 msgid "4 BPP"
-msgstr ""
+msgstr "4 BPP"
 
 #: ../src/settings.cpp:1387
 msgid "8 BPP"
-msgstr ""
+msgstr "8 BPP"
 
 #: ../src/settings.cpp:1393
 msgid "Disabled (1:1)"
-msgstr ""
+msgstr "Neįgaliesiems (1: 1)"
 
 #: ../src/settings.cpp:1394
-#, fuzzy
 msgid "Integer scale"
-msgstr "Atstumas tarp eilučių"
+msgstr "Sveikųjų skaičių skalė"
 
 #: ../src/settings.cpp:1395
 msgid "Arbitrary scale"
-msgstr ""
+msgstr "Savavališka skalė"
 
 #: ../src/settings.cpp:1401
 msgid "*1"
-msgstr ""
+msgstr "*1"
 
 #: ../src/settings.cpp:1402
 msgid "*2"
-msgstr ""
+msgstr "*2"
 
 #: ../src/settings.cpp:1403
 msgid "*3"
-msgstr ""
+msgstr "*3"
 
 #: ../src/settings.cpp:1487
-#, fuzzy
 msgid "No hinting"
-msgstr "[Išjungti perkėlimus]"
+msgstr "Nėra užuominų"
 
 #: ../src/settings.cpp:1488
 msgid "Use bytecode"
-msgstr ""
+msgstr "Naudoti baitų kodą"
 
 #: ../src/settings.cpp:1489
 msgid "Autohinting"
-msgstr ""
+msgstr "Automatinis šrifto kontūrų derinimas"
 
 #: ../src/settings.cpp:1490
-#, fuzzy
 msgid "Light"
-msgstr "Į dešinę"
+msgstr "Šviesa"
 
 #: ../src/settings.cpp:1495
 msgid "Default paragraph formatting"
-msgstr ""
+msgstr "Numatytasis pastraipos formatavimas"
 
 #: ../src/settings.cpp:1496
-#, fuzzy
 msgctxt "CSS"
 msgid "Title"
 msgstr "Pavadinimas"
 
 #: ../src/settings.cpp:1497
-#, fuzzy
 msgid "Subtitle"
-msgstr "Rodyti laiką"
+msgstr "Subtitrai"
 
 #: ../src/settings.cpp:1498
-#, fuzzy
 msgid "Preformatted text / code"
-msgstr "Formatuotas tekstas"
+msgstr "Iš anksto suformatuotas tekstas / kodas"
 
 #: ../src/settings.cpp:1499
 msgid "Link"
-msgstr ""
+msgstr "Nuoroda"
 
 #: ../src/settings.cpp:1501
 msgid "Epigraph"
-msgstr ""
+msgstr "Epigrafas"
 
 #: ../src/settings.cpp:1502
 msgid "Poem"
-msgstr ""
+msgstr "Eilėraštis"
 
 #: ../src/settings.cpp:1503
 msgid "Text / Cite / Epigraph author"
-msgstr ""
+msgstr "Teksto, citatos ar epigrafo autorius"
 
 #: ../src/settings.cpp:1504
 msgid "Footnote"
-msgstr ""
+msgstr "Išnaša"
 
 #: ../src/settings.cpp:1505
-#, fuzzy
 msgid "Footnote link"
-msgstr "Eiti link nuorodos"
+msgstr "Nuoroda į išnašą"
 
 #: ../src/settings.cpp:1506
 msgid "Footnote title"
-msgstr ""
+msgstr "Išnašos pavadinimas"
 
 #: ../src/settings.cpp:1507
 msgid "Annotation"
-msgstr ""
+msgstr "Knygos anotacija"
 
 #: ../src/settings.cpp:1547
 msgid "Default font face"
 msgstr "Šriftas"
 
 #: ../src/settings.cpp:1552
-#, fuzzy
 msgid "Font settings"
-msgstr "Šrifto dydžio nustatymai"
+msgstr "Šrifto nustatymai"
 
 #: ../src/settings.cpp:1559
 msgid "Font antialiasing"
 msgstr "Šrifto sulyginimas"
 
 #: ../src/settings.cpp:1562
-#, fuzzy
 msgid "Font hinting"
-msgstr "Šrifto suglaudinimas"
+msgstr "Šrifto kontūrų derinimas"
 
 #: ../src/settings.cpp:1564
 msgid "Font kerning"
@@ -1231,26 +1193,23 @@ msgstr "Šrifto suglaudinimas"
 
 #: ../src/settings.cpp:1568
 msgid "Tracking"
-msgstr ""
+msgstr "Tarpai tarp raidžių"
 
 #: ../src/settings.cpp:1570
 msgid "Font Gamma"
-msgstr ""
+msgstr "Šrifto gama korekcija"
 
 #: ../src/settings.cpp:1572
-#, fuzzy
 msgid "Document embedded fonts"
-msgstr "Naudoti dokumento stilius"
+msgstr "Dokumente įterpti šriftai"
 
 #: ../src/settings.cpp:1575
-#, fuzzy
 msgid "Fallback font face"
-msgstr "Šriftas"
+msgstr "Atsarginis šriftas"
 
 #: ../src/settings.cpp:1581
-#, fuzzy
 msgid "Formatting settings"
-msgstr "Šrifto dydžio nustatymai"
+msgstr "Formatavimo nustatymai"
 
 #: ../src/settings.cpp:1593
 msgid "[No Hyphenation]"
@@ -1269,14 +1228,12 @@ msgid "Preformatted text"
 msgstr "Formatuotas tekstas"
 
 #: ../src/settings.cpp:1613
-#, fuzzy
 msgid "Space condensing percent"
-msgstr "Įveskite pozicija procentais"
+msgstr "Didžiausias erdvių sumažinimas (%)"
 
 #: ../src/settings.cpp:1616
-#, fuzzy
 msgid "Space expanding percent"
-msgstr "Įveskite pozicija procentais"
+msgstr "Maksimalus erdvių išsiplėtimas (%)"
 
 #: ../src/settings.cpp:1619
 msgid "Floating punctuation"
@@ -1284,23 +1241,23 @@ msgstr "Kabanti skyryba"
 
 #: ../src/settings.cpp:1625
 msgid "Image scaling"
-msgstr ""
+msgstr "Vaizdo mastelio keitimas"
 
 #: ../src/settings.cpp:1630
 msgid "Block image scaling mode"
-msgstr ""
+msgstr "Blokuoti vaizdo mastelio keitimo režimą"
 
 #: ../src/settings.cpp:1633
 msgid "Block image max zoom"
-msgstr ""
+msgstr "Blokuoti vaizdo maksimalų priartinimą"
 
 #: ../src/settings.cpp:1636
 msgid "Inline image scaling mode"
-msgstr ""
+msgstr "Inline vaizdo mastelio keitimo režimas"
 
 #: ../src/settings.cpp:1639
 msgid "Inline image max zoom"
-msgstr ""
+msgstr "Maksimalus vaizdo priartinimas"
 
 #: ../src/settings.cpp:1648
 #, fuzzy
@@ -1312,58 +1269,48 @@ msgid "Status line"
 msgstr "Informacinė eilutė"
 
 #: ../src/settings.cpp:1658
-#, fuzzy
 msgid "Status line settings"
-msgstr "Informacinė eilutė"
+msgstr "Būsenos juostos nuostatos"
 
 #: ../src/settings.cpp:1675
-#, fuzzy
 msgid "Time format"
-msgstr "Failo formatas"
+msgstr "Laiko formatas"
 
 #: ../src/settings.cpp:1677
 msgid "Show time"
 msgstr "Rodyti laiką"
 
 #: ../src/settings.cpp:1679
-#, fuzzy
 msgid "Show title"
-msgstr "Rodyti laiką"
+msgstr "Rodyti pavadinimą"
 
 #: ../src/settings.cpp:1681
-#, fuzzy
 msgid "Show battery"
-msgstr "Rodyti laiką"
+msgstr "Rodyti baterijos būseną"
 
 #: ../src/settings.cpp:1683
-#, fuzzy
 msgid "Show battery percent"
-msgstr "Baterijos būvis"
+msgstr "Rodyti baterijos įkrovą procentais"
 
 #: ../src/settings.cpp:1686
-#, fuzzy
 msgid "Show position percent"
-msgstr "Įveskite pozicija procentais"
+msgstr "Rodyti skaitymo pažangą procentais"
 
 #: ../src/settings.cpp:1688
-#, fuzzy
 msgid "Show page count"
-msgstr "Įveskite puslapio numerį"
+msgstr "Rodyti bendrą puslapių skaičių"
 
 #: ../src/settings.cpp:1690
-#, fuzzy
 msgid "Show page count till chapter end"
-msgstr "Įveskite puslapio numerį"
+msgstr "Rodyti, kiek puslapių liko iki skyriaus pabaigos"
 
 #: ../src/settings.cpp:1693
-#, fuzzy
 msgid "Show page number"
-msgstr "Įveskite puslapio numerį"
+msgstr "Rodyti puslapio numerį"
 
 #: ../src/settings.cpp:1695
-#, fuzzy
 msgid "Show chapter marks"
-msgstr "Rodyti laiką"
+msgstr "Rodyti skyrių žymas"
 
 #: ../src/settings.cpp:1704
 msgid "Page margins"
@@ -1406,18 +1353,16 @@ msgid "Show bookmark icons"
 msgstr "Rodyti žymių ženkliukus"
 
 #: ../src/settings.cpp:1743
-#, fuzzy
 msgid "Highlight bookmarks"
-msgstr "Ištrinti žymes"
+msgstr "Žymių paryškinimas"
 
 #: ../src/settings.cpp:1747
 msgid "Display update mode"
 msgstr "Ekrano atnaujinimo režimas"
 
 #: ../src/settings.cpp:1755
-#, fuzzy
 msgid "Standby"
-msgstr "Nustatymai"
+msgstr "Budėjimo režimas"
 
 #: ../src/settings.cpp:1762
 msgid "Turbo update mode"
@@ -1425,19 +1370,19 @@ msgstr "Turbo režimas"
 
 #: ../src/settings.cpp:1767
 msgid "Gray buffer depth (needs restart)"
-msgstr ""
+msgstr "Pilkų atspalvių buferio bitų gylis (reikia paleisti iš naujo)"
 
 #: ../src/settings.cpp:1772
 msgid "Custom system theme (needs restart)"
-msgstr ""
+msgstr "Pasirinktinė sistemos tema (reikia paleisti iš naujo)"
 
 #: ../src/settings.cpp:1778
 msgid "Use new TOC menu"
-msgstr ""
+msgstr "Naudokite naują turinį meniu"
 
 #: ../src/settings.cpp:1786
 msgid "Skin"
-msgstr ""
+msgstr "Sąsajos tema"
 
 #: ../src/settings.cpp:1802
 #, fuzzy
@@ -1445,72 +1390,68 @@ msgid "Control settings"
 msgstr "Šrifto dydžio nustatymai"
 
 #: ../src/settings.cpp:1809
-#, fuzzy
 msgid "Rotate"
-msgstr "Pasukti kampu"
+msgstr "Sukti"
 
 #: ../src/settings.cpp:1812
 msgid "Page turn angle"
-msgstr ""
+msgstr "Puslapio posūkio kampas"
 
 #: ../src/settings.cpp:1828
 msgid "Tap action"
-msgstr ""
+msgstr "Veiksmas palietus"
 
 #: ../src/settings.cpp:1830
-#, fuzzy
 msgid "Long tap action"
-msgstr "Prie pozicijos"
+msgstr "Ilgas čiaupo veiksmas"
 
 #: ../src/settings.cpp:1834
 msgid "Height of the upper tap zone"
-msgstr ""
+msgstr "Viršutinės čiaupo zonos aukštis"
 
 #: ../src/settings.cpp:1837
 msgid "Height of the middle tap zone"
-msgstr ""
+msgstr "Vidurinės čiaupo zonos aukštis"
 
 #: ../src/settings.cpp:1840
 msgid "Width of the left tap zone"
-msgstr ""
+msgstr "Kairiojo čiaupo zonos plotis"
 
 #: ../src/settings.cpp:1843
 msgid "Width of the middle tap zone"
-msgstr ""
+msgstr "Vidurinės čiaupo zonos plotis"
 
 #: ../src/settings.cpp:1847
 msgid "Page Turn Swipes"
-msgstr ""
+msgstr "Braukite, kad pervertumėte puslapius"
 
 #: ../src/settings.cpp:1850
-#, fuzzy
 msgid "Front Light Swipes"
-msgstr "Šrifto storis"
+msgstr "Braukite, kad reguliuotumėte priekinį apšvietimą"
 
 #: ../src/settings.cpp:1854
 msgid "Pinch zoom"
-msgstr ""
+msgstr "Žiupsnelis priartinti"
 
 #: ../src/settings.cpp:1872
-#, fuzzy
 msgid "Style settings"
-msgstr "Nustatymai"
+msgstr "Stiliaus nustatymai"
 
 #: ../src/settings.cpp:1877
 msgid "Document embedded styles"
-msgstr "Naudoti dokumento stilius"
+msgstr "Dokumente įterpti stiliai"
 
 #: ../src/settings.cpp:1896 ../src/viewdlg.cpp:601
 msgid "Clear cache"
-msgstr ""
+msgstr "Išvalyti talpyklą"
 
 #: ../src/settings.cpp:1904 ../src/viewdlg.cpp:599 ../src/ota_update.cpp:277
 msgid "OTA Update"
-msgstr ""
+msgstr "OTA Naujinimas"
 
 #: ../src/settings.cpp:1911 ../src/viewdlg.cpp:600
 msgid "OTA Update Dev"
-msgstr ""
+msgstr "OTA Atnaujinti Dev"
 
 #: ../src/settings.cpp:1934
 msgid ""
@@ -1577,16 +1518,14 @@ msgid "C"
 msgstr "C"
 
 #: ../src/viewdlg.cpp:495
-#, fuzzy
 msgctxt "Key"
 msgid "Left"
-msgstr "Į kairė"
+msgstr "Kairėn"
 
 #: ../src/viewdlg.cpp:497
-#, fuzzy
 msgctxt "Key"
 msgid "Right"
-msgstr "Į dešinę"
+msgstr "Dešinėn"
 
 #: ../src/viewdlg.cpp:499
 msgid "Side Up"
@@ -1745,9 +1684,8 @@ msgid "Bookmark list"
 msgstr "Žymių sąrašas"
 
 #: ../src/viewdlg.cpp:568
-#, fuzzy
 msgid "Citations list"
-msgstr "Citatos"
+msgstr "Citatų sąrašas"
 
 #: ../src/viewdlg.cpp:569
 msgid "Go to bookmark..."
@@ -1794,54 +1732,48 @@ msgid "Go to percent..."
 msgstr "Pereiti prie pozicijos %"
 
 #: ../src/viewdlg.cpp:586
-#, fuzzy
 msgid "Front light"
-msgstr "Šrifto storis"
+msgstr "Priekinis žibintas"
 
 #: ../src/viewdlg.cpp:587
-#, fuzzy
 msgid "Invert display"
-msgstr "Negatyvinis vaizdas"
+msgstr "Apversti ekraną"
 
 #: ../src/viewdlg.cpp:588
 msgid "Full screen update"
-msgstr ""
+msgstr "Viso ekrano atnaujinimas"
 
 #: ../src/viewdlg.cpp:589
-#, fuzzy
 msgid "Toggle status bar"
-msgstr "Pakeisti teksto formatavimą"
+msgstr "Rodyti arba slėpti būsenos juostą"
 
 #: ../src/viewdlg.cpp:592
 msgid "Enter standby mode"
-msgstr ""
+msgstr "Įjungti budėjimo režimą"
 
 #: ../src/viewdlg.cpp:594
-#, fuzzy
 msgid "Tasks list"
-msgstr "Žymių sąrašas"
+msgstr "Užduočių sąrašas"
 
 #: ../src/viewdlg.cpp:596
 msgid "Toggle system panel"
-msgstr ""
+msgstr "Rodyti arba slėpti sistemos skydelį"
 
 #: ../src/viewdlg.cpp:598
 msgid "Lock device"
-msgstr ""
+msgstr "Užrakto įtaisas"
 
 #: ../src/viewdlg.cpp:603
 msgid "Open system panel"
-msgstr ""
+msgstr "Atidaryti sistemos skydelį"
 
 #: ../src/viewdlg.cpp:604
-#, fuzzy
 msgid "Toggle front light"
-msgstr "Šrifto storis"
+msgstr "Priekinės lemputės įjungimas arba išjungimas"
 
 #: ../src/viewdlg.cpp:607
-#, fuzzy
 msgid "PocketBook Main menu"
-msgstr "Pagrindinis meniu"
+msgstr "PocketBook Pagrindinis meniu"
 
 #: ../src/viewdlg.cpp:609
 msgid "Unknown command"
@@ -1904,81 +1836,82 @@ msgid ""
 "Download successful!\n"
 "CoolReader will restart itself."
 msgstr ""
+"Parsisiuntimas sėkmingai baigtas!\n"
+"CoolReader bus paleistas iš naujo."
 
 #: ../src/ota_update.cpp:152
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: ../src/ota_update.cpp:161
 msgid "Downloading... (2nd Method)"
-msgstr ""
+msgstr "Atsisiunčiama... (2 metodas)"
 
 #: ../src/ota_update.cpp:172
 msgid "Couldn't download the update package!"
-msgstr ""
+msgstr "Nepavyko atsisiųsti naujinimo paketo!"
 
 #: ../src/ota_update.cpp:192 ../src/ota_update.cpp:300
 #: ../src/ota_update.cpp:328
 msgid "Downloading..."
-msgstr ""
+msgstr "Atsisiunčiama..."
 
 #: ../src/ota_update.cpp:235
 msgid "Couldn't remove existing package!"
-msgstr ""
+msgstr "Nepavyko pašalinti esamo paketo!"
 
 #: ../src/ota_update.cpp:272
 msgid "Couldn't connect to the network!"
-msgstr ""
+msgstr "Nepavyko prisijungti prie tinklo!"
 
 #: ../src/ota_update.cpp:278 ../src/ota_update.cpp:294
 #: ../src/ota_update.cpp:307
-#, fuzzy
 msgid "Searching..."
-msgstr "kraunasi..."
+msgstr "Ieškoma..."
 
 #: ../src/ota_update.cpp:285
 msgid "You have the latest version."
-msgstr ""
+msgstr "Turite naujausią versiją."
 
 #: ../src/ota_update.cpp:317
 msgid ""
 "Update is not available for your device!\n"
 "Device model: "
 msgstr ""
+"Atnaujinimas nėra prieinamas jūsų įrenginiui!\n"
+"Įrenginio modelis: "
 
 #: ../src/ota_update.cpp:339
 msgid "Failed updating!"
-msgstr ""
+msgstr "Nepavyko atnaujinti!"
 
 #: ../src/pb_toc.cpp:22
-#, fuzzy
 msgid "Contents"
-msgstr "Klavišų paskirtis"
+msgstr "Turinys"
 
 #: ../src/cr3pocketbook.cpp:2532
 msgid "Cache cleared."
-msgstr ""
+msgstr "Talpykla išvalyta."
 
 #: ../src/cr3pocketbook.cpp:2537
-#, fuzzy
 msgid "Unable to list the directory contents!"
-msgstr "Turinys"
+msgstr "Nepavyko surasti puslapio, kurio ieškote."
 
 #: ../src/cr3pocketbook.cpp:2543
 msgid "Unable to clear cache!"
-msgstr ""
+msgstr "Nepavyko išvalyti talpyklos!"
 
 #: ../src/cr3pocketbook.cpp:2703
 msgid "Start"
-msgstr ""
+msgstr "Pradžia"
 
 #: ../src/cr3pocketbook.cpp:2718
 msgid "Section"
-msgstr ""
+msgstr "Skirsnis"
 
 #: ../src/cr3pocketbook.cpp:2728
 msgid "End"
-msgstr ""
+msgstr "Pabaiga"
 
 #: ../src/cr3pocketbook.cpp:4181
 msgid "Press $1 to translate"
@@ -1986,20 +1919,794 @@ msgstr "Paspauskite $1 kad išversti"
 
 #: ../src/cr3pocketbook.cpp:5291
 msgid "Updated to v"
-msgstr ""
+msgstr "Atnaujinta iki v"
 
 #: ../src/cr3pocketbook.cpp:5452
-#, fuzzy
 msgid "Untitled"
-msgstr "Rodyti laiką"
+msgstr "Be pavadinimo"
 
 #: ../src/cr3pocketbook.cpp:5785
 msgid "Custom system theme applied. CR3 will now restart."
-msgstr ""
+msgstr "Taikoma pasirinktinė sistemos tema. CR3 dabar bus paleista iš naujo."
 
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
+msgstr "Atkurta numatytoji sistemos tema. CR3 dabar bus paleista iš naujo."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Visi palaikomi formatai"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Pasirinkite, kuriuos formatus atverti su „CoolReader“"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "„CoolReader“ jau yra numatytoji pasirinktų formatų skaityklė."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "„CoolReader“ nustatyta kaip numatytoji pasirinktų formatų skaityklė."
+
+msgid "Could not save file associations."
+msgstr "Nepavyko įrašyti failų susiejimų."
+
+msgid "Default reader"
+msgstr "Numatytoji skaityklė"
+
+msgid "Dictionary toolbar"
+msgstr "Žodyno įrankių juosta"
+
+msgid "Download $1"
+msgstr "Atsisiųsti $1"
+
+msgid "Edit word"
+msgstr "Redaguoti žodį"
+
+msgid "Mobipocket and Palm"
+msgstr "„Mobipocket“ ir „Palm“"
+
+msgid "Office documents"
+msgstr "Biuro dokumentai"
+
+msgid "Plain text"
+msgstr "Paprastasis tekstas"
+
+msgid "Suggested for this book"
+msgstr "Siūloma šiai knygai"
+
+msgid "Try $1"
+msgstr "Išbandyti $1"
+
+msgid "Web and help"
+msgstr "Žiniatinklis ir žinynas"
+
+msgid "French dictionaries"
+msgstr "Prancūzų kalbos žodynai"
+
+msgid "German dictionaries"
+msgstr "Vokiečių kalbos žodynai"
+
+msgid "Polish dictionaries"
+msgstr "Lenkų kalbos žodynai"
+
+msgid "Spanish dictionaries"
+msgstr "Ispanų kalbos žodynai"
+
+msgid "French definitions"
+msgstr "Apibrėžtys prancūzų kalba"
+
+msgid "German definitions"
+msgstr "Apibrėžtys vokiečių kalba"
+
+msgid "Polish definitions"
+msgstr "Apibrėžtys lenkų kalba"
+
+msgid "Spanish definitions"
+msgstr "Apibrėžtys ispanų kalba"
+
+msgid "English → French"
+msgstr "Anglų → prancūzų"
+
+msgid "English → German"
+msgstr "Anglų → vokiečių"
+
+msgid "English → Polish"
+msgstr "Anglų → lenkų"
+
+msgid "English → Spanish"
+msgstr "Anglų → ispanų"
+
+msgid "French → English"
+msgstr "Prancūzų → anglų"
+
+msgid "German → English"
+msgstr "Vokiečių → anglų"
+
+msgid "Polish → English"
+msgstr "Lenkų → anglų"
+
+msgid "Spanish → English"
+msgstr "Ispanų → anglų"
+
+msgid "Refresh, orientation and status line"
+msgstr "Ekrano atnaujinimas, padėtis ir būsenos juosta"
+
+msgid "Show frontlight brightness"
+msgstr "Rodyti priekinio apšvietimo ryškumą"
+
+msgid "Show frontlight icon"
+msgstr "Rodyti priekinio apšvietimo piktogramą"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Rodyti priekinio apšvietimo spalvos temperatūrą (%)"
+
+msgid "Screen & sleep"
+msgstr "Ekranas ir miego režimas"
+
+msgid "Back"
+msgstr "Atgal"
+
+msgid "Done"
+msgstr "Atlikta"
+
+msgid "Close"
+msgstr "Užverti"
+
+msgid "Dictionaries"
+msgstr "Žodynai"
+
+msgid "Download"
+msgstr "Atsisiųsti"
+
+msgid "Entries"
+msgstr "Žodyno įrašai"
+
+msgid "Installed"
+msgstr "Įdiegta"
+
+msgid "Pick word"
+msgstr "Pasirinkti žodį"
+
+msgid ""
+"\n"
+"Firmware: "
 msgstr ""
+"\n"
+"Mikroprograma: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"Įdiegta versija nepasikeitė."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Žodyno failas yra per didelis šiam skaitytuvui."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr ""
+"Žodynas su šiuo failo pavadinimu jau egzistuoja. Jūsų esamas failas bus "
+"išsaugotas."
+
+msgid "About & updates"
+msgstr "Apie programą ir naujinimai"
+
+msgid "About CoolReader"
+msgstr "Apie CoolReader"
+
+msgid "Additional reader action"
+msgstr "Papildomas skaitytuvo veiksmas"
+
+msgid "Advanced"
+msgstr "Išplėstinė"
+
+msgid "An insecure update URL was rejected."
+msgstr "Nesaugus naujinimo URL buvo atmestas."
+
+msgid "Book and application information"
+msgstr "Knygos ir taikymo informacija"
+
+msgid "Button shortcuts"
+msgstr "Mygtukų nuorodos"
+
+msgid "Buttons, taps and gestures"
+msgstr "Mygtukai, bakstelėjimai ir gestai"
+
+msgid "Cancel"
+msgstr "Atšaukti"
+
+msgid "Changes apply on Done"
+msgstr "Pakeitimai įsigalioja"
+
+msgid "Check for updates"
+msgstr "Tikrinti, ar yra naujinimų"
+
+msgid "Check for updates automatically"
+msgstr "Automatiškai tikrinti, ar yra naujinimų"
+
+msgid "Checking and installing..."
+msgstr "Tikrinama ir diegiama..."
+
+msgid "Checking for updates..."
+msgstr "Ieškoma atnaujinimų..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"Kontrolinės sumos neatitiktis. Gali būti, kad atsisiuntimas sugadintas. "
+"Bandykite dar kartą."
+
+msgid "Choose an action"
+msgstr "Pasirinkite veiksmą"
+
+msgid "Choose dictionary"
+msgstr "Pasirinkti žodyną"
+
+msgid "Connecting to the download server..."
+msgstr "Prisijungiama prie atsisiuntimo serverio..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader Naujinimas"
+
+msgid "Could not check for updates."
+msgstr "Nepavyko patikrinti, ar yra naujinimų."
+
+msgid "Could not check for updates.\n"
+msgstr "Nepavyko patikrinti, ar yra naujinimų.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Nepavyko išvalyti nebaigto atsisiuntimo. Patikrinkite skaitytuvo saugyklą."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Nepavyko užbaigti saugaus atsisiuntimo. Patikrinkite ryšį ir bandykite dar "
+"kartą."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Nepavyko sukurti tarpinių failų. Patikrinkite laisvą atminties vietą ir USB "
+"saugyklos prieigą."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr "Nepavyko sukurti tarpinių aplankų. Patikrinkite laisvą saugyklą."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr "Nepavyko sukurti žodyno aplanko. Patikrinkite skaitytuvo saugyklą."
+
+msgid "Could not download the dictionary."
+msgstr "Nepavyko atsisiųsti žodyno."
+
+msgid "Could not download the update."
+msgstr "Nepavyko atsisiųsti naujinimo."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Nepavyko užbaigti žodyno diegimo."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Nepavyko užbaigti žodyno diegimo. Patikrinkite skaitytuvo saugyklą ir "
+"bandykite dar kartą."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Nepavyko baigti įrašyti žodyno failų."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"Nepavyko baigti įrašyti atsisiuntimo. Patikrinkite laisvą atminties vietą."
+
+msgid "Could not initialize the network connection."
+msgstr "Nepavyko inicijuoti tinklo ryšio."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Nepavyko parengti žodyno aplanko."
+
+msgid "Could not read the downloaded package."
+msgstr "Nepavyko nuskaityti atsisiųsto paketo."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr "Nepavyko įrašyti žodyno failų. Patikrinkite skaitytuvo saugyklą."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"Nepavyko išsaugoti skaitymo padėties ir žymelių. Pakeitimai gali būti "
+"prarasti."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Nepavyko įrašyti parametrų. Pakeitimai gali būti prarasti, kai CoolReader "
+"užsidaro."
+
+msgid "Could not save staging files. Check free storage."
+msgstr "Nepavyko įrašyti tarpinių failų. Patikrinkite laisvą saugyklą."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"Nepavyko įrašyti atsisiuntimo. Patikrinkite laisvą atminties vietą ir "
+"prieigą prie saugyklos."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Nepavyko įrašyti paruošto naujinimo. Patikrinkite, ar pakanka laisvos vietos.\n"
+"Įdiegta versija nepasikeitė."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr ""
+"Nepavyko suplanuoti paleidimo iš naujo. Paleiskite CoolReader rankiniu būdu."
+
+msgid "Could not start the download.\n"
+msgstr "Nepavyko pradėti atsisiuntimo.\n"
+
+msgid "Could not start the network connection."
+msgstr "Nepavyko paleisti tinklo ryšio."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Nepavyko išpakuoti ar įrašyti naujinimo. Patikrinkite laisvą atminties vietą"
+" ir bandykite atsisiųsti dar kartą."
+
+msgid "Could not unpack the dictionary."
+msgstr "Nepavyko išpakuoti žodyno."
+
+msgid "Could not write staging files. Check free storage."
+msgstr "Nepavyko įrašyti tarpinių failų. Patikrinkite laisvą atmintį."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Nepavyko prisijungti prie Wi-Fi. Patikrinkite skaitytuvo tinklo nustatymus "
+"ir bandykite dar kartą."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"Nepavyko prisijungti prie Wi-Fi. Žodynas vis dar pasiekiamas neprisijungus."
+
+msgid "Couldn't find the browser binary @"
+msgstr "Nepavyko rasti naršyklės vykdomojo failo @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "Nepavyko rasti priekinės šviesos vykdomojo failo @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "Nepavyko rasti tinklo vykdomojo failo adresu @"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"Nepavyko atidaryti PocketBook naršyklės. Jūsų žodynas vis dar veikia, "
+"bandykite dar kartą."
+
+msgid "Czech definitions"
+msgstr "Apibrėžtys čekų kalba"
+
+msgid "Czech dictionaries"
+msgstr "Čekų kalbos žodynai"
+
+msgid "Czech → English"
+msgstr "Čekų → anglų"
+
+msgid "Czech → Russian"
+msgstr "Čekų → rusų"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"Žodynas įdiegtas. Atidarykite „Žodynas“ ir viršuje palieskite žodyno "
+"pavadinimą, kad jį pasirinktumėte. Paleisti iš naujo nereikia."
+
+msgid "Done applies changes"
+msgstr "Atlikta taikomi pakeitimai"
+
+msgid "Download cancelled."
+msgstr "Siuntimas atšauktas."
+
+msgid "Download dictionary"
+msgstr "Atsisiųsti žodyną"
+
+msgid "Downloading $1: $2 KB"
+msgstr "Atsisiunčiama $1: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Žodynai įdiegiami iš karto juos atsisiuntus"
+
+msgid "Empty TOC"
+msgstr "Turinys yra tuščias"
+
+msgid "English definitions"
+msgstr "Apibrėžtys anglų kalba"
+
+msgid "English dictionaries"
+msgstr "Anglų kalbos žodynai"
+
+msgid "English → Czech"
+msgstr "Anglų → čekų"
+
+msgid "English → Russian"
+msgstr "Anglų → rusų"
+
+msgid "Enter a page number"
+msgstr "Puslapio numeris"
+
+msgid "Extra bold"
+msgstr "Ypač storas"
+
+msgid "Extra heavy"
+msgstr "Storiausias"
+
+msgid "Find text in this book"
+msgstr "Rasti tekstą šioje knygoje"
+
+msgid "Font & text"
+msgstr "Šriftas ir tekstas"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Šriftas, jo dydis, storis ir tarpai"
+
+msgid "Font sample"
+msgstr "Šrifto peržiūra"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Šrifto pavyzdys (mastelis pritaikytas)"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Šriftas, puslapio maketas, valdikliai ir žodynėliai"
+
+msgid "For other PocketBook apps too"
+msgstr "Tinka ir kitoms „PocketBook“ programoms"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Atsisiųsti galima nemokamai. Įdiegimui prisijunkite prie „Wi-Fi“. Įdiegtą "
+"žodyną galėsite naudoti be interneto ryšio."
+
+msgid "Free downloads · use offline"
+msgstr "Nemokami atsisiuntimai · naudoti neprisijungus"
+
+msgid "Free · works offline"
+msgstr "Nemokamai · veikia neprisijungus"
+
+msgid "Get dictionaries"
+msgstr "Atsisiųsti žodynų"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Labai storas"
+
+msgid "Help with reading and controls"
+msgstr "Skaitymo ir valdymo pagalba"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Įdiegta versija: $1\n"
+"Siūloma versija: $2\n"
+"Atsisiųsti šį naujinimą? Nuostatos ir skaitymo istorija bus išsaugotos. Patikrinę naujinimą galėsite pasirinkti, kada paleisti programą iš naujo."
+
+msgid "Jump to a chapter"
+msgstr "Pereiti į skyrių"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Išsaugokite paruoštą kopiją kitai skaitymo sesijai"
+
+msgid "Later"
+msgstr "Vėliau"
+
+msgid "Line spacing"
+msgstr "Tarpai tarp eilučių"
+
+msgid "Look up a word"
+msgstr "Žodžio paieška"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Paraštės, skyrybos ir išnašos"
+
+msgid "Mark the current page"
+msgstr "Pažymėti dabartinį puslapį"
+
+msgid "Medium"
+msgstr "Vidutinio storio"
+
+msgid "More tools"
+msgstr "Daugiau įrankių"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Nėra pasiekiamo žodyno. Palieskite viršuje esantį žodyno pavadinimą ir "
+"pasirinkite „Atsisiųsti žodynų“."
+
+msgid "No book to open!"
+msgstr "Nėra knygos atidaryti!"
+
+msgid "No dictionaries installed."
+msgstr "Nėra įdiegtų žodynų."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Nėra šio modelio, programinės aparatinės įrangos ar kanalo naujinimo.\n"
+"Modelis: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr "Nepakanka laisvos vietos išpakuoti šį žodyną."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Nepakanka laisvos saugyklos vietos. Atlaisvinkite šiek tiek vietos "
+"skaitytuve ir bandykite dar kartą."
+
+msgid "Notes and highlights"
+msgstr "Pastabos ir paryškintos ištraukos"
+
+msgid "Offline"
+msgstr "Atsijungęs"
+
+msgid "Page layout"
+msgstr "Puslapio maketas"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Puslapiai, pastabos, naujausios knygos ir pagalba"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook namai"
+
+msgid "PocketBook versions"
+msgstr "„PocketBook“ versijos"
+
+msgid "Prepare book for faster opening"
+msgstr "Paruoškite knygą greitesniam atidarymui"
+
+msgid "Read"
+msgstr "Skaityti"
+
+msgid "Reader defaults"
+msgstr "Numatytosios skaityklės nuostatos"
+
+msgid "Reader menu"
+msgstr "Skaitymo meniu"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"Žodyną galima naudoti be interneto ryšio. Atidarykite „Žodynas“ ir viršuje "
+"palieskite žodyno pavadinimą, kad jį pasirinktumėte."
+
+msgid "Recent books"
+msgstr "Naujausios knygos"
+
+msgid "Rendering, document styles and cache"
+msgstr "Atvaizdavimas, dokumento stiliai ir talpykla"
+
+msgid "Restart now"
+msgstr "Paleisti iš naujo dabar"
+
+msgid "Return to a saved place"
+msgstr "Grįžimas į išsaugotą vietą"
+
+msgid "Return to the device library"
+msgstr "Grįžimas į įrenginio biblioteką"
+
+msgid "Review saved passages"
+msgstr "Išsaugotų ištraukų peržiūra"
+
+msgid "Russian definitions"
+msgstr "Apibrėžtys rusų kalba"
+
+msgid "Russian dictionaries"
+msgstr "Rusų kalbos žodynai"
+
+msgid "Russian → Czech"
+msgstr "Rusų → čekų"
+
+msgid "Russian → English"
+msgstr "Rusų → anglų"
+
+msgid "Save a bookmark"
+msgstr "Išsaugoti adresyną"
+
+msgid "Save a passage from this page"
+msgstr "Išsaugoti ištrauką iš šio puslapio"
+
+msgid "Save reading progress"
+msgstr "Įrašyti skaitymo pažangą"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Išsaugoti dabartinę vietą ir žymes dabar"
+
+msgid "See the current button assignments"
+msgstr "Dabartinių mygtukų priskyrimų peržiūra"
+
+msgid "Select a word to look up first."
+msgstr "Pasirinkite žodį, kurį norite ieškoti pirmiausia."
+
+msgid "Selected"
+msgstr "Pasirinkta"
+
+msgid "Semi-bold"
+msgstr "Pusjuodis"
+
+msgid "Slightly heavier"
+msgstr "Šiek tiek storesnis"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Perjungti į neseniai atidarytą knygą"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Palieskite viršuje esantį žodyno pavadinimą ir pasirinkite „Atsisiųsti "
+"žodynų“. Žodynus galima atsisiųsti nemokamai ir naudoti be interneto ryšio."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "PocketBook naršyklė nėra prieinama šiame įrenginyje."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "Archyve turi būti vienas pilnas StarDict žodynas."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "Žodyno archyve yra nesaugus failo pavadinimas."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "Žodyno archyve yra prieštaringų failų pavadinimų."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "Žodyno archyvas yra neišsamus arba jo neįmanoma išsaugoti."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr "Nepavyko patikrinti žodyno atsisiuntimo. Bandykite dar kartą."
+
+msgid "The dictionary download is larger than expected."
+msgstr "Žodyno atsisiuntimas yra didesnis nei tikėtasi."
+
+msgid "The downloaded file could not be checked."
+msgstr "Nepavyko patikrinti atsisiųsto failo."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "Atsisiųstas paketas skirtas kitai versijai arba yra neišsamus."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr ""
+"Atsisiųstas paketas nėra suderinamas su šiuo skaitytuvu ir programine "
+"aparatine įranga."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr "Tinklo užklausa nepavyko. Patikrinkite ryšį ir bandykite dar kartą."
+
+msgid "The server response exceeds the permitted size."
+msgstr "Serverio atsakymas viršija leidžiamą dydį."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "Išpakuotas žodynas yra per didelis šiam skaitytuvui."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "Naujinimo archyvas negalioja arba jame yra nesaugių kelių."
+
+msgid "The update server returned HTTP "
+msgstr "Naujinimo serveris grąžino HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"Naujinimo serveris pateikė neteisingą leidimo informaciją arba nėra "
+"suderinamo šio skaitytuvo naujinimo. Bandykite vėliau."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr ""
+"Šis StarDict žodynas yra nebaigtas arba naudojamas nepalaikomas formatas."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Šis StarDict atsisiuntimas nėra palaikomas ZIP archyvas."
+
+msgid "This book"
+msgstr "Ši knyga"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr "Šis žodynas jau įdiegtas. Jūsų esamas failas buvo išsaugotas."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr "Šis žodynas jau įdiegtas. Jūsų esami failai buvo išsaugoti."
+
+msgid "Ukrainian definitions"
+msgstr "Apibrėžtys ukrainiečių kalba"
+
+msgid "Ukrainian dictionaries"
+msgstr "Ukrainiečių kalbos žodynai"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Nežinomas modelis arba nepalaikoma programinės aparatinės įrangos API. "
+"Žiūrėkite pridedamą vadovą."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "Naujinimas atšauktas. Įdiegta versija nepasikeitė."
+
+msgid "User manual"
+msgstr "Naudotojo vadovas"
+
+msgid "Verifying and preparing the update..."
+msgstr "Tikrinamas ir ruošiamas atnaujinimas..."
+
+msgid "Version"
+msgstr "Versija"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"$1 versija patikrinta ir paruošta diegti.\n"
+"Pasirinkite „Paleisti iš naujo dabar“, jei norite įdiegti dabar, arba „Vėliau“, jei norite įdiegti kitą kartą paleidę „CoolReader“."
+
+msgid "Version and software updates"
+msgstr "Versija ir programinės įrangos atnaujinimai"
+
+msgid "Web lookup"
+msgstr "Ieškokite žiniatinklyje"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Žodis nerastas."
+
+msgid "You have the latest version ($1)."
+msgstr "Turite naujausią versiją ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Automatinė žodžių skyrybos]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Naudokite tik minkštus brūkšnelius]"
+
+msgid "Interface language"
+msgstr "Sąsajos kalba"
+
+msgid "Device language"
+msgstr "Įrenginio kalba"
+
+msgid "Could not change the interface language."
+msgstr "Nepavyko pakeisti sąsajos kalbos."
 
 #, fuzzy
 #~ msgid "Remove bookmark"

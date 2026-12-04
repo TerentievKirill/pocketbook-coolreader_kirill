@@ -3,11 +3,79 @@
 #include "lvstring.h"
 #include "lvutf8.h"
 #include "lvxmlutils.h"
+#include <cstring>
 #include <regex.h>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace PbDictionary {
+inline void appendArticleText(std::string &out, char c) {
+    switch (c) {
+    case '&': out += "&amp;"; break;
+    case '<': out += "&lt;"; break;
+    case '>': out += "&gt;"; break;
+    default:
+        if (static_cast<unsigned char>(c) >= 32 || c == '\t') out += c;
+        break;
+    }
+}
+
+inline std::string nativeArticleBody(const std::string &text) {
+    const size_t start = text.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos) return {};
+    // SDIC packs can contain authored HTML instead of InkView style markers.
+    const char firstTagChar = text[start + 1];
+    if (text[start] == '<' && ((firstTagChar >= 'a' && firstTagChar <= 'z') || (firstTagChar >= 'A' && firstTagChar <= 'Z'))
+            && text.find('>', start + 1) != std::string::npos)
+        return text;
+
+    std::string out = "<p>";
+    const char *closeStyle = "";
+    const size_t end = text.find_last_not_of(" \t\r\n") + 1;
+    bool lineStart = true;
+    for (size_t i = start; i < end; ++i) {
+        const char c = text[i];
+        if (lineStart && !*closeStyle && (c == '[' || c == '/')) {
+            const size_t close = text.find_first_of(c == '[' ? "]\r\n\1\2\3" : "/\r\n\1\2\3", i + 1);
+            if (close != std::string::npos && text[close] == (c == '[' ? ']' : '/') && close > i + 1 && close - i <= 96
+                    && (c == '[' || close + 1 == end || strchr(" ,;\t\r\n", text[close + 1]))) {
+                out += "<i>";
+                for (; i <= close; ++i) appendArticleText(out, text[i]);
+                out += "</i>";
+                --i;
+                lineStart = false;
+                continue;
+            }
+        }
+        if (c >= 1 && c <= 3) {
+            out += closeStyle;
+            closeStyle = "";
+            if (c == 2) { out += "<i>"; closeStyle = "</i>"; }
+            if (c == 3) { out += "<b>"; closeStyle = "</b>"; }
+        } else if (c == '\n' || c == '\r') {
+            if (c == '\r' && text[i + 1] == '\n') ++i;
+            out += "<br/>";
+            lineStart = true;
+        } else {
+            appendArticleText(out, c);
+            if (c != ' ' && c != '\t') lineStart = false;
+        }
+    }
+    out += closeStyle;
+    out += "</p>";
+    return out;
+}
+
+inline lString8 articleHtml(const char *word, const char *translation, bool formattedHtml) {
+    std::string html = "<html><body><h2 class=\"dict-headword\"><b>";
+    for (const char *c = word ? word : ""; *c; ++c) appendArticleText(html, *c);
+    html += "</b></h2>";
+    if (translation) html += formattedHtml ? translation : nativeArticleBody(translation);
+    html += "</body></html>";
+    return lString8(html.c_str());
+}
+
 // Suggestion rows are plain text, regardless of the dictionary's storage format.
 inline lString32 preview(const char *translation) {
     const size_t limit = 32768;
@@ -54,6 +122,83 @@ public:
     bool present() const { return _present; }
     const char *word() const { return _word.c_str(); }
     const char *translation() const { return _translation.c_str(); }
+};
+// While the list is open, the backend cursor stays on the last displayed entry.
+// Move from there instead of looking up a boundary word that may have duplicates.
+class EntryPages {
+    using Step = int (*)(char **, char **);
+    Step next, previous;
+    std::vector<ArticleSnapshot> page;
+    bool earlier = false, later = false;
+
+    static ArticleSnapshot step(Step move) {
+        char *word = nullptr, *translation = nullptr;
+        if (move(&word, &translation) && word && *word)
+            return ArticleSnapshot(word, translation);
+        return ArticleSnapshot();
+    }
+    static bool hasNeighbor(Step away, Step back) {
+        if (!step(away).present())
+            return false;
+        step(back);
+        return true;
+    }
+public:
+    EntryPages(Step next, Step previous) : next(next), previous(previous) {}
+    const std::vector<ArticleSnapshot> &entries() const { return page; }
+    bool hasPreviousPage() const { return earlier; }
+    bool hasNextPage() const { return later; }
+
+    void start(const ArticleSnapshot &first, int count, bool positioned) {
+        page.assign(1, first);
+        earlier = later = false;
+        if (!positioned)
+            return;
+        earlier = hasNeighbor(previous, next);
+        while (static_cast<int>(page.size()) < count) {
+            ArticleSnapshot entry = step(next);
+            if (!entry.present())
+                return;
+            page.push_back(entry);
+        }
+        later = hasNeighbor(next, previous);
+    }
+    bool nextPage(int count) {
+        if (!later)
+            return false;
+        ArticleSnapshot first = step(next);
+        if (!first.present()) {
+            later = false;
+            return false;
+        }
+        start(first, count, true);
+        return true;
+    }
+    bool previousPage(int count) {
+        if (!earlier)
+            return false;
+        for (size_t i = 1; i < page.size(); ++i)
+            if (!step(previous).present())
+                return false;
+        std::vector<ArticleSnapshot> preceding;
+        while (static_cast<int>(preceding.size()) < count) {
+            ArticleSnapshot entry = step(previous);
+            if (!entry.present())
+                break;
+            preceding.push_back(entry);
+        }
+        earlier = false;
+        if (preceding.empty())
+            return false;
+        if (static_cast<int>(preceding.size()) == count)
+            earlier = hasNeighbor(previous, next);
+        later = true;
+        // Return the cursor to the last row of the previous page.
+        for (size_t i = 1; i < preceding.size(); ++i)
+            step(next);
+        page.assign(preceding.rbegin(), preceding.rend());
+        return true;
+    }
 };
 class RedirectPatterns {
     regex_t patterns[2];

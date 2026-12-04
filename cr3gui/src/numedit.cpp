@@ -72,8 +72,8 @@ bool CRNumberEditDialog::onCommand( int command, int params )
         return true;
     case MCMD_OK:
         {
-            int n = _value.atoi();
-            if ( n>=_minvalue && n<=_maxvalue ) {
+            int n = 0;
+            if ( _value.atoi(n) && n>=_minvalue && n<=_maxvalue ) {
                 _wm->postCommand( _resultCmd, n );
                 _wm->closeWindow( this );
                 return true;

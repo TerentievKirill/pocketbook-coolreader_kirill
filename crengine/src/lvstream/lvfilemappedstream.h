@@ -46,19 +46,22 @@ private:
     lUInt8* m_map;
     lvsize_t m_size;
     lvpos_t m_pos;
+    unsigned m_bufferCount = 0;
+    bool readExact(void *buf, lvsize_t count);
 
     /// Read or write buffer for stream region
     class LVBuffer : public LVStreamBuffer
     {
     protected:
-        LVStreamRef m_stream;
+        LVFastRef<LVFileMappedStream> m_stream;
         lUInt8 * m_buf;
         lvsize_t m_size;
         bool m_readonly;
     public:
-        LVBuffer( LVStreamRef stream, lUInt8 * buf, lvsize_t size, bool readonly )
+        LVBuffer( LVFileMappedStream *stream, lUInt8 * buf, lvsize_t size, bool readonly )
         : m_stream( stream ), m_buf( buf ), m_size( size ), m_readonly( readonly )
         {
+            ++m_stream->m_bufferCount;
         }
         /// get pointer to read-only buffer, returns NULL if unavailable
         virtual const lUInt8 * getReadOnly()
@@ -76,7 +79,7 @@ private:
             return m_size;
         }
         /// flush on destroy
-        virtual ~LVBuffer() { }
+        virtual ~LVBuffer() { --m_stream->m_bufferCount; }
     };
 public:
     /// Get read buffer (optimal for )
@@ -118,12 +121,17 @@ public:
     virtual bool Read( lUInt16 * buf );
     virtual bool Read( lUInt32 * buf );
     virtual int ReadByte();
+#ifdef __linux__
+    lverror_t getcrc32(lUInt32 &dst) override;
+    /// Continue reading from the same file descriptor after the import.
+    void releaseReadMapping();
+#endif
     virtual lverror_t Write( const void * buf, lvsize_t count, lvsize_t * nBytesWritten );
     virtual bool Eof()
     {
         return (m_pos >= m_size);
     }
-    static LVFileMappedStream * CreateFileStream( lString32 fname, lvopen_mode_t mode, int minSize );
+    static LVFileMappedStream * CreateFileStream( lString32 fname, lvopen_mode_t mode, lvsize_t minSize );
     lverror_t Map();
     lverror_t UnMap();
     virtual lverror_t SetSize( lvsize_t size );

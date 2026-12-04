@@ -1,4 +1,5 @@
 #include "lvfrontlighticon.h"
+#include <algorithm>
 /***************************************************************************
  *   CoolReader engine                                                     *
  *   Copyright (C) 2007-2015 Vadim Lopatin <coolreader.org@gmail.com>      *
@@ -57,6 +58,9 @@
 #include "../include/crtxtenc.h"
 #include "../include/crtrace.h"
 #include "../include/epubfmt.h"
+#if defined(POCKETBOOK_FW6) && defined(__linux__) && defined(_LINUX)
+#include "lvstream/lvfilemappedstream.h"
+#endif
 #include "../include/chmfmt.h"
 #include "../include/wordfmt.h"
 #include "../include/pdbfmt.h"
@@ -179,6 +183,74 @@ static css_font_family_t DEFAULT_FONT_FAMILY = css_ff_sans_serif;
 #define MIN_EM_PER_PAGE     20
 
 static int def_font_sizes[] = { 18, 20, 22, 24, 29, 33, 39, 44 };
+
+struct LVDocView::PageSearch {
+    struct Range {
+        int first, last, top, bottom;
+        bool footer;
+    };
+    lString32 pattern;
+    bool includeFooters;
+    bool reverse;
+    std::vector<Range> ranges;
+    size_t index = 0;
+    int page = -1;
+    ldomWord firstMatch;
+    LVArray<ldomWord> words;
+    std::unique_ptr<ldomTextSearch> scan;
+
+    PageSearch(const lString32 &pattern, bool includeFooters, bool reverse)
+        : pattern(pattern), includeFooters(includeFooters), reverse(reverse)
+    {
+    }
+
+    void resetRanges(const LVRendPageList &pages, int first, int last)
+    {
+        ranges.clear();
+        scan.reset();
+        index = 0;
+        int start = first;
+        const auto addBodyRange = [&](int end) {
+            if (start <= end) {
+                const int top = pages[start]->start;
+                const int bottom = pages[end]->start + pages[end]->height;
+                if (top < bottom)
+                    ranges.push_back({start, end, top, bottom, false});
+            }
+        };
+        // Keep uninterrupted runs in one DOM scan. Split where a footer is
+        // displayed and visit its text at that page's reading position.
+        if (includeFooters) {
+            for (int p = first; p <= last; ++p) {
+                const auto &notes = pages[p]->footnotes;
+                if (notes.length() == 0)
+                    continue;
+                addBodyRange(p);
+                for (int i = 0; i < notes.length(); ++i)
+                    if (notes[i].height > 0)
+                        ranges.push_back({p, p, notes[i].start, notes[i].start + notes[i].height, true});
+                start = p + 1;
+            }
+        }
+        addBodyRange(last);
+        if (reverse)
+            std::reverse(ranges.begin(), ranges.end());
+    }
+
+    void openRange(ldomDocument &doc)
+    {
+        if (!scan && index < ranges.size()) {
+            const auto &range = ranges[index];
+            scan.reset(new ldomTextSearch(doc, pattern, reverse, range.top, range.bottom));
+        }
+    }
+
+    void nextRange()
+    {
+        scan.reset();
+        ++index;
+    }
+};
 
 LVDocView::LVDocView(int bitsPerPixel, bool noDefaultDocument) :
 	m_bitsPerPixel(bitsPerPixel), m_dx(400), m_dy(200), _pos(0), _page(0),
@@ -608,6 +680,7 @@ void LVDocView::updateDocStyleSheet() {
 void LVDocView::Clear() {
 	{
 		LVLock lock(getMutex());
+		m_pageSearch.reset();
 		if (m_doc)
 			delete m_doc;
 		m_doc = NULL;
@@ -695,6 +768,7 @@ void LVDocView::refreshCachedPageHeader(LVDrawBuf *buf, int page) {
 /// invalidate formatted data, request render
 void LVDocView::requestRender() {
 	LVLock lock(getMutex());
+	m_pageSearch.reset();
 	if (!m_doc) // nothing to render when noDefaultDocument=true
 		return;
 	m_is_rendered = false;
@@ -827,7 +901,12 @@ public:
 	virtual void run()
 	{
 		//CRLog::trace("LVDrawThread::run() offset==%d", _offset);
+#if CR_USE_THREADS == 1
 		_view->Draw( *_drawbuf, _offset, _page, true );
+#else
+		// Synchronous draws already have a fresh buffer sized by cachePageImage().
+		_view->Draw( *_drawbuf, _offset, _page, true, false );
+#endif
 		//_drawbuf->Rotate( _view->GetRotateAngle() );
 	}
 };
@@ -889,21 +968,32 @@ void LVDocView::cachePageImage( int delta )
 		return;
 	}
 	//CRLog::trace("cachePageImage: starting new render task for page [%d]", offset);
-	LVDrawBuf * buf = NULL;
-	if ( m_bitsPerPixel==-1 ) {
-#if (COLOR_BACKBUFFER==1)
-        buf = new LVColorDrawBuf( m_dx, m_dy, DEF_COLOR_BUFFER_BPP );
+    int bpp = m_bitsPerPixel;
+    if (bpp == -1) {
+#if COLOR_BACKBUFFER == 1
+        bpp = DEF_COLOR_BUFFER_BPP;
 #else
-		buf = new LVGrayDrawBuf( m_dx, m_dy, m_drawBufferBits );
+        bpp = m_drawBufferBits;
 #endif
-	} else {
-        if ( m_bitsPerPixel==32 || m_bitsPerPixel==16 ) {
-            buf = new LVColorDrawBuf( m_dx, m_dy, m_bitsPerPixel );
-		} else {
-			buf = new LVGrayDrawBuf( m_dx, m_dy, m_bitsPerPixel );
-		}
-	}
-	LVRef<LVDrawBuf> drawbuf( buf );
+    }
+    LVRef<LVDrawBuf> drawbuf;
+#if defined(POCKETBOOK_FW6) && CR_USE_THREADS != 1
+    drawbuf = m_imageCache.takeBufferFor(p);
+    if (!drawbuf.isNull()) {
+        // A solid background overwrites the bitmap before text and images are painted.
+        if (m_backgroundImage.isNull() && m_is_rendered && m_doc && !m_font.isNull() &&
+                drawbuf->GetWidth() == m_dx && drawbuf->GetHeight() == m_dy && drawbuf->GetBitsPerPixel() == bpp)
+            static_cast<LVBaseDrawBuf *>(drawbuf.get())->resetDrawState();
+        else
+            drawbuf.Clear();
+    }
+#endif
+    if (drawbuf.isNull()) {
+        if (bpp == 32 || bpp == 16)
+            drawbuf = new LVColorDrawBuf(m_dx, m_dy, bpp);
+        else
+            drawbuf = new LVGrayDrawBuf(m_dx, m_dy, bpp);
+    }
 	LVRef<LVThread> thread( new LVDrawThread( this, offset, p, drawbuf ) );
     m_imageCache.set( offset, p, drawbuf, thread, delta != 0 && canRefreshPageHeaders() );
 	//CRLog::trace("cachePageImage: caching page [%d] is finished", offset);
@@ -931,17 +1021,15 @@ void dumpSection(ldomNode * elem) {
 }
 
 LVTocItem * LVDocView::getToc() {
-	if (!m_doc)
-		return NULL;
-        // When just loaded from cache, TocItems are missing their _position
-        // properties (a XPointer object), but all other properties (_path,
-        // _page, _percent) are valid and enough to display TOC.
-        // Avoid calling updatePageNumbers() in that case (as it is expensive
-        // and would delay book opening when loaded from cache - it will be
-        // called when it is really needed: after next full rendering)
-        if (!m_doc->isTocFromCacheValid() || !m_doc->getToc()->hasValidPageNumbers())
-            updatePageNumbers(m_doc->getToc());
-	return m_doc->getToc();
+    LVLock lock(getMutex());
+    if (!m_doc)
+        return NULL;
+    // A pending reflow can invalidate the page numbers.
+    checkRender();
+    LVTocItem *toc = m_doc->getToc();
+    if (!toc->hasValidPageNumbers())
+        updatePageNumbers(toc);
+    return toc;
 }
 
 static lString32 getSectionHeader(ldomNode * section) {
@@ -1020,31 +1108,33 @@ int getSectionPage(ldomNode * section, LVRendPageList & pages) {
  */
 
 /// update page numbers for items
-void LVDocView::updatePageNumbers(LVTocItem * item) {
-	if (!item->getXPointer().isNull()) {
-		lvPoint p = item->getXPointer().toPoint();
-		int y = p.y;
-		int h = GetFullHeight();
-		int page = getBookmarkPage(item->_position);
-		if (page >= 0 && page < getPageCount())
-			item->_page = page;
-		else
-			item->_page = -1;
-		if (y >= 0 && y < h && h > 0)
-			item->_percent = (int) ((lInt64) y * 10000 / h); // % * 100
-		else
-			item->_percent = -1;
-	} else {
-		//CRLog::error("Page position is not found for path %s", LCSTR(item->getPath()) );
-		// unknown position
-                // Don't update _page of root toc item, as it carries the alternative TOC flag
-                if (item->_level > 0)
-                    item->_page = -1;
-		item->_percent = -1;
-	}
-	for (int i = 0; i < item->getChildCount(); i++) {
-		updatePageNumbers(item->getChild(i));
-	}
+void LVDocView::updatePageNumbers(LVTocItem *item) {
+    LVTocSectionIndex sections;
+    const bool indexSections = m_doc && getDocFormat() == doc_format_fb2 &&
+            m_doc->getDOMVersionRequested() >= DOM_VERSION_WITH_NORMALIZED_XPOINTERS;
+    updatePageNumbers(item, indexSections ? &sections : nullptr);
+}
+
+void LVDocView::updatePageNumbers(LVTocItem *item, LVTocSectionIndex *sections) {
+    if (item->_level > 0) {
+        const ldomXPointer position = item->getXPointer(sections);
+        item->_page = -1;
+        item->_percent = -1;
+        if (!position.isNull()) {
+            const int y = position.toPoint().y;
+            const int height = GetFullHeight();
+            const int page = getBookmarkPage(position);
+            if (page >= 0 && page < getPageCount())
+                item->_page = page;
+            if (y >= 0 && y < height)
+                item->_percent = (int)((lInt64)y * 10000 / height);
+        }
+    }
+    for (int i = 0; i < item->getChildCount(); i++)
+        updatePageNumbers(item->getChild(i), sections);
+    // The root stores the validity marker and the alternative TOC flag.
+    if (item->_level == 0)
+        item->_percent = -1;
 }
 
 LVPageMap * LVDocView::getPageMap() {
@@ -1452,7 +1542,7 @@ int LVDocView::getPageHeaderHeight() const {
 	// Page header layout
 	//---------------------------------------------------------------------------------------
 	//                                                                                           margin/2
-	//   Author    Title                                                          9,78% [67%]    text
+	//   Author    Title                                                          9% [67%] [=]    text
 	//                                |                     |                   |           |    text + navbar (top part)
 	//==== ========== ==========-------------------------------------------------------------    navbar
 	//                                |                     |                   |           |    navbar (bottom part)
@@ -1517,24 +1607,22 @@ void LVDocView::drawBatteryState(LVDrawBuf * drawbuf, const lvRect & batteryRc) 
 	int bgColor = drawbuf->GetTextColor();
 	drawbuf->SetTextColor(bgColor);
 	drawbuf->SetBackgroundColor(textColor);
-	LVRefVec<LVImageSource> icons;
-	bool drawPercent = m_props->getBoolDef(PROP_SHOW_BATTERY_PERCENT, true) || m_batteryIcons.size()<=2;
-	if ( m_batteryIcons.size()>1 ) {
-		icons.add(m_batteryIcons[0]);
-		if ( drawPercent ) {
-            m_batteryFont = fontMan->GetFont(m_batteryIcons[0]->GetHeight()-1, 900, false,
-                    DEFAULT_FONT_FAMILY, m_statusFontFace);
-            icons.add(m_batteryIcons[m_batteryIcons.length()-1]);
-		} else {
-			for ( int i=1; i<m_batteryIcons.length()-1; i++ )
-				icons.add(m_batteryIcons[i]);
-		}
-	} else {
-		if ( m_batteryIcons.size()==1 )
-			icons.add(m_batteryIcons[0]);
+	if (m_batteryIcons.length() == 1) {
+		LVImageSourceRef icon = m_batteryIcons[0];
+		int x = batteryRc.left + (batteryRc.width() - icon->GetWidth()) / 2;
+		int y = batteryRc.top + (batteryRc.height() - icon->GetHeight()) / 2;
+		drawbuf->Draw(icon, x, y, icon->GetWidth(), icon->GetHeight(), false);
+		return;
 	}
-	LVDrawBatteryIcon(drawbuf, batteryRc, m_battery_charge_level, m_battery_state
-			== CR_BATTERY_STATE_CHARGING, icons, drawPercent ? m_batteryFont.get() : NULL);
+	LVRefVec<LVImageSource> icons;
+	// Full sets end with an empty frame intended for text inside the icon.
+	int count = m_batteryIcons.length();
+	if (count > 2)
+		--count;
+	for (int i = 0; i < count; ++i)
+		icons.add(m_batteryIcons[i]);
+	LVDrawBatteryIcon(drawbuf, batteryRc, m_battery_charge_level,
+			m_battery_state == CR_BATTERY_STATE_CHARGING, icons, NULL);
 #if 0
 	if ( m_batteryIcons.length()>1 ) {
 		int iconIndex = ((m_batteryIcons.length() - 1 ) * m_battery_state + (100/m_batteryIcons.length()/2) )/ 100;
@@ -1930,48 +2018,36 @@ void LVDocView::drawPageHeader(LVDrawBuf * drawbuf, const lvRect & headerRc,
 	bool leftPage = (getVisiblePageCount() == 2 && !(pageIndex & 1));
 	if (leftPage)
 		percent = 10000;
-	int percent_pos = percent * info.width() / 10000;
-	LVArray<int> & sbounds = getSectionBounds(info.width()/3, 3);
+	int progressRight = info.left + percent * info.width() / 10000;
+	const LVArray<int> *sbounds = !leftPage && (phi & PGHDR_CHAPTER_MARKS)
+		? &getSectionBounds(info.width()/3, 3) : NULL;
 	int sbound_index = 0;
-	bool enableMarks = !leftPage && (phi & PGHDR_CHAPTER_MARKS);
-	for ( int x = info.left; x<info.right; x++ ) {
-		lUInt32 cl = 0xFFFFFFFF;
-		int sz = thinw;
-		int szx = thinw;
-		int boundCategory = 0;
-		while ( enableMarks && sbound_index<sbounds.length() ) {
-			int sx = info.left + sbounds[sbound_index] * (info.width() - 1) / 10000;
-			if ( sx<x ) {
-				sbound_index++;
-				continue;
+	for (int x = info.left; x < info.right && cl1 != 0xFFFFFFFF; ) {
+		int nextMark = info.right;
+		while (sbounds && sbound_index < sbounds->length()) {
+			int mark = info.left + (*sbounds)[sbound_index] * (info.width() - 1) / 10000;
+			if (mark >= x) {
+				nextMark = mark;
+				break;
 			}
-			if ( sx==x ) {
-				boundCategory = 1;
-			}
-			break;
+			++sbound_index;
 		}
-		if ( leftPage ) {
-			cl = cl1;
-			sz = thinw;
-		} else {
-			if ( x < info.left + percent_pos ) {
-				sz = boldw;
-				if ( boundCategory==0 )
-					cl = cl1;
-				else {
-					sz = 0;
-					x += markw - 1;
-				}
-			} else {
-				if ( boundCategory!=0 )
-					sz = markh;
-				cl = cl1;
-				szx = markw;
-			}
+		const bool read = !leftPage && x < progressRight;
+		const bool atMark = x == nextMark;
+		if (atMark && read) {
+			x += markw;
+			continue;
 		}
-		if ( cl!=0xFFFFFFFF && sz>0 ) {
-			drawbuf->FillRect(x, gpos - sz / 2, x + szx, gpos + sz / 2 + 1, cl);
-		}
+		const int height = leftPage ? thinw : read ? boldw : atMark ? markh : thinw;
+		const int width = leftPage || read ? thinw : markw;
+		int end = x + 1;
+		// Adjacent opaque fills can be combined up to the next chapter mark
+		// or change in thickness. Translucent fills can overlap and blend.
+		if (!atMark && !(cl1 & 0xff000000))
+			end = std::min(nextMark, read ? std::min(progressRight, info.right) : info.right);
+		if (height > 0)
+			drawbuf->FillRect(x, gpos - height / 2, end - 1 + width, gpos + height / 2 + 1, cl1);
+		x = end;
 	}
 
 	// draw icons & text info
@@ -2003,40 +2079,41 @@ void LVDocView::drawPageHeader(LVDrawBuf * drawbuf, const lvRect & headerRc,
 			}
 			info.left += dwIcons;
 		}
-		bool batteryPercentNormalFont = false; // PROP_SHOW_BATTERY_PERCENT
 		if ((phi & PGHDR_BATTERY) && m_battery_state != CR_BATTERY_STATE_NO_BATTERY) {
-			batteryPercentNormalFont = m_props->getBoolDef(PROP_SHOW_BATTERY_PERCENT, true) || m_batteryIcons.size()<=2;
-			if ( !batteryPercentNormalFont ) {
+			if (!m_batteryIcons.empty()) {
 				lvRect brc = info;
 				brc.right -= 2;
-				//brc.top += 1;
-				//brc.bottom -= 2;
-				switch (m_pageHeaderPos) {
-				default:
-				case PAGE_HEADER_POS_TOP:
-					brc.bottom -= markh;
-					break;
-				case PAGE_HEADER_POS_BOTTOM:
+				if (m_pageHeaderPos == PAGE_HEADER_POS_BOTTOM)
 					brc.top = gpos + thinw + 1;
-					break;
-				}
-				int batteryIconWidth = 28;
-				int batteryIconHeight = 15;
-				if (m_batteryIcons.length() > 0) {
-					batteryIconWidth = m_batteryIcons[0]->GetWidth();
-					batteryIconHeight = m_batteryIcons[0]->GetHeight();
-				}
-				brc.left = brc.right - batteryIconWidth - 2;
-				if (brc.height() < batteryIconHeight) {
-					int h_inc = batteryIconHeight - brc.height();
-					if (PAGE_HEADER_POS_TOP == m_pageHeaderPos) {
-						brc.bottom += h_inc;
-					} else if (PAGE_HEADER_POS_BOTTOM == m_pageHeaderPos) {
-						brc.top -= h_inc;
-					}
+				else
+					brc.bottom -= markh;
+				int iconWidth = m_batteryIcons[0]->GetWidth();
+				int iconHeight = m_batteryIcons[0]->GetHeight();
+				brc.left = brc.right - iconWidth - 2;
+				if (brc.height() < iconHeight) {
+					if (m_pageHeaderPos == PAGE_HEADER_POS_TOP)
+						brc.bottom = brc.top + iconHeight;
+					else if (m_pageHeaderPos == PAGE_HEADER_POS_BOTTOM)
+						brc.top = brc.bottom - iconHeight;
 				}
 				drawBatteryState(drawbuf, brc);
-				info.right = brc.left - info.height() / 2;
+				info.right = brc.left - m_infoFont->getTextWidth(U" ", 1);
+			}
+			if (m_props->getBoolDef(PROP_SHOW_BATTERY_PERCENT, true) || m_batteryIcons.empty()) {
+				bool charging = m_battery_state == CR_BATTERY_STATE_CHARGING;
+				lString32 batteryText;
+				if (m_battery_charge_level >= 0 && m_battery_charge_level <= 100) {
+					batteryText = U"[";
+					if (charging)
+						batteryText << U'↯';
+					batteryText << fmt::decimal(m_battery_charge_level) << U"%]";
+				} else {
+					batteryText = charging ? U"[ ↯ ]" : U"[ ? ]";
+				}
+				int width = m_infoFont->getTextWidth(batteryText.c_str(), batteryText.length());
+				m_infoFont->DrawTextString(drawbuf, info.right - width, texty,
+						batteryText.c_str(), batteryText.length(), U' ', NULL, false);
+				info.right -= width + m_infoFont->getTextWidth(U"  ", 2);
 			}
 		}
 		int frontlightWidth = (phi & PGHDR_FRONTLIGHT) ? drawFrontlightStatus(drawbuf, info, texty) : 0;
@@ -2048,40 +2125,22 @@ void LVDocView::drawPageHeader(LVDrawBuf * drawbuf, const lvRect & headerRc,
 			if (phi & PGHDR_PAGE_COUNT) {
 				if (!pageinfo.empty())
 					pageinfo += " / ";
+				if (phi & PGHDR_CHAPTER_PAGE_REM) {
+					int remaining = getChapterPagesRemaining(pageIndex, pageCount);
+					if (remaining >= 0)
+						pageinfo << fmt::decimal(remaining) << " / ";
+				}
 				pageinfo += fmt::decimal(pageCount);
 			}
 			if (phi & PGHDR_PERCENT) {
 				if (!pageinfo.empty())
 					pageinfo += "  ";
-				pageinfo += fmt::decimal(percent / 100);
-				pageinfo += ",";
-				int pp = percent % 100;
-				if (pp < 10)
-					pageinfo << "0";
-				pageinfo << fmt::decimal(pp) << "%";
-			}
-			if (batteryPercentNormalFont) {
-				if (m_battery_charge_level >= 0 && m_battery_charge_level <= 100) {
-					pageinfo << "  [";
-					if (m_battery_state == CR_BATTERY_STATE_CHARGING) {
-						pageinfo << 0x21AF;
-					}
-					pageinfo << fmt::decimal(m_battery_charge_level) << "%]";
-				} else {
-					if (m_battery_state == CR_BATTERY_STATE_CHARGING) {
-						pageinfo << Utf8ToUnicode("  [ ↯ ]");
-					} else {
-						pageinfo << Utf8ToUnicode("  [ ? ]");
-					}
-				}
+				pageinfo << fmt::decimal(percent / 100) << U"%";
 			}
 		}
 
-		int piw = 0;
-		if ((phi & PGHDR_CHAPTER_PAGE_REM) && (phi & PGHDR_PAGE_COUNT))
-            pageinfo = getPageHeaderPages(pageIndex, pageCount, true);
 		if (!pageinfo.empty()) {
-			piw = m_infoFont->getTextWidth(pageinfo.c_str(), pageinfo.length());
+			int piw = m_infoFont->getTextWidth(pageinfo.c_str(), pageinfo.length());
 			m_infoFont->DrawTextString(drawbuf, info.right - piw, texty,
 					pageinfo.c_str(), pageinfo.length(), U' ', NULL, false);
 			info.right -= piw + info.height() / 2;
@@ -2141,7 +2200,7 @@ void LVDocView::drawPageHeader(LVDrawBuf * drawbuf, const lvRect & headerRc,
 	drawbuf->SetTextColor(getTextColor());
 }
 
-void LVDocView::drawPageTo(LVDrawBuf * drawbuf, LVRendPageInfo & page,
+void LVDocView::drawPageTo(LVDrawBuf * drawbuf, const LVRendPageInfo & page,
 		lvRect * pageRect, int pageCount, int basePage) {
 	int start = page.start;
 	int height = page.height;
@@ -2899,7 +2958,7 @@ LVRef<ldomXRange> LVDocView::getPageDocumentRange(int pageIndex) {
         if (pageIndex < 0 || pageIndex >= m_pages.length())
             pageIndex = getCurPage();
         if (pageIndex >= 0 && pageIndex < m_pages.length()) {
-            LVRendPageInfo * page = m_pages[pageIndex];
+			const LVRendPageInfo * page = m_pages[pageIndex];
             if (page->flags & RN_PAGE_TYPE_COVER)
                 return res;
             start_y = page->start;
@@ -2958,6 +3017,131 @@ LVRef<ldomXRange> LVDocView::getPageDocumentRange(int pageIndex) {
         return res;
     res = LVRef<ldomXRange> (new ldomXRange(start, end));
     return res;
+}
+
+std::unique_ptr<LVDocView::PageSearch> LVDocView::createPageSearch(
+    const lString32 &pattern, int origin, int direction, int fromPage)
+{
+    if (pattern.empty() || origin < -1 || origin > 1 || (direction != -1 && direction != 1))
+        return nullptr;
+    if (!m_doc)
+        return nullptr;
+    checkRender();
+    if (m_pages.empty())
+        return nullptr;
+
+    const int visiblePage = getCurPage();
+    const int current = fromPage >= visiblePage && fromPage < visiblePage + getVisiblePageCount() &&
+                        fromPage < m_pages.length() ? fromPage : visiblePage;
+    const bool reverse = direction < 0;
+    int first = 0;
+    int last = m_pages.length() - 1;
+    if (origin == -1) {
+        if (reverse)
+            first = current + 1;
+        else
+            last = current - 1;
+    } else if (reverse) {
+        last = current - origin;
+    } else {
+        first = current + origin;
+    }
+    if (first > last)
+        return nullptr;
+
+    const bool includeFooters = isPageMode() && getDocFormat() == doc_format_fb2;
+    auto search = std::unique_ptr<PageSearch>(new PageSearch(pattern, includeFooters, reverse));
+    search->resetRanges(m_pages, first, last);
+    if (search->ranges.empty())
+        return nullptr;
+    return search;
+}
+
+LVDocView::PageSearchStatus LVDocView::stepPageSearch(PageSearch &search,
+    ldomTextSearch::Clock::time_point deadline, int &foundPage)
+{
+    while (search.index < search.ranges.size()) {
+        if (deadline != ldomTextSearch::Clock::time_point::max() &&
+                ldomTextSearch::Clock::now() >= deadline)
+            return PageSearchStatus::Pending;
+        search.openRange(*m_doc);
+        const auto &range = search.ranges[search.index];
+        int matchPage = -1;
+        const int maxMatches = search.page < 0 ? 1 : 200;
+        if (!search.scan->advance(deadline, search.words, maxMatches, [&](const ldomWord &word) {
+            const int y = word.getStartXPointer().toPoint().y;
+            if (y < range.top || y >= range.bottom)
+                return false;
+            if (range.footer) {
+                matchPage = range.first;
+                return true;
+            }
+            const int page = m_pages.FindNearestPage(y, 0);
+            if (page < range.first || page > range.last ||
+                    !(m_pages[page]->flags & RN_PAGE_TYPE_NORMAL) ||
+                    y < m_pages[page]->start || y >= m_pages[page]->start + m_pages[page]->height)
+                return false;
+            matchPage = page;
+            return true;
+        }))
+            return PageSearchStatus::Pending;
+
+        if (search.page < 0 && matchPage >= 0) {
+            search.page = matchPage;
+            search.firstMatch = search.words[0];
+            search.words.clear();
+            search.reverse = false;
+            search.resetRanges(m_pages, matchPage, matchPage);
+        } else if (search.words.length() == maxMatches) {
+            break;
+        } else {
+            search.nextRange();
+        }
+    }
+    if (search.page < 0)
+        return PageSearchStatus::NotFound;
+
+    if (search.words.empty())
+        search.words.add(search.firstMatch);
+    foundPage = search.page;
+    goToPage(foundPage);
+    selectWords(search.words);
+    return PageSearchStatus::Found;
+}
+
+int LVDocView::searchPages(const lString32 &pattern, int origin, int direction, int fromPage)
+{
+    LVLock lock(getMutex());
+    auto search = createPageSearch(pattern, origin, direction, fromPage);
+    int foundPage = -1;
+    if (search)
+        stepPageSearch(*search, ldomTextSearch::Clock::time_point::max(), foundPage);
+    return foundPage;
+}
+
+bool LVDocView::beginPageSearch(const lString32 &pattern, int origin, int direction, int fromPage)
+{
+    LVLock lock(getMutex());
+    m_pageSearch = createPageSearch(pattern, origin, direction, fromPage);
+    return !!m_pageSearch;
+}
+
+LVDocView::PageSearchStatus LVDocView::continuePageSearch(int &foundPage)
+{
+    LVLock lock(getMutex());
+    if (!m_pageSearch)
+        return PageSearchStatus::Canceled;
+    auto deadline = ldomTextSearch::Clock::now() + std::chrono::milliseconds(8);
+    auto status = stepPageSearch(*m_pageSearch, deadline, foundPage);
+    if (status != PageSearchStatus::Pending)
+        m_pageSearch.reset();
+    return status;
+}
+
+void LVDocView::cancelPageSearch()
+{
+    LVLock lock(getMutex());
+    m_pageSearch.reset();
 }
 
 /// returns number of non-space characters on current page
@@ -3052,6 +3236,7 @@ void LVDocView::setRenderProps(int dx, int dy) {
 void LVDocView::Render(int dx, int dy, LVRendPageList * pages) {
     LVPerfScope timing("document.layout");
 	LVLock lock(getMutex());
+	m_pageSearch.reset();
 	{
 		if (!m_doc || m_doc->getRootNode() == NULL)
 			return;
@@ -3368,7 +3553,7 @@ bool LVDocView::goLink(lString32 link, bool savePos) {
 			lString32 arcname =
 					m_doc_props->getStringDef(DOC_PROP_ARC_NAME, "");
 			if (arcname.empty()) {
-				container = LVOpenDirectory(dir.c_str());
+				container = LVOpenDirectoryForLookup(dir);
 				if (container.isNull())
 					return false;
 			} else {
@@ -4227,7 +4412,9 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 	if (!fname || !fname[0])
 		return false;
 
+	LVPerfScope openTiming("document.open");
 	Clear();
+	LVPerfScope sourceTiming("document.source.open");
 
     CRLog::debug("LoadDocument(%s) textMode=%s", LCSTR(lString32(fname)), getTextFormatOptions()==txt_format_pre ? "pre" : "autoformat");
 
@@ -4257,6 +4444,7 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 			return false;
 		}
 		stream = m_container->OpenStream(arcItemPathName.c_str(), LVOM_READ);
+		sourceTiming.finish();
 		if (stream.isNull()) {
 			CRLog::error("Cannot open archive file item stream %s", LCSTR(
 					filename32));
@@ -4272,7 +4460,10 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 		m_doc_props->setString(DOC_PROP_FILE_SIZE, lString32::itoa(
 				(int) stream->GetSize()));
 		m_doc_props->setString(DOC_PROP_FILE_NAME, arcItemPathName);
-		m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
+		{
+			LVPerfScope checksumTiming("document.source.checksum");
+			m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
+		}
 		CRFileHistRecord* record = m_hist.getRecord( filename32, stream->GetSize() );
         if (loadDocumentWithHistory(stream, record, metadataOnly)) {
             m_filename = lString32(fname);
@@ -4309,19 +4500,38 @@ bool LVDocView::LoadDocument(const lChar32 * fname, bool metadataOnly) {
 #endif
 
 	m_doc_props->setString(DOC_PROP_FILE_PATH, dir);
-	m_container = LVOpenDirectory(dir.c_str());
+	m_container = LVOpenDirectoryForLookup(dir);
 	if (m_container.isNull())
 		return false;
-	LVStreamRef stream = m_container->OpenStream(fn.c_str(), LVOM_READ);
+	LVStreamRef stream;
+#ifdef POCKETBOOK_FW6
+    // The EPUB ZIP importer seeks between the directory and many small members.
+    if (!metadataOnly && lString32(fn).lowercase().endsWith(U".epub")) {
+        LVPerfScope mapTiming("document.source.mmap");
+        stream = LVMapFileStream(filename32.c_str(), LVOM_READ, 0);
+    }
+#endif
+    if (stream.isNull())
+        stream = m_container->OpenStream(fn.c_str(), LVOM_READ);
+	sourceTiming.finish();
 	if (!stream)
 		return false;
 	m_doc_props->setString(DOC_PROP_FILE_NAME, fn);
 	m_doc_props->setString(DOC_PROP_FILE_SIZE, lString32::itoa(
 			(int) stream->GetSize()));
-	m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
+	{
+		LVPerfScope checksumTiming("document.source.checksum");
+		m_doc_props->setHex(DOC_PROP_FILE_CRC32, stream->getcrc32());
+	}
 
 	CRFileHistRecord* record = m_hist.getRecord( filename32, stream->GetSize() );
     if (loadDocumentWithHistory(stream, record, metadataOnly)) {
+#if defined(POCKETBOOK_FW6) && defined(__linux__) && defined(_LINUX)
+        // The EPUB container retains this stream for images and fonts. Keep
+        // its descriptor open and stop retaining the imported file pages.
+        if (auto *mapped = dynamic_cast<LVFileMappedStream *>(stream.get()))
+            mapped->releaseReadMapping();
+#endif
         m_filename = lString32(fname);
         m_stream.Clear();
 #define DUMP_OPENED_DOCUMENT_SENTENCES 0 // debug XPointer navigation
@@ -4608,7 +4818,8 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
         }
 
 
-		if ( DetectEpubFormat( m_stream ) ) {
+		LVContainerRef epubArchive = OpenEpubArchive(m_stream);
+		if ( !epubArchive.isNull() ) {
 			// EPUB
 			CRLog::info("EPUB format detected");
 			createEmptyDocument();
@@ -4618,7 +4829,7 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
 			if ( m_callback )
                 m_callback->OnLoadFileFormatDetected(doc_format_epub);
             updateDocStyleSheet();
-            bool res = ImportEpubDocument( m_stream, m_doc, m_callback, this, metadataOnly );
+            bool res = ImportEpubDocument(m_stream, m_doc, m_callback, this, metadataOnly, epubArchive);
 			if ( !res ) {
 				setDocFormat( doc_format_none );
                 createDefaultDocument( cs32("ERROR: Error reading EPUB format"), cs32("Cannot open document") );
@@ -4826,6 +5037,11 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
             int pmlCount = 0;
 			lString32 defHtml;
 			lString32 firstGood;
+            lString32 archiveBook = m_doc_props->getStringDef(DOC_PROP_ARC_NAME).lowercase();
+            const bool fictionBookArchive = archiveBook.endsWith(U".fb2.zip");
+            if (fictionBookArchive)
+                archiveBook = LVExtractFilenameWithoutExtension(archiveBook);
+            lString32 fb2Member;
 			for (int i=0; i<m_arc->GetObjectCount(); i++)
 			{
 				const LVContainerItemInfo * item = m_arc->GetObjectInfo(i);
@@ -4837,6 +5053,17 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
 						CRLog::debug("arc item[%d] : %s", i, LCSTR(name) );
 						lString32 s = name;
 						s.lowercase();
+                        if (fictionBookArchive) {
+                            const lString32 basename = LVExtractFilename(s);
+                            if (!s.startsWith(U"__macosx/") && !basename.startsWith(U"._") &&
+                                    basename.endsWith(U".fb2")) {
+                                if (fb2Member.empty() || basename == archiveBook)
+                                    fb2Member = name;
+                                if (basename == archiveBook)
+                                    break;
+                            }
+                            continue;
+                        }
 						bool nameIsOk = true;
                         if ( s.endsWith(".htm") || s.endsWith(".html") ) {
 							lString32 nm = LVExtractFilenameWithoutExtension( s );
@@ -4876,7 +5103,7 @@ bool LVDocView::loadDocumentInt(LVStreamRef stream, bool metadataOnly) {
 					}
 				}
 			}
-			lString32 fn = !defHtml.empty() ? defHtml : firstGood;
+			lString32 fn = fictionBookArchive ? fb2Member : (!defHtml.empty() ? defHtml : firstGood);
 			if ( !fn.empty() ) {
 				m_stream = m_arc->OpenStream( fn.c_str(), LVOM_READ );
 				if ( !m_stream.isNull() ) {
@@ -4999,6 +5226,7 @@ void LVDocView::setDocFormat(doc_format_t fmt) {
 
 /// create document and set flags
 void LVDocView::createEmptyDocument() {
+	m_pageSearch.reset();
 	_posIsSet = false;
 	m_swapDone = false;
 	_posBookmark = ldomXPointer();
@@ -5426,7 +5654,7 @@ ldomXPointer LVDocView::getCurrentPageMiddleParagraph() {
 		if (pageIndex < 0 || pageIndex >= m_pages.length())
 			pageIndex = getCurPage();
 		if (pageIndex >= 0 && pageIndex < m_pages.length()) {
-			LVRendPageInfo *page = m_pages[pageIndex];
+			const LVRendPageInfo *page = m_pages[pageIndex];
 			if (page->flags & RN_PAGE_TYPE_NORMAL)
 				ptr = m_doc->createXPointer(lvPoint(0, page->start + page->height / 2));
 		}
@@ -5454,7 +5682,7 @@ ldomXPointer LVDocView::getBookmark( bool precise ) {
 				// could resolve back to the previous page. We need to check for that
 				// and increase y until we find a coherent one.
 				// (In the following, we always want to find the first logical word/char.)
-				LVRendPageInfo * page = m_pages[_page];
+				const LVRendPageInfo * page = m_pages[_page];
 				bool found = false;
 				ldomXPointer fallback_ptr;
 				if (precise) {
@@ -6035,7 +6263,7 @@ bool LVDocView::exportBookmarks(lString32 filename) {
 		char pos[16];
 		int percent = bmk->getPercent();
 		lString32 title = bmk->getTitleText();
-		sprintf(pos, "%d.%02d%%", percent / 100, percent % 100);
+		sprintf(pos, "%d%%", percent / 100);
 		newContent << "## " << pos << " - "
 				<< (bmk->getType() == bmkt_comment ? "comment" : "correction")
 				<< "\r\n";
@@ -6949,7 +7177,8 @@ CRPropRef LVDocView::propsApply(CRPropRef props) {
                     // requestRender() does m_doc->clearRendBlockCache(), which is needed
                     // on hinting mode change
             }
-        } else if (name == PROP_HIGHLIGHT_SELECTION_COLOR || name == PROP_HIGHLIGHT_BOOKMARK_COLOR_COMMENT || name == PROP_HIGHLIGHT_BOOKMARK_COLOR_COMMENT) {
+        } else if (name == PROP_HIGHLIGHT_SELECTION_COLOR || name == PROP_HIGHLIGHT_BOOKMARK_COLOR_COMMENT ||
+                   name == PROP_HIGHLIGHT_BOOKMARK_COLOR_CORRECTION) {
             REQUEST_RENDER("propsApply - highlight")
         } else if (name == PROP_LANDSCAPE_PAGES) {
             int pages = props->getIntDef(PROP_LANDSCAPE_PAGES, 2);
@@ -7048,7 +7277,8 @@ CRPropRef LVDocView::propsApply(CRPropRef props) {
         } else if (name == PROP_STATUS_LINE || name == PROP_SHOW_TIME
                    || name	== PROP_SHOW_TITLE || name == PROP_SHOW_BATTERY
                    || name == PROP_STATUS_CHAPTER_MARKS || name == PROP_SHOW_POS_PERCENT
-                   || name == PROP_SHOW_PAGE_COUNT || name == PROP_SHOW_PAGE_NUMBER) {
+                   || name == PROP_SHOW_PAGE_COUNT || name == PROP_SHOW_PAGE_NUMBER
+                   || name == PROP_SHOW_CHAPTER_PAGES_REMAIN) {
             m_props->setString(name.c_str(), value);
             setStatusMode(m_props->getIntDef(PROP_STATUS_LINE, 1),
                           m_props->getBoolDef(PROP_SHOW_TIME, false),
@@ -7061,6 +7291,11 @@ CRPropRef LVDocView::propsApply(CRPropRef props) {
                           );
             //} else if ( name==PROP_BOOKMARK_ICONS ) {
             //    enableBookmarkIcons( value==U"1" );
+        } else if (name == PROP_SHOW_BATTERY_PERCENT) {
+            if (m_props->getStringDef(name.c_str()) != value) {
+                m_props->setString(name.c_str(), value);
+                invalidatePageHeaders();
+            }
         } else if (name == PROP_SHOW_FRONTLIGHT || name == PROP_SHOW_FRONTLIGHT_BRIGHTNESS || name == PROP_SHOW_FRONTLIGHT_TEMPERATURE) {
             m_props->setString(name.c_str(),value);
             bool show=m_props->getBoolDef(PROP_SHOW_FRONTLIGHT,false) || m_props->getBoolDef(PROP_SHOW_FRONTLIGHT_BRIGHTNESS,false) || m_props->getBoolDef(PROP_SHOW_FRONTLIGHT_TEMPERATURE,false);

@@ -23,6 +23,7 @@ private:
 public:
     CRBookmarkMenuItem( CRMenu * menu, int shortcut, CRBookmark * bookmark, int page );
     virtual void Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin, CRRectSkinRef valueSkin, bool selected );
+    virtual lString32 getSubmenuValue() { return _bookmark ? _bookmark->getPosText() : lString32(); }
     CRBookmark * getBookmark() { return _bookmark; }
     void setBookmark(CRBookmark *bookmark) { _bookmark = bookmark; _itemDirty = true; }
     int getPage() { return _page; }
@@ -41,7 +42,6 @@ public:
 #ifdef CR_POCKETBOOK
     virtual int getDefaultSelectionIndex();
     void showContextMenu();
-    void handleContextMenu(int index);
 #endif
     virtual bool onCommand( int command, int params );
 };
@@ -58,7 +58,6 @@ public:
     CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc);
 #ifdef CR_POCKETBOOK
     void showContextMenu();
-    void handleContextMenu(int index);
 #endif
     virtual bool onCommand( int command, int params );
 };

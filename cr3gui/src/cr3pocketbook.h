@@ -80,6 +80,7 @@ enum CRPbCommands {
 #define PROP_POCKETBOOK_DICT "cr3.pocketbook.dictionary"
 #define PROP_POCKETBOOK_DICT_PAGES "cr3.pocketbook.dict.pages"
 #define PROP_POCKETBOOK_DICT_AUTO_TRANSLATE "cr3.pocketbook.dict.auto"
+#define PROP_POCKETBOOK_DICT_TOOLBAR "cr3.pocketbook.dict.toolbar"
 #define PROP_POCKETBOOK_ROTATE_MODE "cr3.pocketbook.rotate_mode"
 #define PROP_POCKETBOOK_ROTATE_ANGLE "cr3.pocketbook.rotate_angle"
 #define PROP_POCKETBOOK_GRAYBUFFER_BPP "cr3.pocketbook.buffer.bpp"

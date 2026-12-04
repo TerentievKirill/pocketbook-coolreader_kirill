@@ -20,23 +20,23 @@ msgstr ""
 
 #: ../src/citedlg.cpp:194
 msgid "Select next/prev paragraph"
-msgstr ""
+msgstr "Selecionar parágrafo seguinte/anterior"
 
 #: ../src/citedlg.cpp:197
 msgid "Select one more paragraph"
-msgstr ""
+msgstr "Selecionar mais um parágrafo"
 
 #: ../src/citedlg.cpp:200
 msgid "Deselect paragraph"
-msgstr ""
+msgstr "Desmarcar o parágrafo"
 
 #: ../src/citedlg.cpp:203
 msgid "Select one more phrase"
-msgstr ""
+msgstr "Selecione mais uma frase"
 
 #: ../src/citedlg.cpp:206
 msgid "Deselect phrase"
-msgstr ""
+msgstr "Desmarcar a frase"
 
 #: ../src/citedlg.cpp:220
 msgid "Select text"
@@ -44,39 +44,39 @@ msgstr "Selecionar texto"
 
 #: ../src/fsmenu.cpp:41
 msgid "1..9"
-msgstr ""
+msgstr "1..9"
 
 #: ../src/fsmenu.cpp:43
 msgid "1..8"
-msgstr ""
+msgstr "1..8"
 
 #: ../src/mainwnd.cpp:810
 msgid "No manual currently available for this language, sorry!"
-msgstr ""
+msgstr "Nenhum manual disponível para este idioma, desculpe!"
 
 #: ../src/mainwnd.cpp:821 ../src/mainwnd.cpp:931
 msgid "Help"
-msgstr ""
+msgstr "Ajuda"
 
 #: ../src/mainwnd.cpp:848
 msgid "Main Menu"
-msgstr ""
+msgstr "Menu principal"
 
 #: ../src/mainwnd.cpp:882 ../src/viewdlg.cpp:573
 msgid "About"
-msgstr ""
+msgstr "Sobre"
 
 #: ../src/mainwnd.cpp:892 ../src/viewdlg.cpp:537
 msgid "Go to page"
-msgstr ""
+msgstr "Ir para a página"
 
 #: ../src/mainwnd.cpp:903 ../src/recentdlg.cpp:115
 msgid "Open recent book"
-msgstr ""
+msgstr "Abrir livro recente"
 
 #: ../src/mainwnd.cpp:909 ../src/viewdlg.cpp:164
 msgid "Dictionary"
-msgstr ""
+msgstr "Dicionário"
 
 #: ../src/mainwnd.cpp:914 ../src/settings.cpp:1500
 msgid "Cite"
@@ -84,7 +84,7 @@ msgstr "Citar"
 
 #: ../src/mainwnd.cpp:918 ../src/bmkdlg.cpp:182
 msgid "Bookmarks"
-msgstr ""
+msgstr "Marcadores"
 
 #: ../src/mainwnd.cpp:922 ../src/viewdlg.cpp:221
 msgid "Search"
@@ -96,13 +96,15 @@ msgstr "Configurações"
 
 #: ../src/mainwnd.cpp:935 ../src/viewdlg.cpp:672
 msgid "Keyboard layout"
-msgstr ""
+msgstr "Layout do teclado"
 
 #: ../src/mainwnd.cpp:942
 msgid ""
 "$1 - choose command\n"
 "$2, $3 - close"
 msgstr ""
+"$1 - escolha o comando\n"
+"$2, $3 - fechar"
 
 #: ../src/mainwnd.cpp:1054
 msgid "Current page"
@@ -110,59 +112,59 @@ msgstr "Página atual"
 
 #: ../src/mainwnd.cpp:1055
 msgid "Total pages"
-msgstr ""
+msgstr "Total de páginas"
 
 #: ../src/mainwnd.cpp:1056
 msgid "Battery state"
-msgstr ""
+msgstr "Estado da bateria"
 
 #: ../src/mainwnd.cpp:1056
 msgid "charging..."
-msgstr ""
+msgstr "Carregando o jogo..."
 
 #: ../src/mainwnd.cpp:1057
 msgid "Current Time"
-msgstr ""
+msgstr "Hora atual"
 
 #: ../src/mainwnd.cpp:1062
 msgid "Current chapter"
-msgstr ""
+msgstr "Capítulo atual"
 
 #: ../src/mainwnd.cpp:1065
 msgid "Status"
-msgstr ""
+msgstr "Estado"
 
 #: ../src/mainwnd.cpp:1068
 msgid "Archive name"
-msgstr ""
+msgstr "Nome do ficheiro"
 
 #: ../src/mainwnd.cpp:1069
 msgid "Archive path"
-msgstr ""
+msgstr "Caminho do ficheiro"
 
 #: ../src/mainwnd.cpp:1070
 msgid "Archive size"
-msgstr ""
+msgstr "Tamanho do ficheiro"
 
 #: ../src/mainwnd.cpp:1071
 msgid "File name"
-msgstr ""
+msgstr "Nome do ficheiro"
 
 #: ../src/mainwnd.cpp:1072
 msgid "File path"
-msgstr ""
+msgstr "Caminho do ficheiro"
 
 #: ../src/mainwnd.cpp:1073
 msgid "File size"
-msgstr ""
+msgstr "Tamanho do ficheiro"
 
 #: ../src/mainwnd.cpp:1074
 msgid "File format"
-msgstr ""
+msgstr "Formato de ficheiro"
 
 #: ../src/mainwnd.cpp:1075
 msgid "File info"
-msgstr ""
+msgstr "Informação do ficheiro"
 
 #: ../src/mainwnd.cpp:1078
 msgctxt "Book"
@@ -171,15 +173,15 @@ msgstr "Título"
 
 #: ../src/mainwnd.cpp:1079
 msgid "Author(s)"
-msgstr ""
+msgstr "Autor (es)"
 
 #: ../src/mainwnd.cpp:1080
 msgid "Series name"
-msgstr ""
+msgstr "Nome da série"
 
 #: ../src/mainwnd.cpp:1081
 msgid "Series number"
-msgstr ""
+msgstr "Número de série"
 
 #: ../src/mainwnd.cpp:1082
 msgid "Date"
@@ -187,7 +189,7 @@ msgstr "Data"
 
 #: ../src/mainwnd.cpp:1083
 msgid "Genres"
-msgstr ""
+msgstr "Gêneros"
 
 #: ../src/mainwnd.cpp:1084
 msgid "Language"
@@ -199,63 +201,63 @@ msgstr "Tradutor"
 
 #: ../src/mainwnd.cpp:1086
 msgid "Source language"
-msgstr ""
+msgstr "Língua de origem"
 
 #: ../src/mainwnd.cpp:1087
 msgid "Book info"
-msgstr ""
+msgstr "Informações sobre o livro"
 
 #: ../src/mainwnd.cpp:1090
 msgid "Document author"
-msgstr ""
+msgstr "Autor do documento"
 
 #: ../src/mainwnd.cpp:1091
 msgid "Document date"
-msgstr ""
+msgstr "Data do documento"
 
 #: ../src/mainwnd.cpp:1092
 msgid "Document source URL"
-msgstr ""
+msgstr "URL de origem do documento"
 
 #: ../src/mainwnd.cpp:1093
 msgid "OCR by"
-msgstr ""
+msgstr "OCR por"
 
 #: ../src/mainwnd.cpp:1094
 msgid "Document version"
-msgstr ""
+msgstr "Versão do documento"
 
 #: ../src/mainwnd.cpp:1095
 msgid "Change history"
-msgstr ""
+msgstr "Histórico de alterações"
 
 #: ../src/mainwnd.cpp:1096
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: ../src/mainwnd.cpp:1097
 msgid "Program used"
-msgstr ""
+msgstr "O programa utilizado"
 
 #: ../src/mainwnd.cpp:1098
 msgid "Document info"
-msgstr ""
+msgstr "Informação do documento"
 
 #: ../src/mainwnd.cpp:1101
 msgid "Publication name"
-msgstr ""
+msgstr "Nome da publicação"
 
 #: ../src/mainwnd.cpp:1102
 msgid "Publisher"
-msgstr ""
+msgstr "Editora"
 
 #: ../src/mainwnd.cpp:1103
 msgid "Publisher city"
-msgstr ""
+msgstr "Cidade do editor"
 
 #: ../src/mainwnd.cpp:1104
 msgid "Publication year"
-msgstr ""
+msgstr "Ano de publicação"
 
 #: ../src/mainwnd.cpp:1105
 msgid "ISBN"
@@ -263,189 +265,199 @@ msgstr "ISBN"
 
 #: ../src/mainwnd.cpp:1106
 msgid "Publication info"
-msgstr ""
+msgstr "Informação da publicação"
 
 #: ../src/mainwnd.cpp:1108
 msgid "Custom info"
-msgstr ""
+msgstr "Informação personalizada"
 
 #: ../src/mainwnd.cpp:1112
 msgid "CoolReader for PocketBook"
-msgstr ""
+msgstr "CoolReader para PocketBook"
 
 #: ../src/mainwnd.cpp:1113
 msgid "Build date"
-msgstr ""
+msgstr "Data de construção"
 
 #: ../src/mainwnd.cpp:1114
 msgid "Build type"
-msgstr ""
+msgstr "Tipo de compilação do software"
 
 #: ../src/mainwnd.cpp:1115
 msgid "About program"
-msgstr ""
+msgstr "Sobre o programa"
 
 #: ../src/mainwnd.cpp:1118
 msgid "Hardware type"
-msgstr ""
+msgstr "Tipo de hardware"
 
 #: ../src/mainwnd.cpp:1119
 msgid "Firmware version"
-msgstr ""
+msgstr "Versão do firmware"
 
 #: ../src/mainwnd.cpp:1120
 msgid "Keyboard type"
-msgstr ""
+msgstr "Tipo de teclado"
 
 #: ../src/mainwnd.cpp:1121
 msgid "Screen type"
-msgstr ""
+msgstr "Tipo de ecrã"
 
 #: ../src/mainwnd.cpp:1122
 msgid "Config file"
-msgstr ""
+msgstr "Ficheiro de configuração"
 
 #: ../src/mainwnd.cpp:1123
 msgid "Keymap file"
-msgstr ""
+msgstr "Ficheiro de mapa de teclas"
 
 #: ../src/mainwnd.cpp:1124
 msgid "Skin file"
-msgstr ""
+msgstr "Ficheiro de tema da interface"
 
 #: ../src/mainwnd.cpp:1125
 msgid "Debug information"
-msgstr ""
+msgstr "Informações de depuração"
 
 #: ../src/mainwnd.cpp:1276
 msgid "Loading: please wait..."
-msgstr ""
+msgstr "Carregando: por favor espere..."
 
 #: ../src/recentdlg.cpp:97
 msgid "Open book"
-msgstr ""
+msgstr "Abra o livro"
 
 #: ../src/recentdlg.cpp:98
 msgid "Delete record"
-msgstr ""
+msgstr "Eliminar registo"
 
 #: ../src/recentdlg.cpp:133
 msgid ""
 "$1 - open book\n"
 "$2, $3 - close"
 msgstr ""
+"$1 - livro aberto\n"
+"$2, $3 - fechar"
 
 #: ../src/tocdlg.cpp:150
 msgid "Current page: $1 of $2\n"
-msgstr ""
+msgstr "Página atual: $1 de $2\n"
 
 #: ../src/tocdlg.cpp:153
 msgid "Enter page number:"
-msgstr ""
+msgstr "Digite o número da página:"
 
 #: ../src/bmkdlg.cpp:19
 msgid "Empty slot"
-msgstr ""
+msgstr "Espaço vazio"
 
 #: ../src/bmkdlg.cpp:45
 msgid "Page $1 ($2%)"
-msgstr ""
+msgstr "Página $1 ($2%)"
 
 #: ../src/bmkdlg.cpp:68 ../src/bmkdlg.cpp:161
 msgid "Go to bookmark"
-msgstr ""
+msgstr "Ir para o marcador"
 
 #: ../src/bmkdlg.cpp:72
 msgid ""
 "Short press $1 - go to bookmark,\n"
 "$2 - switch to SET mode"
 msgstr ""
+"Pressione brevemente $1 - ir para o marcador,\n"
+"$2 - alternar para o modo SET"
 
 #: ../src/bmkdlg.cpp:73
 msgid ""
 "Short press $1 - go to bookmark,\n"
 "long press - set bookmark"
 msgstr ""
+"Pressione brevemente $1 - ir para o marcador,\n"
+"pressão longa - definir marcador"
 
 #: ../src/bmkdlg.cpp:76 ../src/bmkdlg.cpp:160 ../src/viewdlg.cpp:590
 msgid "Set bookmark"
-msgstr ""
+msgstr "Adicionar marcador"
 
 #: ../src/bmkdlg.cpp:80
 msgid ""
 "$1 - set bookmark,\n"
 "$2 - switch to GO mode"
 msgstr ""
+"$1 - definir marcador,\n"
+"$2 - alternar para o modo GO"
 
 #: ../src/bmkdlg.cpp:81
 msgid ""
 "Short press $1 - set bookmark,\n"
 "long press - go to bookmark"
 msgstr ""
+"Pressão curta $1 - set bookmark,\n"
+"pressão longa - ir para o marcador"
 
 #: ../src/bmkdlg.cpp:162 ../src/viewdlg.cpp:591
 msgid "Delete bookmark"
-msgstr ""
+msgstr "Eliminar marcador"
 
 #: ../src/bmkdlg.cpp:316
 msgid "Go to citation"
-msgstr ""
+msgstr "Ir para citação"
 
 #: ../src/bmkdlg.cpp:317
 msgid "Delete citation"
-msgstr ""
+msgstr "Eliminar citação"
 
 #: ../src/bmkdlg.cpp:332
 msgid "Citations"
-msgstr ""
+msgstr "Citações"
 
 #: ../src/bmkdlg.cpp:448 ../src/viewdlg.cpp:574
 msgid "Cite selection dialog"
-msgstr ""
+msgstr "Selecionar texto para citar"
 
 #: ../src/dictdlg.cpp:80
 msgid "From dictionary "
-msgstr ""
+msgstr "Do dicionário "
 
 #: ../src/dictdlg.cpp:89
 msgid "[cannot read article]"
-msgstr ""
+msgstr "[não é possível ler o artigo]"
 
 #: ../src/settings.cpp:204
 msgid "choose command"
-msgstr ""
+msgstr "escolher um comando"
 
 #: ../src/settings.cpp:222
 msgid "Controls"
-msgstr ""
+msgstr "Controlos"
 
 #: ../src/settings.cpp:388
 msgid "(No action)"
-msgstr ""
+msgstr "(Não faça nada)"
 
 #: ../src/settings.cpp:541
 msgid "[Command is not assigned]"
-msgstr ""
+msgstr "[Comando não atribuído]"
 
 #: ../src/settings.cpp:562
 msgid "0` (Portrait)"
-msgstr ""
+msgstr "0` (retrato)"
 
 #: ../src/settings.cpp:563
 msgid "90 `"
-msgstr ""
+msgstr "90 `"
 
 #: ../src/settings.cpp:564
 msgid "180 `"
-msgstr ""
+msgstr "180 `"
 
 #: ../src/settings.cpp:565
 msgid "270 `"
-msgstr ""
+msgstr "270 `"
 
 #: ../src/settings.cpp:576
 msgid "Page orientation"
-msgstr ""
+msgstr "Orientação do ecrã"
 
 #: ../src/settings.cpp:597
 msgid "Default font size"
@@ -453,662 +465,662 @@ msgstr ""
 
 #: ../src/settings.cpp:652
 msgid "The quick brown fox jumps over lazy dog"
-msgstr ""
+msgstr "A raposa marrom rápida pula sobre o cão preguiçoso"
 
 #: ../src/settings.cpp:832
 msgid "Justify"
-msgstr ""
+msgstr "Justificar"
 
 #: ../src/settings.cpp:833
 msgctxt "CSS"
 msgid "Left"
-msgstr ""
+msgstr "Esquerda"
 
 #: ../src/settings.cpp:834
 msgid "Center"
-msgstr ""
+msgstr "Centrado"
 
 #: ../src/settings.cpp:835
 msgctxt "CSS"
 msgid "Right"
-msgstr ""
+msgstr "Direita"
 
 #: ../src/settings.cpp:841
 msgid "No indent"
-msgstr ""
+msgstr "Sem recuo"
 
 #: ../src/settings.cpp:842
 msgid "Small indent"
-msgstr ""
+msgstr "Avanço pequeno"
 
 #: ../src/settings.cpp:843
 msgid "Big indent"
-msgstr ""
+msgstr "Avanço grande"
 
 #: ../src/settings.cpp:844
 msgid "Small outdent"
-msgstr ""
+msgstr "Avanço pendente pequeno"
 
 #: ../src/settings.cpp:845
 msgid "Big outdent"
-msgstr ""
+msgstr "Avanço pendente grande"
 
 #: ../src/settings.cpp:851
 msgid "[Default sans-serif font]"
-msgstr ""
+msgstr "[Tipo de letra sem serifa predefinido]"
 
 #: ../src/settings.cpp:852
 msgid "[Default serif font]"
-msgstr ""
+msgstr "[Tipo de letra com serifa predefinido]"
 
 #: ../src/settings.cpp:853
 msgid "[Default monospace font]"
-msgstr ""
+msgstr "[Tipo de letra monoespaçado predefinido]"
 
 #: ../src/settings.cpp:859
 msgid "Bigger (105%)"
-msgstr ""
+msgstr "Maior (105%)"
 
 #: ../src/settings.cpp:860
 msgid "Bigger (110%)"
-msgstr ""
+msgstr "Maior (110%)"
 
 #: ../src/settings.cpp:861
 msgid "Bigger (115%)"
-msgstr ""
+msgstr "Maior (115%)"
 
 #: ../src/settings.cpp:862
 msgid "Bigger (120%)"
-msgstr ""
+msgstr "Maior (120%)"
 
 #: ../src/settings.cpp:863
 msgid "Bigger (150%)"
-msgstr ""
+msgstr "Maior (150%)"
 
 #: ../src/settings.cpp:864
 msgid "Smaller (95%)"
-msgstr ""
+msgstr "Menor (95%)"
 
 #: ../src/settings.cpp:865
 msgid "Smaller (90%)"
-msgstr ""
+msgstr "Menor (90%)"
 
 #: ../src/settings.cpp:866
 msgid "Smaller (85%)"
-msgstr ""
+msgstr "Mais pequeno (85%)"
 
 #: ../src/settings.cpp:867
 msgid "Smaller (80%)"
-msgstr ""
+msgstr "Menor (80%)"
 
 #: ../src/settings.cpp:868
 msgid "Smaller (70%)"
-msgstr ""
+msgstr "Menor (70%)"
 
 #: ../src/settings.cpp:869
 msgid "Smaller (60%)"
-msgstr ""
+msgstr "Menor (60%)"
 
 #: ../src/settings.cpp:875 ../src/settings.cpp:884 ../src/settings.cpp:1172
 #: ../src/settings.cpp:1178
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #: ../src/settings.cpp:876 ../src/settings.cpp:1179
 msgid "Bold"
-msgstr ""
+msgstr "Negrito"
 
 #: ../src/settings.cpp:877
 msgid "Bolder"
-msgstr ""
+msgstr "Mais grosso"
 
 #: ../src/settings.cpp:878
 msgid "Lighter"
-msgstr ""
+msgstr "Isqueiro"
 
 #: ../src/settings.cpp:885
 msgid "Italic"
-msgstr ""
+msgstr "Itálico"
 
 #: ../src/settings.cpp:920 ../src/settings.cpp:1099
 msgid "None"
-msgstr ""
+msgstr "Nenhum"
 
 #: ../src/settings.cpp:921 ../src/settings.cpp:1101
 msgid "Underline"
-msgstr ""
+msgstr "Sublinhar"
 
 #: ../src/settings.cpp:922
 msgid "Line through"
-msgstr ""
+msgstr "Rasurado"
 
 #: ../src/settings.cpp:923
 msgid "Overline"
-msgstr ""
+msgstr "Sobrelinha"
 
 #: ../src/settings.cpp:929
 msgid "Baseline"
-msgstr ""
+msgstr "Linha de base"
 
 #: ../src/settings.cpp:930
 msgid "Subscript"
-msgstr ""
+msgstr "Texto de subíndice"
 
 #: ../src/settings.cpp:931
 msgid "Superscript"
-msgstr ""
+msgstr "Texto sobrescrito"
 
 #: ../src/settings.cpp:937 ../src/settings.cpp:945
 msgid "Black"
-msgstr ""
+msgstr "Preto"
 
 #: ../src/settings.cpp:938 ../src/settings.cpp:946
 msgid "Gray"
-msgstr ""
+msgstr "Cinza"
 
 #: ../src/settings.cpp:939 ../src/settings.cpp:947
 msgid "White"
-msgstr ""
+msgstr "Branco"
 
 #: ../src/settings.cpp:954 ../src/settings.cpp:965
 msgid "0.2 of line height"
-msgstr ""
+msgstr "0,2 da altura da linha"
 
 #: ../src/settings.cpp:955 ../src/settings.cpp:966
 msgid "0.3 of line height"
-msgstr ""
+msgstr "0,3 da altura da linha"
 
 #: ../src/settings.cpp:956 ../src/settings.cpp:967 ../src/settings.cpp:976
 #: ../src/settings.cpp:992
 msgid "0.5 of line height"
-msgstr ""
+msgstr "0,5 da altura da linha"
 
 #: ../src/settings.cpp:957 ../src/settings.cpp:968 ../src/settings.cpp:977
 #: ../src/settings.cpp:993
 msgid "1 line height"
-msgstr ""
+msgstr "1 altura da linha"
 
 #: ../src/settings.cpp:958 ../src/settings.cpp:969 ../src/settings.cpp:979
 #: ../src/settings.cpp:995
 msgid "2 of line height"
-msgstr ""
+msgstr "2 da altura da linha"
 
 #: ../src/settings.cpp:978 ../src/settings.cpp:994
 msgid "1.5 of line height"
-msgstr ""
+msgstr "1,5 da altura da linha"
 
 #: ../src/settings.cpp:980 ../src/settings.cpp:996
 msgid "4 of line height"
-msgstr ""
+msgstr "4 da altura da linha"
 
 #: ../src/settings.cpp:981 ../src/settings.cpp:997
 msgid "5% of line width"
-msgstr ""
+msgstr "5% da largura da linha"
 
 #: ../src/settings.cpp:982 ../src/settings.cpp:998
 msgid "10% of line width"
-msgstr ""
+msgstr "10% da largura da linha"
 
 #: ../src/settings.cpp:983 ../src/settings.cpp:999
 msgid "15% of line width"
-msgstr ""
+msgstr "15% da largura da linha"
 
 #: ../src/settings.cpp:984 ../src/settings.cpp:1000
 msgid "20% of line width"
-msgstr ""
+msgstr "20% da largura da linha"
 
 #: ../src/settings.cpp:985 ../src/settings.cpp:1001
 msgid "30% of line width"
-msgstr ""
+msgstr "30% da largura da linha"
 
 #: ../src/settings.cpp:1004
 msgid "Text alignment"
-msgstr ""
+msgstr "Alinhamento do texto"
 
 #: ../src/settings.cpp:1006
 msgid "First line indent"
-msgstr ""
+msgstr "Avanço da primeira linha"
 
 #: ../src/settings.cpp:1009 ../src/settings.cpp:1663
 msgid "Font face"
-msgstr ""
+msgstr "Tipo de letra"
 
 #: ../src/settings.cpp:1023
 msgid "Font size"
-msgstr ""
+msgstr "Tamanho da letra"
 
 #: ../src/settings.cpp:1025 ../src/settings.cpp:1557 ../src/settings.cpp:1672
 msgid "Font weight"
-msgstr ""
+msgstr "Espessura da letra"
 
 #: ../src/settings.cpp:1027
 msgid "Font style"
-msgstr ""
+msgstr "Estilo da fonte"
 
 #: ../src/settings.cpp:1029 ../src/settings.cpp:1586
 msgid "Interline space"
-msgstr ""
+msgstr "Espaço entre linhas"
 
 #: ../src/settings.cpp:1031
 msgid "Letter spacing"
-msgstr ""
+msgstr "Espaçamento entre letras"
 
 #: ../src/settings.cpp:1033
 msgid "Text decoration"
-msgstr ""
+msgstr "Decoração de texto"
 
 #: ../src/settings.cpp:1035
 msgid "Text vertical alignment"
-msgstr ""
+msgstr "Alinhamento vertical do texto"
 
 #: ../src/settings.cpp:1037
 msgid "Text color"
-msgstr ""
+msgstr "Cor do texto"
 
 #: ../src/settings.cpp:1039
 msgid "Background color"
-msgstr ""
+msgstr "Cor de fundo"
 
 #: ../src/settings.cpp:1041
 msgid "Margin before"
-msgstr ""
+msgstr "Margem antes"
 
 #: ../src/settings.cpp:1043
 msgid "Margin after"
-msgstr ""
+msgstr "Margem após"
 
 #: ../src/settings.cpp:1045
 msgid "Margin left"
-msgstr ""
+msgstr "Margem esquerda"
 
 #: ../src/settings.cpp:1047
 msgid "Margin right"
-msgstr ""
+msgstr "Margem direita"
 
 #: ../src/settings.cpp:1080
 msgid "On for all fonts"
-msgstr ""
+msgstr "Ativado para todas as fontes"
 
 #: ../src/settings.cpp:1081
 msgid "On for big fonts only"
-msgstr ""
+msgstr "Ativado apenas para fontes grandes"
 
 #: ../src/settings.cpp:1082 ../src/settings.cpp:1088 ../src/settings.cpp:1192
 #: ../src/settings.cpp:1325 ../src/settings.cpp:1351
 msgid "Off"
-msgstr ""
+msgstr "Desligado"
 
 #: ../src/settings.cpp:1087
 msgid "On"
-msgstr ""
+msgstr "Ligado"
 
 #: ../src/settings.cpp:1093
 msgid "AM/PM"
-msgstr ""
+msgstr "AM/PM"
 
 #: ../src/settings.cpp:1094
 msgid "24h"
-msgstr ""
+msgstr "24 h"
 
 #: ../src/settings.cpp:1100
 msgid "Solid"
-msgstr ""
+msgstr "Sólido"
 
 #: ../src/settings.cpp:1173
 msgid "Inverse"
-msgstr ""
+msgstr "Inverso"
 
 #: ../src/settings.cpp:1184
 msgid "One"
-msgstr ""
+msgstr "Um"
 
 #: ../src/settings.cpp:1185
 msgid "Two"
-msgstr ""
+msgstr "Dois"
 
 #: ../src/settings.cpp:1190
 msgid "Top"
-msgstr ""
+msgstr "Em cima"
 
 #: ../src/settings.cpp:1197
 msgid "70%"
-msgstr ""
+msgstr "70%"
 
 #: ../src/settings.cpp:1198
 msgid "75%"
-msgstr ""
+msgstr "75%"
 
 #: ../src/settings.cpp:1199
 msgid "80%"
-msgstr ""
+msgstr "80%"
 
 #: ../src/settings.cpp:1200
 msgid "85%"
-msgstr ""
+msgstr "85%"
 
 #: ../src/settings.cpp:1201
 msgid "90%"
-msgstr ""
+msgstr "90%"
 
 #: ../src/settings.cpp:1202
 msgid "95%"
-msgstr ""
+msgstr "95%"
 
 #: ../src/settings.cpp:1203
 msgid "100%"
-msgstr ""
+msgstr "100%"
 
 #: ../src/settings.cpp:1204
 msgid "105%"
-msgstr ""
+msgstr "105%"
 
 #: ../src/settings.cpp:1205
 msgid "110%"
-msgstr ""
+msgstr "110%"
 
 #: ../src/settings.cpp:1206
 msgid "115%"
-msgstr ""
+msgstr "115%"
 
 #: ../src/settings.cpp:1207
 msgid "120%"
-msgstr ""
+msgstr "120%"
 
 #: ../src/settings.cpp:1208
 msgid "125%"
-msgstr ""
+msgstr "125%"
 
 #: ../src/settings.cpp:1209
 msgid "130%"
-msgstr ""
+msgstr "130%"
 
 #: ../src/settings.cpp:1210
 msgid "135%"
-msgstr ""
+msgstr "135%"
 
 #: ../src/settings.cpp:1211
 msgid "140%"
-msgstr ""
+msgstr "140%"
 
 #: ../src/settings.cpp:1212
 msgid "145%"
-msgstr ""
+msgstr "145%"
 
 #: ../src/settings.cpp:1213
 msgid "150%"
-msgstr ""
+msgstr "150%"
 
 #: ../src/settings.cpp:1214
 msgid "160%"
-msgstr ""
+msgstr "160%"
 
 #: ../src/settings.cpp:1215
 msgid "180%"
-msgstr ""
+msgstr "180%"
 
 #: ../src/settings.cpp:1216
 msgid "200%"
-msgstr ""
+msgstr "200%"
 
 #: ../src/settings.cpp:1297
 msgid "Always use fast updates"
-msgstr ""
+msgstr "Use sempre atualizações rápidas"
 
 #: ../src/settings.cpp:1298
 msgid "Don't use fast updates"
-msgstr ""
+msgstr "Não use atualizações rápidas"
 
 #: ../src/settings.cpp:1299
 msgid "Full updates every 2 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 2 páginas"
 
 #: ../src/settings.cpp:1300
 msgid "Full updates every 3 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 3 páginas"
 
 #: ../src/settings.cpp:1301
 msgid "Full updates every 4 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 4 páginas"
 
 #: ../src/settings.cpp:1302
 msgid "Full updates every 5 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 5 páginas"
 
 #: ../src/settings.cpp:1303
 msgid "Full updates every 6 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 6 páginas"
 
 #: ../src/settings.cpp:1304
 msgid "Full updates every 7 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 7 páginas"
 
 #: ../src/settings.cpp:1305
 msgid "Full updates every 8 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 8 páginas"
 
 #: ../src/settings.cpp:1306
 msgid "Full updates every 9 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 9 páginas"
 
 #: ../src/settings.cpp:1307
 msgid "Full updates every 10 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 10 páginas"
 
 #: ../src/settings.cpp:1308
 msgid "Full updates every 14 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 14 páginas"
 
 #: ../src/settings.cpp:1309
 msgid "Full updates every 20 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 20 páginas"
 
 #: ../src/settings.cpp:1310
 msgid "Full updates every 25 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 25 páginas"
 
 #: ../src/settings.cpp:1311
 msgid "Full updates every 30 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 30 páginas"
 
 #: ../src/settings.cpp:1312
 msgid "Full updates every 35 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 35 páginas"
 
 #: ../src/settings.cpp:1313
 msgid "Full updates every 40 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 40 páginas"
 
 #: ../src/settings.cpp:1314
 msgid "Full updates every 45 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 45 páginas"
 
 #: ../src/settings.cpp:1315
 msgid "Full updates every 50 pages"
-msgstr ""
+msgstr "Atualização completa do ecrã a cada 50 páginas"
 
 #: ../src/settings.cpp:1320
 msgid "Turbo mode disabled"
-msgstr ""
+msgstr "Modo Turbo desativado"
 
 #: ../src/settings.cpp:1321
 msgid "Turbo mode enabled"
-msgstr ""
+msgstr "Modo Turbo ativado"
 
 #: ../src/settings.cpp:1326
 msgid "1 minute"
-msgstr ""
+msgstr "1 minuto"
 
 #: ../src/settings.cpp:1327
 msgid "2 minutes"
-msgstr ""
+msgstr "2 minutos"
 
 #: ../src/settings.cpp:1328
 msgid "3 minutes"
-msgstr ""
+msgstr "3 minutos"
 
 #: ../src/settings.cpp:1329
 msgid "4 minutes"
-msgstr ""
+msgstr "4 minutos"
 
 #: ../src/settings.cpp:1330
 msgid "5 minutes"
-msgstr ""
+msgstr "5 minutos"
 
 #: ../src/settings.cpp:1331
 msgid "6 minutes"
-msgstr ""
+msgstr "6 minutos"
 
 #: ../src/settings.cpp:1332
 msgid "7 minutes"
-msgstr ""
+msgstr "7 minutos"
 
 #: ../src/settings.cpp:1333
 msgid "8 minutes"
-msgstr ""
+msgstr "8 minutos"
 
 #: ../src/settings.cpp:1334
 msgid "9 minutes"
-msgstr ""
+msgstr "9 minutos"
 
 #: ../src/settings.cpp:1335
 msgid "10 minutes"
-msgstr ""
+msgstr "10 minutos"
 
 #: ../src/settings.cpp:1336
 msgid "15 minutes"
-msgstr ""
+msgstr "15 minutos"
 
 #: ../src/settings.cpp:1337
 msgid "20 minutes"
-msgstr ""
+msgstr "20 minutos"
 
 #: ../src/settings.cpp:1338
 msgid "25 minutes"
-msgstr ""
+msgstr "25 minutos"
 
 #: ../src/settings.cpp:1339
 msgid "30 minutes"
-msgstr ""
+msgstr "30 minutos"
 
 #: ../src/settings.cpp:1340
 msgid "35 minutes"
-msgstr ""
+msgstr "35 minutos"
 
 #: ../src/settings.cpp:1341
 msgid "40 minutes"
-msgstr ""
+msgstr "40 minutos"
 
 #: ../src/settings.cpp:1342
 msgid "45 minutes"
-msgstr ""
+msgstr "Duração: 45 minutos"
 
 #: ../src/settings.cpp:1343
 msgid "50 minutes"
-msgstr ""
+msgstr "50 minutos"
 
 #: ../src/settings.cpp:1344
 msgid "55 minutes"
-msgstr ""
+msgstr "55 minutos"
 
 #: ../src/settings.cpp:1345
 msgid "1 hour"
-msgstr ""
+msgstr "1 hora"
 
 #: ../src/settings.cpp:1346
 msgid "2 hours"
-msgstr ""
+msgstr "2 horas"
 
 #: ../src/settings.cpp:1352
 msgid "Fixed"
-msgstr ""
+msgstr "Fixo"
 
 #: ../src/settings.cpp:1353
 msgid "Dynamic"
-msgstr ""
+msgstr "Dinâmico"
 
 #: ../src/settings.cpp:1361
 msgid "180+slow next page"
-msgstr ""
+msgstr "180° + página seguinte (lento)"
 
 #: ../src/settings.cpp:1362
 msgid "180+slow prev/next page"
-msgstr ""
+msgstr "180° + página anterior/seguinte (lento)"
 
 #: ../src/settings.cpp:1363
 msgid "180+FAST next page"
-msgstr ""
+msgstr "180° + página seguinte (rápido)"
 
 #: ../src/settings.cpp:1364
 msgid "180+FAST prev/next page"
-msgstr ""
+msgstr "180° + página anterior/seguinte (rápido)"
 
 #: ../src/settings.cpp:1365
 msgid "180+FAST next/prev page"
-msgstr ""
+msgstr "180° + página seguinte/anterior (rápido)"
 
 #: ../src/settings.cpp:1383 ../src/settings.cpp:1400
 msgid "Auto"
-msgstr ""
+msgstr "Auto"
 
 #: ../src/settings.cpp:1384
 msgid "2 BPP"
-msgstr ""
+msgstr "2 BPP"
 
 #: ../src/settings.cpp:1385
 msgid "3 BPP"
-msgstr ""
+msgstr "3 BPP"
 
 #: ../src/settings.cpp:1386
 msgid "4 BPP"
-msgstr ""
+msgstr "4 BPP"
 
 #: ../src/settings.cpp:1387
 msgid "8 BPP"
-msgstr ""
+msgstr "8 BPP"
 
 #: ../src/settings.cpp:1393
 msgid "Disabled (1:1)"
-msgstr ""
+msgstr "Deficientes (1: 1)"
 
 #: ../src/settings.cpp:1394
 msgid "Integer scale"
-msgstr ""
+msgstr "Escala inteira"
 
 #: ../src/settings.cpp:1395
 msgid "Arbitrary scale"
-msgstr ""
+msgstr "Escala arbitrária"
 
 #: ../src/settings.cpp:1401
 msgid "*1"
-msgstr ""
+msgstr "*1"
 
 #: ../src/settings.cpp:1402
 msgid "*2"
-msgstr ""
+msgstr "*2"
 
 #: ../src/settings.cpp:1403
 msgid "*3"
-msgstr ""
+msgstr "*3"
 
 #: ../src/settings.cpp:1487
 msgid "No hinting"
-msgstr ""
+msgstr "Nenhuma insinuação"
 
 #: ../src/settings.cpp:1488
 msgid "Use bytecode"
-msgstr ""
+msgstr "Use o bytecode"
 
 #: ../src/settings.cpp:1489
 msgid "Autohinting"
-msgstr ""
+msgstr "Ajuste automático de contornos"
 
 #: ../src/settings.cpp:1490
 msgid "Light"
-msgstr ""
+msgstr "Luz"
 
 #: ../src/settings.cpp:1495
 msgid "Default paragraph formatting"
-msgstr ""
+msgstr "Formatação de parágrafo padrão"
 
 #: ../src/settings.cpp:1496
 msgctxt "CSS"
@@ -1117,43 +1129,43 @@ msgstr "Título"
 
 #: ../src/settings.cpp:1497
 msgid "Subtitle"
-msgstr ""
+msgstr "Legenda"
 
 #: ../src/settings.cpp:1498
 msgid "Preformatted text / code"
-msgstr ""
+msgstr "Texto/código pré-formatado"
 
 #: ../src/settings.cpp:1499
 msgid "Link"
-msgstr ""
+msgstr "Ligação"
 
 #: ../src/settings.cpp:1501
 msgid "Epigraph"
-msgstr ""
+msgstr "Epígrafe"
 
 #: ../src/settings.cpp:1502
 msgid "Poem"
-msgstr ""
+msgstr "Poema"
 
 #: ../src/settings.cpp:1503
 msgid "Text / Cite / Epigraph author"
-msgstr ""
+msgstr "Autor do texto, citação ou epígrafe"
 
 #: ../src/settings.cpp:1504
 msgid "Footnote"
-msgstr ""
+msgstr "Nota de rodapé"
 
 #: ../src/settings.cpp:1505
 msgid "Footnote link"
-msgstr ""
+msgstr "Ligação para a nota de rodapé"
 
 #: ../src/settings.cpp:1506
 msgid "Footnote title"
-msgstr ""
+msgstr "Título da nota de rodapé"
 
 #: ../src/settings.cpp:1507
 msgid "Annotation"
-msgstr ""
+msgstr "Anotação do livro"
 
 #: ../src/settings.cpp:1547
 msgid "Default font face"
@@ -1161,19 +1173,19 @@ msgstr ""
 
 #: ../src/settings.cpp:1552
 msgid "Font settings"
-msgstr ""
+msgstr "Definições de fonte"
 
 #: ../src/settings.cpp:1559
 msgid "Font antialiasing"
-msgstr ""
+msgstr "Suavização do tipo de letra"
 
 #: ../src/settings.cpp:1562
 msgid "Font hinting"
-msgstr ""
+msgstr "Ajuste de contornos do tipo de letra"
 
 #: ../src/settings.cpp:1564
 msgid "Font kerning"
-msgstr ""
+msgstr "Kerning do tipo de letra"
 
 #: ../src/settings.cpp:1566
 msgid "Font embolding"
@@ -1181,71 +1193,71 @@ msgstr ""
 
 #: ../src/settings.cpp:1568
 msgid "Tracking"
-msgstr ""
+msgstr "Espaçamento entre letras"
 
 #: ../src/settings.cpp:1570
 msgid "Font Gamma"
-msgstr ""
+msgstr "Gama do tipo de letra"
 
 #: ../src/settings.cpp:1572
 msgid "Document embedded fonts"
-msgstr ""
+msgstr "Tipos de letra incorporados no documento"
 
 #: ../src/settings.cpp:1575
 msgid "Fallback font face"
-msgstr ""
+msgstr "Tipo de letra alternativo"
 
 #: ../src/settings.cpp:1581
 msgid "Formatting settings"
-msgstr ""
+msgstr "Definições de formatação"
 
 #: ../src/settings.cpp:1593
 msgid "[No Hyphenation]"
-msgstr ""
+msgstr "[Sem hifenização]"
 
 #: ../src/settings.cpp:1594
 msgid "[Algorythmic Hyphenation]"
-msgstr ""
+msgstr "[Hifenização algorítmica]"
 
 #: ../src/settings.cpp:1596
 msgid "Hyphenation"
-msgstr ""
+msgstr "Hifenização"
 
 #: ../src/settings.cpp:1610
 msgid "Preformatted text"
-msgstr ""
+msgstr "Texto pré-formatado"
 
 #: ../src/settings.cpp:1613
 msgid "Space condensing percent"
-msgstr ""
+msgstr "Redução máxima dos espaços (%)"
 
 #: ../src/settings.cpp:1616
 msgid "Space expanding percent"
-msgstr ""
+msgstr "Expansão máxima dos espaços (%)"
 
 #: ../src/settings.cpp:1619
 msgid "Floating punctuation"
-msgstr ""
+msgstr "Pontuação flutuante"
 
 #: ../src/settings.cpp:1625
 msgid "Image scaling"
-msgstr ""
+msgstr "Redimensionamento de imagens"
 
 #: ../src/settings.cpp:1630
 msgid "Block image scaling mode"
-msgstr ""
+msgstr "Modo de escala das imagens de bloco"
 
 #: ../src/settings.cpp:1633
 msgid "Block image max zoom"
-msgstr ""
+msgstr "Ampliação máxima das imagens de bloco"
 
 #: ../src/settings.cpp:1636
 msgid "Inline image scaling mode"
-msgstr ""
+msgstr "Modo de escala das imagens em linha"
 
 #: ../src/settings.cpp:1639
 msgid "Inline image max zoom"
-msgstr ""
+msgstr "Ampliação máxima das imagens em linha"
 
 #: ../src/settings.cpp:1648
 msgid "Page settings"
@@ -1253,75 +1265,75 @@ msgstr ""
 
 #: ../src/settings.cpp:1653
 msgid "Status line"
-msgstr ""
+msgstr "Barra de estado"
 
 #: ../src/settings.cpp:1658
 msgid "Status line settings"
-msgstr ""
+msgstr "Definições da barra de estado"
 
 #: ../src/settings.cpp:1675
 msgid "Time format"
-msgstr ""
+msgstr "Formato da hora"
 
 #: ../src/settings.cpp:1677
 msgid "Show time"
-msgstr ""
+msgstr "Mostrar a hora"
 
 #: ../src/settings.cpp:1679
 msgid "Show title"
-msgstr ""
+msgstr "Mostrar o título"
 
 #: ../src/settings.cpp:1681
 msgid "Show battery"
-msgstr ""
+msgstr "Mostrar bateria"
 
 #: ../src/settings.cpp:1683
 msgid "Show battery percent"
-msgstr ""
+msgstr "Mostrar a percentagem da bateria"
 
 #: ../src/settings.cpp:1686
 msgid "Show position percent"
-msgstr ""
+msgstr "Mostrar o progresso da leitura em percentagem"
 
 #: ../src/settings.cpp:1688
 msgid "Show page count"
-msgstr ""
+msgstr "Mostrar o total de páginas"
 
 #: ../src/settings.cpp:1690
 msgid "Show page count till chapter end"
-msgstr ""
+msgstr "Mostrar as páginas restantes no capítulo"
 
 #: ../src/settings.cpp:1693
 msgid "Show page number"
-msgstr ""
+msgstr "Mostrar o número da página"
 
 #: ../src/settings.cpp:1695
 msgid "Show chapter marks"
-msgstr ""
+msgstr "Mostrar marcas de capítulos"
 
 #: ../src/settings.cpp:1704
 msgid "Page margins"
-msgstr ""
+msgstr "Margens de página"
 
 #: ../src/settings.cpp:1709
 msgid "Top margin"
-msgstr ""
+msgstr "Margem superior"
 
 #: ../src/settings.cpp:1711
 msgid "Bottom margin"
-msgstr ""
+msgstr "Margem inferior"
 
 #: ../src/settings.cpp:1713
 msgid "Left margin"
-msgstr ""
+msgstr "Margem esquerda"
 
 #: ../src/settings.cpp:1715
 msgid "Right margin"
-msgstr ""
+msgstr "Margem direita"
 
 #: ../src/settings.cpp:1720
 msgid "Footnotes at page bottom"
-msgstr ""
+msgstr "Notas de rodapé na parte inferior da página"
 
 #: ../src/settings.cpp:1726
 msgid "Display settings"
@@ -1329,47 +1341,48 @@ msgstr ""
 
 #: ../src/settings.cpp:1735
 msgid "Landscape pages"
-msgstr ""
+msgstr "Páginas de paisagem"
 
 #: ../src/settings.cpp:1737
 msgid "Inverse display"
-msgstr ""
+msgstr "Inverter as cores do ecrã"
 
 #: ../src/settings.cpp:1740
 msgid "Show bookmark icons"
-msgstr ""
+msgstr "Mostrar ícones de marcadores"
 
 #: ../src/settings.cpp:1743
 msgid "Highlight bookmarks"
-msgstr ""
+msgstr "Realçar os marcadores"
 
 #: ../src/settings.cpp:1747
 msgid "Display update mode"
-msgstr ""
+msgstr "Modo de atualização do ecrã"
 
 #: ../src/settings.cpp:1755
 msgid "Standby"
-msgstr ""
+msgstr "Modo de espera"
 
 #: ../src/settings.cpp:1762
 msgid "Turbo update mode"
-msgstr ""
+msgstr "Modo de atualização Turbo"
 
 #: ../src/settings.cpp:1767
 msgid "Gray buffer depth (needs restart)"
 msgstr ""
+"Profundidade de bits do buffer em escala de cinza (requer reinicialização)"
 
 #: ../src/settings.cpp:1772
 msgid "Custom system theme (needs restart)"
-msgstr ""
+msgstr "Tema de sistema personalizado (precisa reiniciar)"
 
 #: ../src/settings.cpp:1778
 msgid "Use new TOC menu"
-msgstr ""
+msgstr "Use o novo menu de índice"
 
 #: ../src/settings.cpp:1786
 msgid "Skin"
-msgstr ""
+msgstr "Tema da interface"
 
 #: ../src/settings.cpp:1802
 msgid "Control settings"
@@ -1377,536 +1390,1334 @@ msgstr ""
 
 #: ../src/settings.cpp:1809
 msgid "Rotate"
-msgstr ""
+msgstr "Girar"
 
 #: ../src/settings.cpp:1812
 msgid "Page turn angle"
-msgstr ""
+msgstr "Ângulo de giro da página"
 
 #: ../src/settings.cpp:1828
 msgid "Tap action"
-msgstr ""
+msgstr "Ação ao tocar"
 
 #: ../src/settings.cpp:1830
 msgid "Long tap action"
-msgstr ""
+msgstr "Ação de toque longo"
 
 #: ../src/settings.cpp:1834
 msgid "Height of the upper tap zone"
-msgstr ""
+msgstr "Altura da zona de toque superior"
 
 #: ../src/settings.cpp:1837
 msgid "Height of the middle tap zone"
-msgstr ""
+msgstr "Altura da zona de toque central"
 
 #: ../src/settings.cpp:1840
 msgid "Width of the left tap zone"
-msgstr ""
+msgstr "Largura da zona de toque esquerda"
 
 #: ../src/settings.cpp:1843
 msgid "Width of the middle tap zone"
-msgstr ""
+msgstr "Largura da zona de toque central"
 
 #: ../src/settings.cpp:1847
 msgid "Page Turn Swipes"
-msgstr ""
+msgstr "Deslizar para virar páginas"
 
 #: ../src/settings.cpp:1850
 msgid "Front Light Swipes"
-msgstr ""
+msgstr "Deslizar para ajustar a luz frontal"
 
 #: ../src/settings.cpp:1854
 msgid "Pinch zoom"
-msgstr ""
+msgstr "Aperte para ampliar"
 
 #: ../src/settings.cpp:1872
 msgid "Style settings"
-msgstr ""
+msgstr "Definições de estilo"
 
 #: ../src/settings.cpp:1877
 msgid "Document embedded styles"
-msgstr ""
+msgstr "Estilos incorporados no documento"
 
 #: ../src/settings.cpp:1896 ../src/viewdlg.cpp:601
 msgid "Clear cache"
-msgstr ""
+msgstr "Limpar o cache"
 
 #: ../src/settings.cpp:1904 ../src/viewdlg.cpp:599 ../src/ota_update.cpp:277
 msgid "OTA Update"
-msgstr ""
+msgstr "Atualização do OTA"
 
 #: ../src/settings.cpp:1911 ../src/viewdlg.cpp:600
 msgid "OTA Update Dev"
-msgstr ""
+msgstr "OTA Atualização do desenvolvedor"
 
 #: ../src/settings.cpp:1934
 msgid ""
 "Press $1 to change option\n"
 "$2 to apply, $3 to cancel"
 msgstr ""
+"Prima $1 para alterar a opção\n"
+"$2 para aplicar, $3 para cancelar"
 
 #: ../src/viewdlg.cpp:159
 msgid "No dictionaries found"
-msgstr ""
+msgstr "Nenhum dicionário encontrado"
 
 #: ../src/viewdlg.cpp:160
 msgid "Place dictionaries to directory 'dict' of SD card."
-msgstr ""
+msgstr "Coloque dicionários para o diretório 'dict' do cartão SD."
 
 #: ../src/viewdlg.cpp:161
 msgid "Dictionaries in standard unix .dict format are supported."
-msgstr ""
+msgstr "Dicionários no formato padrão unix .dict são suportados."
 
 #: ../src/viewdlg.cpp:162
 msgid ""
-"For each dictionary, pair of files should be provided: data file (with .dict "
-"or .dict.dz extension, and index file with .index extension"
+"For each dictionary, pair of files should be provided: data file (with .dict"
+" or .dict.dz extension, and index file with .index extension"
 msgstr ""
+"Para cada dicionário, um par de ficheiros deve ser fornecido: ficheiro de "
+"dados (com extensão .dict ou .dict.dz e ficheiro de índice com extensão "
+".index"
 
 #: ../src/viewdlg.cpp:176
 msgid "Table of contents"
-msgstr ""
+msgstr "Tabela de conteúdos"
 
 #: ../src/viewdlg.cpp:181
 msgid "Enter page number"
-msgstr ""
+msgstr "Digite o número da página"
 
 #: ../src/viewdlg.cpp:194
 msgid "Enter position percent"
-msgstr ""
+msgstr "Introduza a percentagem de leitura"
 
 #: ../src/viewdlg.cpp:355
 msgid "Find in dictionary"
-msgstr ""
+msgstr "Encontrar no dicionário"
 
 #: ../src/viewdlg.cpp:485
 msgid "M"
-msgstr ""
+msgstr "M"
 
 #: ../src/viewdlg.cpp:487
 msgid "Ok"
-msgstr ""
+msgstr "OK"
 
 #: ../src/viewdlg.cpp:489
 msgid "Up"
-msgstr ""
+msgstr "Cima"
 
 #: ../src/viewdlg.cpp:491
 msgid "Down"
-msgstr ""
+msgstr "Baixo"
 
 #: ../src/viewdlg.cpp:493
 msgid "C"
-msgstr ""
+msgstr "C"
 
 #: ../src/viewdlg.cpp:495
 msgctxt "Key"
 msgid "Left"
-msgstr ""
+msgstr "Esquerda"
 
 #: ../src/viewdlg.cpp:497
 msgctxt "Key"
 msgid "Right"
-msgstr ""
+msgstr "Direita"
 
 #: ../src/viewdlg.cpp:499
 msgid "Side Up"
-msgstr ""
+msgstr "Side UpTradução"
 
 #: ../src/viewdlg.cpp:501
 msgid "Side Down"
-msgstr ""
+msgstr "Side DownTradução"
 
 #: ../src/viewdlg.cpp:503
 msgid "Side Press"
-msgstr ""
+msgstr "Imprensa do lado"
 
 #: ../src/viewdlg.cpp:505
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: ../src/viewdlg.cpp:507
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 #: ../src/viewdlg.cpp:518
 msgid "Long"
-msgstr ""
+msgstr "Longo"
 
 #: ../src/viewdlg.cpp:525
 msgid "To first page"
-msgstr ""
+msgstr "Ir para a primeira página"
 
 #: ../src/viewdlg.cpp:527
 msgid "Back by page"
-msgstr ""
+msgstr "Voltar uma página"
 
 #: ../src/viewdlg.cpp:529
 msgid "Forward by page"
-msgstr ""
+msgstr "Avançar uma página"
 
 #: ../src/viewdlg.cpp:530
 msgid "Forward in move history"
-msgstr ""
+msgstr "Avançar no histórico de navegação"
 
 #: ../src/viewdlg.cpp:531
 msgid "Back in move history"
-msgstr ""
+msgstr "Voltar ao histórico de navegação"
 
 #: ../src/viewdlg.cpp:532
 msgid "Next link"
-msgstr ""
+msgstr "Próximo ligação"
 
 #: ../src/viewdlg.cpp:533
 msgid "Previous link"
-msgstr ""
+msgstr "Ligação anterior"
 
 #: ../src/viewdlg.cpp:534 ../src/viewdlg.cpp:561
 msgid "Go to link"
-msgstr ""
+msgstr "Ir para o ligação"
 
 #: ../src/viewdlg.cpp:535
 msgid "To last page"
-msgstr ""
+msgstr "Para a última página"
 
 #: ../src/viewdlg.cpp:536
 msgid "Go to position"
-msgstr ""
+msgstr "Ir para a posição de leitura"
 
 #: ../src/viewdlg.cpp:538
 msgid "Zoom in"
-msgstr ""
+msgstr "Zoom em cima"
 
 #: ../src/viewdlg.cpp:539
 msgid "Zoom out"
-msgstr ""
+msgstr "Reduzir o zoom"
 
 #: ../src/viewdlg.cpp:540
 msgid "Toggle bold text"
-msgstr ""
+msgstr "Ativar ou desativar texto em negrito"
 
 #: ../src/viewdlg.cpp:541
 msgid "Toggle text format"
-msgstr ""
+msgstr "Alternar o formato de texto"
 
 #: ../src/viewdlg.cpp:542
 msgid "Save bookmark by number"
-msgstr ""
+msgstr "Guardar marcador por número"
 
 #: ../src/viewdlg.cpp:543
 msgid "Go to bookmark by number"
-msgstr ""
+msgstr "Ir para um marcador pelo número"
 
 #: ../src/viewdlg.cpp:544
 msgid "Move by chapter"
-msgstr ""
+msgstr "Mover por capítulo"
 
 #: ../src/viewdlg.cpp:545
 msgid "First link"
-msgstr ""
+msgstr "Primeira hiperligação"
 
 #: ../src/viewdlg.cpp:546
 msgid "Rotate by"
-msgstr ""
+msgstr "Girar por"
 
 #: ../src/viewdlg.cpp:547
 msgid "Set rotate angle"
-msgstr ""
+msgstr "Definir ângulo de rotação"
 
 #: ../src/viewdlg.cpp:548
 msgid "Save history and bookmarks"
-msgstr ""
+msgstr "Guardar histórico e marcadores"
 
 #: ../src/viewdlg.cpp:549
 msgid "Save document to cache"
-msgstr ""
+msgstr "Guardar documento para cache"
 
 #: ../src/viewdlg.cpp:550
 msgid "Close dialog"
-msgstr ""
+msgstr "Fechar o diálogo"
 
 #: ../src/viewdlg.cpp:553
 msgid "Scroll forward"
-msgstr ""
+msgstr "Deslocar para baixo"
 
 #: ../src/viewdlg.cpp:554
 msgid "Scroll back"
-msgstr ""
+msgstr "Rolar para trás"
 
 #: ../src/viewdlg.cpp:555
 msgid "Close book"
-msgstr ""
+msgstr "Fechar o livro"
 
 #: ../src/viewdlg.cpp:556
 msgid "Main menu"
-msgstr ""
+msgstr "O menu principal"
 
 #: ../src/viewdlg.cpp:557
 msgid "Go to page dialog"
-msgstr ""
+msgstr "Ir para a caixa de diálogo da página"
 
 #: ../src/viewdlg.cpp:558
 msgid "Settings menu"
-msgstr ""
+msgstr "Menu de definições"
 
 #: ../src/viewdlg.cpp:559
 msgid "Font size settings"
-msgstr ""
+msgstr "Definições de tamanho da fonte"
 
 #: ../src/viewdlg.cpp:560
 msgid "Page orientation settings"
-msgstr ""
+msgstr "Definições de orientação da página"
 
 #: ../src/viewdlg.cpp:565
 msgid "Find in Dictionary (T5)"
-msgstr ""
+msgstr "Encontrar no Dicionário (T5)"
 
 #: ../src/viewdlg.cpp:567
 msgid "Bookmark list"
-msgstr ""
+msgstr "Lista de marcadores"
 
 #: ../src/viewdlg.cpp:568
 msgid "Citations list"
-msgstr ""
+msgstr "Lista de citações"
 
 #: ../src/viewdlg.cpp:569
 msgid "Go to bookmark..."
-msgstr ""
+msgstr "Ir para um marcador…"
 
 #: ../src/viewdlg.cpp:570
 msgid "Recent books list"
-msgstr ""
+msgstr "Lista de livros recentes"
 
 #: ../src/viewdlg.cpp:571
 msgid "Open recent book by number"
-msgstr ""
+msgstr "Abrir livro recente por número"
 
 #: ../src/viewdlg.cpp:572
 msgid "Switch to recent book"
-msgstr ""
+msgstr "Alternar para livro recente"
 
 #: ../src/viewdlg.cpp:575
 msgid "Search dialog"
-msgstr ""
+msgstr "Diálogo de pesquisa"
 
 #: ../src/viewdlg.cpp:576
 msgid "Find in Dictionary (virtual keyboard)"
-msgstr ""
+msgstr "Encontrar no dicionário (teclado virtual)"
 
 #: ../src/viewdlg.cpp:577
 msgid "Next keyboard layout"
-msgstr ""
+msgstr "Próximo layout de teclado"
 
 #: ../src/viewdlg.cpp:578
 msgid "Previous keyboard layout"
-msgstr ""
+msgstr "Layout de teclado anterior"
 
 #: ../src/viewdlg.cpp:579
 msgid "Show manual"
-msgstr ""
+msgstr "Mostrar o manual"
 
 #: ../src/viewdlg.cpp:580
 msgid "Show key mapping"
-msgstr ""
+msgstr "Mostrar mapa de teclas"
 
 #: ../src/viewdlg.cpp:581
 msgid "Go to percent..."
-msgstr ""
+msgstr "Ir para uma porcentagem do livro…"
 
 #: ../src/viewdlg.cpp:586
 msgid "Front light"
-msgstr ""
+msgstr "Luz da frente"
 
 #: ../src/viewdlg.cpp:587
 msgid "Invert display"
-msgstr ""
+msgstr "Inverter o display"
 
 #: ../src/viewdlg.cpp:588
 msgid "Full screen update"
-msgstr ""
+msgstr "Atualizar todo o ecrã"
 
 #: ../src/viewdlg.cpp:589
 msgid "Toggle status bar"
-msgstr ""
+msgstr "Mostrar ou ocultar a barra de status"
 
 #: ../src/viewdlg.cpp:592
 msgid "Enter standby mode"
-msgstr ""
+msgstr "Entrar no modo de espera"
 
 #: ../src/viewdlg.cpp:594
 msgid "Tasks list"
-msgstr ""
+msgstr "Lista de tarefas"
 
 #: ../src/viewdlg.cpp:596
 msgid "Toggle system panel"
-msgstr ""
+msgstr "Mostrar ou ocultar o painel do sistema"
 
 #: ../src/viewdlg.cpp:598
 msgid "Lock device"
-msgstr ""
+msgstr "Dispositivo de bloqueio"
 
 #: ../src/viewdlg.cpp:603
 msgid "Open system panel"
-msgstr ""
+msgstr "Abrir o painel do sistema"
 
 #: ../src/viewdlg.cpp:604
 msgid "Toggle front light"
-msgstr ""
+msgstr "Ligue ou desligue a luz frontal"
 
 #: ../src/viewdlg.cpp:607
 msgid "PocketBook Main menu"
-msgstr ""
+msgstr "PocketBook Menu principal"
 
 #: ../src/viewdlg.cpp:609
 msgid "Unknown command"
-msgstr ""
+msgstr "Comando desconhecido"
 
 #: ../src/viewdlg.cpp:616
 msgid "Previous Page"
-msgstr ""
+msgstr "Página anterior"
 
 #: ../src/viewdlg.cpp:618
 msgid "Next Page"
-msgstr ""
+msgstr "Página seguinte"
 
 #: ../src/viewdlg.cpp:620
 msgid "Back by 10 Pages"
-msgstr ""
+msgstr "Voltar por 10 Páginas"
 
 #: ../src/viewdlg.cpp:622
 msgid "Forward by 10 Pages"
-msgstr ""
+msgstr "Avançar 10 páginas"
 
 #: ../src/viewdlg.cpp:624
 msgid "Next Chapter"
-msgstr ""
+msgstr "Próximo capítulo"
 
 #: ../src/viewdlg.cpp:626
 msgid "Previous Chapter"
-msgstr ""
+msgstr "Capítulo anterior"
 
 #: ../src/viewdlg.cpp:628
 msgid "Add Bookmark"
-msgstr ""
+msgstr "Adicionar marcador"
 
 #: ../src/viewdlg.cpp:630
 msgid "Rotate Clockwise"
-msgstr ""
+msgstr "Girar no sentido horário"
 
 #: ../src/viewdlg.cpp:632
 msgid "Rotate Anti-Clockwise"
-msgstr ""
+msgstr "Girar no sentido anti-horário"
 
 #: ../src/viewdlg.cpp:634
 msgid "Portrait View"
-msgstr ""
+msgstr "Vista de retrato"
 
 #: ../src/viewdlg.cpp:636
 msgid "Landscape View"
-msgstr ""
+msgstr "Vista de paisagem"
 
 #: ../src/viewdlg.cpp:660
 msgid "Key"
-msgstr ""
+msgstr "Tecla"
 
 #: ../src/viewdlg.cpp:660
 msgid "Assigned function"
-msgstr ""
+msgstr "Ação atribuída"
 
 #: ../src/ota_update.cpp:151
 msgid ""
 "Download successful!\n"
 "CoolReader will restart itself."
 msgstr ""
+"O transferência foi concluído com sucesso!\n"
+"CoolReader irá reiniciar-se."
 
 #: ../src/ota_update.cpp:152
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: ../src/ota_update.cpp:161
 msgid "Downloading... (2nd Method)"
-msgstr ""
+msgstr "Baixando... (2º Método)"
 
 #: ../src/ota_update.cpp:172
 msgid "Couldn't download the update package!"
-msgstr ""
+msgstr "Não foi possível descarregar o pacote de atualização!"
 
 #: ../src/ota_update.cpp:192 ../src/ota_update.cpp:300
 #: ../src/ota_update.cpp:328
 msgid "Downloading..."
-msgstr ""
+msgstr "Carregando o jogo..."
 
 #: ../src/ota_update.cpp:235
 msgid "Couldn't remove existing package!"
-msgstr ""
+msgstr "Não foi possível remover o pacote existente!"
 
 #: ../src/ota_update.cpp:272
 msgid "Couldn't connect to the network!"
-msgstr ""
+msgstr "Não foi possível conectar-se à rede!"
 
 #: ../src/ota_update.cpp:278 ../src/ota_update.cpp:294
 #: ../src/ota_update.cpp:307
 msgid "Searching..."
-msgstr ""
+msgstr "Ainda não sei..."
 
 #: ../src/ota_update.cpp:285
 msgid "You have the latest version."
-msgstr ""
+msgstr "Você tem a versão mais recente."
 
 #: ../src/ota_update.cpp:317
 msgid ""
 "Update is not available for your device!\n"
 "Device model: "
 msgstr ""
+"A atualização não está disponível para o seu dispositivo!\n"
+"Modelo do dispositivo: "
 
 #: ../src/ota_update.cpp:339
 msgid "Failed updating!"
-msgstr ""
+msgstr "Falha ao atualizar!"
 
 #: ../src/pb_toc.cpp:22
 msgid "Contents"
-msgstr ""
+msgstr "Tabela de conteúdos"
 
 #: ../src/cr3pocketbook.cpp:2532
 msgid "Cache cleared."
-msgstr ""
+msgstr "Cache limpo."
 
 #: ../src/cr3pocketbook.cpp:2537
 msgid "Unable to list the directory contents!"
-msgstr ""
+msgstr "Não é possível listar o conteúdo do diretório!"
 
 #: ../src/cr3pocketbook.cpp:2543
 msgid "Unable to clear cache!"
-msgstr ""
+msgstr "Não é possível limpar o cache!"
 
 #: ../src/cr3pocketbook.cpp:2703
 msgid "Start"
-msgstr ""
+msgstr "Início"
 
 #: ../src/cr3pocketbook.cpp:2718
 msgid "Section"
-msgstr ""
+msgstr "Secção"
 
 #: ../src/cr3pocketbook.cpp:2728
 msgid "End"
-msgstr ""
+msgstr "Fim"
 
 #: ../src/cr3pocketbook.cpp:4181
 msgid "Press $1 to translate"
-msgstr ""
+msgstr "Prima $1 para traduzir"
 
 #: ../src/cr3pocketbook.cpp:5291
 msgid "Updated to v"
-msgstr ""
+msgstr "Atualizado para v"
 
 #: ../src/cr3pocketbook.cpp:5452
 msgid "Untitled"
-msgstr ""
+msgstr "Sem título"
 
 #: ../src/cr3pocketbook.cpp:5785
 msgid "Custom system theme applied. CR3 will now restart."
-msgstr ""
+msgstr "O tema personalizado do sistema aplicado. CR3 agora será reiniciado."
 
 #: ../src/cr3pocketbook.cpp:5848
 msgid "Restored default system theme. CR3 will now restart."
+msgstr "O tema padrão do sistema foi restaurado. CR3 agora será reiniciado."
+
+msgid "EPUB"
+msgstr "EPUB"
+
+msgid "FictionBook"
+msgstr "FictionBook"
+
+msgid "All supported formats"
+msgstr "Todos os formatos suportados"
+
+msgid "Choose which formats open in CoolReader"
+msgstr "Escolha os formatos a abrir no CoolReader"
+
+msgid "CoolReader is already the default for the selected formats."
+msgstr "O CoolReader já é o leitor predefinido para os formatos selecionados."
+
+msgid "CoolReader is now the default for the selected formats."
+msgstr "O CoolReader é agora o leitor predefinido para os formatos selecionados."
+
+msgid "Could not save file associations."
+msgstr "Não foi possível guardar as associações de ficheiros."
+
+msgid "Default reader"
+msgstr "Leitor predefinido"
+
+msgid "Dictionary toolbar"
+msgstr "Barra de ferramentas do dicionário"
+
+msgid "Download $1"
+msgstr "Descarregar $1"
+
+msgid "Edit word"
+msgstr "Editar palavra"
+
+msgid "Mobipocket and Palm"
+msgstr "Mobipocket e Palm"
+
+msgid "Office documents"
+msgstr "Documentos de escritório"
+
+msgid "Plain text"
+msgstr "Texto simples"
+
+msgid "Suggested for this book"
+msgstr "Sugerido para este livro"
+
+msgid "Try $1"
+msgstr "Experimentar $1"
+
+msgid "Web and help"
+msgstr "Web e ajuda"
+
+msgid "French dictionaries"
+msgstr "Dicionários de francês"
+
+msgid "German dictionaries"
+msgstr "Dicionários de alemão"
+
+msgid "Polish dictionaries"
+msgstr "Dicionários de polaco"
+
+msgid "Spanish dictionaries"
+msgstr "Dicionários de espanhol"
+
+msgid "French definitions"
+msgstr "Definições em francês"
+
+msgid "German definitions"
+msgstr "Definições em alemão"
+
+msgid "Polish definitions"
+msgstr "Definições em polaco"
+
+msgid "Spanish definitions"
+msgstr "Definições em espanhol"
+
+msgid "English → French"
+msgstr "Inglês → francês"
+
+msgid "English → German"
+msgstr "Inglês → alemão"
+
+msgid "English → Polish"
+msgstr "Inglês → polaco"
+
+msgid "English → Spanish"
+msgstr "Inglês → espanhol"
+
+msgid "French → English"
+msgstr "Francês → inglês"
+
+msgid "German → English"
+msgstr "Alemão → inglês"
+
+msgid "Polish → English"
+msgstr "Polaco → inglês"
+
+msgid "Spanish → English"
+msgstr "Espanhol → inglês"
+
+msgid "Refresh, orientation and status line"
+msgstr "Atualização do ecrã, orientação e barra de estado"
+
+msgid "Show frontlight brightness"
+msgstr "Mostrar o brilho da luz frontal"
+
+msgid "Show frontlight icon"
+msgstr "Mostrar o ícone da luz frontal"
+
+msgid "Show frontlight temperature (%)"
+msgstr "Mostrar a temperatura de cor da luz frontal (%)"
+
+msgid "Screen & sleep"
+msgstr "Ecrã e suspensão"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Dictionaries"
+msgstr "Dicionários"
+
+msgid "Download"
+msgstr "Descarregar"
+
+msgid "Entries"
+msgstr "Entradas"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Pick word"
+msgstr "Escolher palavra"
+
+msgid ""
+"\n"
+"Firmware: "
 msgstr ""
+"\n"
+"Firmware: "
+
+msgid ""
+"\n"
+"Your installation is unchanged."
+msgstr ""
+"\n"
+"A versão instalada não foi alterada."
+
+msgid " / $1 KB ($2%)"
+msgstr " / $1 KB ($2%)"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+msgid "A dictionary file is too large for this reader."
+msgstr "Um ficheiro de dicionário é muito grande para este leitor."
+
+msgid ""
+"A dictionary with this filename already exists. Your existing file has been "
+"kept."
+msgstr ""
+"Um dicionário com este nome de ficheiro já existe. O seu ficheiro existente "
+"foi mantido."
+
+msgid "About & updates"
+msgstr "Informações e atualizações"
+
+msgid "About CoolReader"
+msgstr "Acerca de CoolReader"
+
+msgid "Additional reader action"
+msgstr "Ação adicional do leitor"
+
+msgid "Advanced"
+msgstr "Avançado"
+
+msgid "An insecure update URL was rejected."
+msgstr "Um URL de atualização inseguro foi rejeitado."
+
+msgid "Book and application information"
+msgstr "Informações sobre livros e aplicativos"
+
+msgid "Button shortcuts"
+msgstr "Atalhos dos botões"
+
+msgid "Buttons, taps and gestures"
+msgstr "Botões, toques e gestos"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Changes apply on Done"
+msgstr "As alterações aplicam-se a partir de"
+
+msgid "Check for updates"
+msgstr "Procurar atualizações"
+
+msgid "Check for updates automatically"
+msgstr "Procurar atualizações automaticamente"
+
+msgid "Checking and installing..."
+msgstr "Verificando e instalando..."
+
+msgid "Checking for updates..."
+msgstr "Verificando se há atualizações..."
+
+msgid "Checksum mismatch. The download may be damaged. Please try again."
+msgstr ""
+"A soma de verificação não corresponde. A transferência pode estar "
+"danificada. Tente novamente."
+
+msgid "Choose an action"
+msgstr "Escolha uma ação"
+
+msgid "Choose dictionary"
+msgstr "Escolher dicionário"
+
+msgid "Connecting to the download server..."
+msgstr "Conectando-se ao servidor de transferência..."
+
+msgid "CoolReader OTA Update"
+msgstr "CoolReader OTA Atualização de segurança"
+
+msgid "Could not check for updates."
+msgstr "Não foi possível verificar se há atualizações."
+
+msgid "Could not check for updates.\n"
+msgstr "Não foi possível verificar se há atualizações.\n"
+
+msgid "Could not clear the unfinished download. Check the reader's storage."
+msgstr ""
+"Não foi possível limpar o transferência incompleto. Verifique o "
+"armazenamento do leitor."
+
+msgid ""
+"Could not complete the secure download. Check your connection and try again."
+msgstr ""
+"Não foi possível concluir o transferência seguro. Verifique sua conexão e "
+"tente novamente."
+
+msgid ""
+"Could not create staging files. Check free storage and USB storage access."
+msgstr ""
+"Não foi possível criar ficheiros temporários. Verifique o espaço livre e o "
+"acesso ao armazenamento por USB."
+
+msgid "Could not create staging folders. Check free storage."
+msgstr ""
+"Não foi possível criar pastas de teste. Verifique o armazenamento livre."
+
+msgid "Could not create the dictionary folder. Check the reader's storage."
+msgstr ""
+"Não foi possível criar a pasta do dicionário. Verifique o armazenamento do "
+"leitor."
+
+msgid "Could not download the dictionary."
+msgstr "Não foi possível descarregar o dicionário."
+
+msgid "Could not download the update."
+msgstr "Não foi possível descarregar a atualização."
+
+msgid "Could not finish installing the dictionary."
+msgstr "Não foi possível concluir a instalação do dicionário."
+
+msgid ""
+"Could not finish installing the dictionary. Check the reader's storage and "
+"try again."
+msgstr ""
+"Não foi possível concluir a instalação do dicionário. Verifique o "
+"armazenamento do leitor e tente novamente."
+
+msgid "Could not finish saving dictionary files."
+msgstr "Não foi possível terminar de guardar os ficheiros do dicionário."
+
+msgid "Could not finish saving the download. Check free storage."
+msgstr ""
+"Não foi possível concluir a gravação do transferência. Verifique o "
+"armazenamento livre."
+
+msgid "Could not initialize the network connection."
+msgstr "Não foi possível inicializar a conexão de rede."
+
+msgid "Could not prepare the dictionary folder."
+msgstr "Não foi possível preparar a pasta do dicionário."
+
+msgid "Could not read the downloaded package."
+msgstr "Não foi possível ler o pacote baixado."
+
+msgid "Could not save dictionary files. Check the reader's storage."
+msgstr ""
+"Não foi possível guardar ficheiros de dicionário. Verifique o armazenamento "
+"do leitor."
+
+msgid "Could not save reading position and bookmarks. Changes may be lost."
+msgstr ""
+"Não foi possível guardar a posição de leitura e os marcadores. As alterações"
+" podem perder-se."
+
+msgid "Could not save settings. Changes may be lost when CoolReader closes."
+msgstr ""
+"Não foi possível guardar as definições. As alterações podem perder-se ao "
+"fechar o CoolReader."
+
+msgid "Could not save staging files. Check free storage."
+msgstr ""
+"Não foi possível guardar os ficheiros de preparação. Verifique o "
+"armazenamento livre."
+
+msgid "Could not save the download. Check free storage and storage access."
+msgstr ""
+"Não foi possível guardar o transferência. Verifique o armazenamento livre e "
+"o acesso ao armazenamento."
+
+msgid ""
+"Could not save the staged update. Check available storage.\n"
+"Your installation is unchanged."
+msgstr ""
+"Não foi possível guardar a atualização preparada. Verifique o espaço livre.\n"
+"A versão instalada não foi alterada."
+
+msgid "Could not schedule restart. Restart CoolReader manually."
+msgstr "Não foi possível agendar o reinício. Reinicie CoolReader manualmente."
+
+msgid "Could not start the download.\n"
+msgstr "Não foi possível iniciar o transferência.\n"
+
+msgid "Could not start the network connection."
+msgstr "Não foi possível iniciar a conexão de rede."
+
+msgid ""
+"Could not unpack or save the update. Check free storage and try downloading "
+"again."
+msgstr ""
+"Não foi possível descompactar ou guardar a atualização. Verifique o "
+"armazenamento livre e tente descarregar novamente."
+
+msgid "Could not unpack the dictionary."
+msgstr "Não foi possível descompactar o dicionário."
+
+msgid "Could not write staging files. Check free storage."
+msgstr ""
+"Não foi possível gravar ficheiros de preparação. Verifique o armazenamento "
+"livre."
+
+msgid ""
+"Couldn't connect to Wi-Fi. Check the reader's network settings and try "
+"again."
+msgstr ""
+"Não foi possível conectar-se ao Wi-Fi. Verifique as definições de rede do "
+"leitor e tente novamente."
+
+msgid "Couldn't connect to Wi-Fi. The dictionary is still available offline."
+msgstr ""
+"Não foi possível se conectar ao Wi-Fi. O dicionário ainda está disponível "
+"offline."
+
+msgid "Couldn't find the browser binary @"
+msgstr "Não foi possível encontrar o ficheiro executável do navegador em @"
+
+msgid "Couldn't find the front light binary  @"
+msgstr "Não foi possível encontrar o executável da luz frontal em @"
+
+msgid "Couldn't find the network binary  @"
+msgstr "Não foi possível encontrar o executável de rede em @"
+
+msgid ""
+"Couldn't open the PocketBook browser. Your dictionary is still open; please "
+"try again."
+msgstr ""
+"Não podia abrir o navegador PocketBook. seu dicionário ainda está aberto; "
+"por favor tente novamente."
+
+msgid "Czech definitions"
+msgstr "Definições em checo"
+
+msgid "Czech dictionaries"
+msgstr "Dicionários de checo"
+
+msgid "Czech → English"
+msgstr "Checo → inglês"
+
+msgid "Czech → Russian"
+msgstr "Checo → russo"
+
+msgid ""
+"Dictionary installed. Open Dictionary and tap its name at the top to select "
+"it. No restart is needed."
+msgstr ""
+"O dicionário foi instalado. Abra «Dicionário» e toque no nome do dicionário,"
+" no topo, para o selecionar. Não é necessário reiniciar."
+
+msgid "Done applies changes"
+msgstr "Concluído aplica alterações"
+
+msgid "Download cancelled."
+msgstr "Transferência cancelado."
+
+msgid "Download dictionary"
+msgstr "Descarregar dicionário"
+
+msgid "Downloading $1: $2 KB"
+msgstr "A descarregar $1: $2 KB"
+
+msgid "Downloads install immediately"
+msgstr "Os dicionários são instalados logo após a transferência"
+
+msgid "Empty TOC"
+msgstr "O índice está vazio"
+
+msgid "English definitions"
+msgstr "Definições em inglês"
+
+msgid "English dictionaries"
+msgstr "Dicionários de inglês"
+
+msgid "English → Czech"
+msgstr "Inglês → checo"
+
+msgid "English → Russian"
+msgstr "Inglês → russo"
+
+msgid "Enter a page number"
+msgstr "Digite o número da página"
+
+msgid "Extra bold"
+msgstr "Extranegrito"
+
+msgid "Extra heavy"
+msgstr "Extremamente grosso"
+
+msgid "Find text in this book"
+msgstr "Encontrar texto neste livro"
+
+msgid "Font & text"
+msgstr "Tipo de letra e texto"
+
+msgid "Font face, size, weight and spacing"
+msgstr "Tipo de letra, tamanho, espessura e espaçamento"
+
+msgid "Font sample"
+msgstr "Amostra do tipo de letra"
+
+msgid "Font sample (scaled to fit)"
+msgstr "Amostra do tipo de letra ajustada ao espaço"
+
+msgid "Font, page layout, controls and dictionaries"
+msgstr "Fonte, layout de página, controlos e dicionários"
+
+msgid "For other PocketBook apps too"
+msgstr "Também para outras aplicações PocketBook"
+
+msgid "Free download. Connect to Wi-Fi to install; use offline afterwards."
+msgstr ""
+"Transferência gratuita. Ligue-se ao Wi-Fi para instalar e use o dicionário "
+"depois sem ligação."
+
+msgid "Free downloads · use offline"
+msgstr "Transferências gratuitos · use offline"
+
+msgid "Free · works offline"
+msgstr "Grátis · funciona offline"
+
+msgid "Get dictionaries"
+msgstr "Descarregar dicionários"
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Heavy"
+msgstr "Muito grosso"
+
+msgid "Help with reading and controls"
+msgstr "Ajuda com leitura e controlos"
+
+msgid ""
+"Installed: $1\n"
+"Available: $2\n"
+"Download this update? Your settings and reading history will be preserved. You can choose when to restart after verification."
+msgstr ""
+"Versão instalada: $1\n"
+"Versão disponível: $2\n"
+"Pretende descarregar esta atualização? As definições e o histórico de leitura serão mantidos. Após a verificação, pode escolher quando reiniciar."
+
+msgid "Jump to a chapter"
+msgstr "Ir para um capítulo"
+
+msgid "Keep a prepared copy for the next reading session"
+msgstr "Guarde uma cópia preparada para a próxima sessão de leitura"
+
+msgid "Later"
+msgstr "Mais tarde"
+
+msgid "Line spacing"
+msgstr "Espaçamento entre linhas"
+
+msgid "Look up a word"
+msgstr "Procurar uma palavra"
+
+msgid "Margins, hyphenation and footnotes"
+msgstr "Margens, hifenização e notas de rodapé"
+
+msgid "Mark the current page"
+msgstr "Marcar a página atual"
+
+msgid "Medium"
+msgstr "Médio"
+
+msgid "More tools"
+msgstr "Mais ferramentas"
+
+msgid ""
+"No accessible dictionary is available. Tap the dictionary name above, then "
+"Get dictionaries to install one."
+msgstr ""
+"Não há nenhum dicionário disponível. Toque no nome do dicionário acima e "
+"escolha «Descarregar dicionários»."
+
+msgid "No book to open!"
+msgstr "Nenhum livro para abrir!"
+
+msgid "No dictionaries installed."
+msgstr "Não há dicionários instalados."
+
+msgid ""
+"No update for this model, firmware or channel.\n"
+"Model: "
+msgstr ""
+"Nenhuma atualização para este modelo, firmware ou canal.\n"
+"Modelo: "
+
+msgid "Not enough free storage to unpack this dictionary."
+msgstr "Não há espaço livre suficiente para descompactar este dicionário."
+
+msgid "Not enough free storage. Free some space on the reader and try again."
+msgstr ""
+"Armazenamento livre insuficiente. Libere algum espaço no leitor e tente "
+"novamente."
+
+msgid "Notes and highlights"
+msgstr "Notas e realces"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Page layout"
+msgstr "Disposição da página"
+
+msgid "Pages, notes, recent books and help"
+msgstr "Páginas, notas, livros recentes e ajuda"
+
+msgid "PocketBook"
+msgstr "PocketBook"
+
+msgid "PocketBook home"
+msgstr "PocketBook casa"
+
+msgid "PocketBook versions"
+msgstr "Versões para PocketBook"
+
+msgid "Prepare book for faster opening"
+msgstr "Prepare o livro para uma abertura mais rápida"
+
+msgid "Read"
+msgstr "Ler"
+
+msgid "Reader defaults"
+msgstr "Predefinições do leitor"
+
+msgid "Reader menu"
+msgstr "Menu de leitura"
+
+msgid ""
+"Ready to use offline. Open Dictionary, then tap its name to select this "
+"dictionary."
+msgstr ""
+"O dicionário está pronto a usar sem ligação. Abra «Dicionário» e toque no "
+"nome do dicionário, no topo, para o selecionar."
+
+msgid "Recent books"
+msgstr "Os livros recentes"
+
+msgid "Rendering, document styles and cache"
+msgstr "Renderização, estilos de documento e cache"
+
+msgid "Restart now"
+msgstr "Reiniciar agora"
+
+msgid "Return to a saved place"
+msgstr "Retornar a um local guardado"
+
+msgid "Return to the device library"
+msgstr "Voltar à biblioteca do dispositivo"
+
+msgid "Review saved passages"
+msgstr "Revisão de passagens guardadas"
+
+msgid "Russian definitions"
+msgstr "Definições em russo"
+
+msgid "Russian dictionaries"
+msgstr "Dicionários de russo"
+
+msgid "Russian → Czech"
+msgstr "Russo → checo"
+
+msgid "Russian → English"
+msgstr "Russo → inglês"
+
+msgid "Save a bookmark"
+msgstr "Guardar um marcador"
+
+msgid "Save a passage from this page"
+msgstr "Guardar uma passagem desta página"
+
+msgid "Save reading progress"
+msgstr "Guardar o progresso da leitura"
+
+msgid "Save the current place and bookmarks now"
+msgstr "Salve o local atual e os marcadores agora"
+
+msgid "See the current button assignments"
+msgstr "Veja as atribuições atuais de botões"
+
+msgid "Select a word to look up first."
+msgstr "Selecione uma palavra para procurar primeiro."
+
+msgid "Selected"
+msgstr "Selecionado"
+
+msgid "Semi-bold"
+msgstr "Seminegrito"
+
+msgid "Slightly heavier"
+msgstr "Ligeiramente mais grosso"
+
+msgid "StarDict"
+msgstr "StarDict"
+
+msgid "Switch to a recently opened book"
+msgstr "Alternar para um livro aberto recentemente"
+
+msgid ""
+"Tap the dictionary name above, then Get dictionaries. Downloads are free and"
+" work offline."
+msgstr ""
+"Toque no nome do dicionário acima e escolha «Descarregar dicionários». As "
+"transferências são gratuitas e os dicionários funcionam sem ligação."
+
+msgid "The PocketBook browser is not available on this device."
+msgstr "O navegador PocketBook não está disponível neste dispositivo."
+
+msgid "The archive must contain one complete StarDict dictionary."
+msgstr "O ficheiro deve conter um dicionário StarDict completo."
+
+msgid "The dictionary archive contains an unsafe filename."
+msgstr "O ficheiro do dicionário contém um nome de ficheiro inseguro."
+
+msgid "The dictionary archive contains conflicting filenames."
+msgstr "O ficheiro do dicionário contém nomes de ficheiros conflitantes."
+
+msgid "The dictionary archive is incomplete or could not be saved."
+msgstr "O ficheiro do dicionário está incompleto ou não pôde ser guardado."
+
+msgid "The dictionary download could not be verified. Please try again."
+msgstr ""
+"Não foi possível verificar o transferência do dicionário. Tente novamente."
+
+msgid "The dictionary download is larger than expected."
+msgstr "O transferência do dicionário é maior do que o esperado."
+
+msgid "The downloaded file could not be checked."
+msgstr "O ficheiro baixado não pôde ser verificado."
+
+msgid "The downloaded package is for a different version or is incomplete."
+msgstr "O pacote baixado é para uma versão diferente ou está incompleto."
+
+msgid ""
+"The downloaded package is not compatible with this reader and firmware."
+msgstr "O pacote baixado não é compatível com este leitor e firmware."
+
+msgid "The network request failed. Check your connection and try again."
+msgstr ""
+"A solicitação de rede falhou. Verifique sua conexão e tente novamente."
+
+msgid "The server response exceeds the permitted size."
+msgstr "A resposta do servidor excede o tamanho permitido."
+
+msgid "The unpacked dictionary is too large for this reader."
+msgstr "O dicionário descompactado é muito grande para este leitor."
+
+msgid "The update archive is invalid or contains unsafe paths."
+msgstr "O ficheiro de atualização é inválido ou contém caminhos não seguros."
+
+msgid "The update server returned HTTP "
+msgstr "O servidor de atualização retornou HTTP "
+
+msgid ""
+"The update server returned invalid release information or no compatible "
+"update for this reader. Please try again later."
+msgstr ""
+"O servidor devolveu informações de versão inválidas ou nenhuma atualização "
+"compatível com este leitor. Tente novamente mais tarde."
+
+msgid "This StarDict dictionary is incomplete or uses an unsupported format."
+msgstr ""
+"Este dicionário StarDict está incompleto ou utiliza um formato não "
+"suportado."
+
+msgid "This StarDict download is not a supported ZIP archive."
+msgstr "Esta transferência StarDict não é um ficheiro ZIP suportado."
+
+msgid "This book"
+msgstr "Este livro"
+
+msgid ""
+"This dictionary is already installed. Your existing file has been kept."
+msgstr ""
+"Este dicionário já está instalado. Seu ficheiro existente foi mantido."
+
+msgid ""
+"This dictionary is already installed. Your existing files have been kept."
+msgstr ""
+"Este dicionário já está instalado. Seus ficheiros existentes foram mantidos."
+
+msgid "Ukrainian definitions"
+msgstr "Definições em ucraniano"
+
+msgid "Ukrainian dictionaries"
+msgstr "Dicionários de ucraniano"
+
+msgid "Unknown model or unsupported firmware API. See the included guide."
+msgstr ""
+"Modelo desconhecido ou API de firmware não suportada. Consulte o guia "
+"incluído."
+
+msgid "Update cancelled. Your installation is unchanged."
+msgstr "A atualização foi cancelada. A versão instalada não foi alterada."
+
+msgid "User manual"
+msgstr "Manual do utilizador"
+
+msgid "Verifying and preparing the update..."
+msgstr "Verificando e preparando a atualização..."
+
+msgid "Version"
+msgstr "Versão"
+
+msgid ""
+"Version $1 is verified and ready.\n"
+"Restart now to install it, or choose Later to install it the next time CoolReader starts."
+msgstr ""
+"A versão $1 foi verificada e está pronta a instalar.\n"
+"Escolha «Reiniciar agora» para a instalar agora ou «Mais tarde» para a instalar da próxima vez que o CoolReader arrancar."
+
+msgid "Version and software updates"
+msgstr "Atualizações de versão e software"
+
+msgid "Web lookup"
+msgstr "Procure na web"
+
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+msgid "Word not found."
+msgstr "Palavra não encontrada."
+
+msgid "You have the latest version ($1)."
+msgstr "Você tem a versão mais recente ($1)."
+
+msgid "[Algorithmic Hyphenation]"
+msgstr "[Hifenização algorítmica]"
+
+msgid "[Soft-hyphens Hyphenation]"
+msgstr "[Usar apenas hífenes condicionais]"
+
+msgid "Interface language"
+msgstr "Idioma da interface"
+
+msgid "Device language"
+msgstr "Idioma do dispositivo"
+
+msgid "Could not change the interface language."
+msgstr "Não foi possível alterar o idioma da interface."

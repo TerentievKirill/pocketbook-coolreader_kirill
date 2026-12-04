@@ -2,7 +2,7 @@
 """Run ARM regressions using the configured build and extracted firmware runtime."""
 from pathlib import Path
 import argparse, datetime, io, json, os, re, shlex, subprocess, zipfile
-import struct, zlib, shutil
+import struct, zlib, shutil, sys, warnings
 import http.server, ssl, threading
 from build_metadata import sha256, source_metadata
 from targets import DEFAULT_TARGET, load_target, firmware_path, tool, target_evidence, verify_build_target
@@ -15,6 +15,7 @@ parser.add_argument('--target', default=DEFAULT_TARGET)
 parser.add_argument('--build', type=Path)
 parser.add_argument('--application', type=Path)
 args = parser.parse_args()
+subprocess.run([sys.executable, str(root / 'tools/test-translations.py')], check=True)
 profile = load_target(args.target)
 build = (args.build or root / profile['build']['directory']).resolve()
 firmware = firmware_path(profile)
@@ -31,6 +32,19 @@ out = build / 'arm-regressions'
 out.mkdir(exist_ok=True)
 from stardict_test_fixtures import create as create_stardict_fixtures
 create_stardict_fixtures(out)
+dictionary_storage = out / 'dictionary-storage'
+shutil.rmtree(dictionary_storage, ignore_errors=True)
+for source, folder, name, omitted in [
+    ('plain', 'incoming', 'Copied over USB', ()),
+    ('compressed', 'applications/koreader/data/dict/shared', 'Shared with KOReader', ()),
+    ('plain', 'system/dictionaries/incomplete', 'Incomplete copy', ('test.dict',)),
+    ('plain', 'system/dictionaries/no-synonyms', 'Copy missing synonyms', ('test.syn',)),
+]:
+    target_folder = dictionary_storage / folder
+    shutil.copytree(out / 'stardict-fixtures' / source, target_folder,
+                    ignore=shutil.ignore_patterns(*omitted))
+    info = target_folder / 'test.ifo'
+    info.write_text(info.read_text().replace('bookname=Test dictionary', 'bookname=' + name))
 makeflags = (build / 'crengine/CMakeFiles/crengine.dir/flags.make').read_text()
 def flags(name, contents=makeflags):
     return shlex.split(re.search(r'^' + name + r' = (.*)$', contents, re.M).group(1))
@@ -64,15 +78,34 @@ with zipfile.ZipFile(legacy, 'w') as z:
 # Replace a UTF-8 character with an invalid leading byte, preserving header lengths.
 bad = (out / 'utf8-stored.zip').read_bytes().replace('Т'.encode(), b'\xc0\x80')
 (out / 'invalid-utf8.zip').write_bytes(bad)
+indexed = io.BytesIO()
+with zipfile.ZipFile(indexed, 'w') as archive:
+    for i in range(150):
+        archive.writestr(f'padding/{i:03d}.txt', '')
+    archive.writestr('Тест/章节-é.xhtml', b'first', zipfile.ZIP_DEFLATED)
+    archive.writestr('Тест/章节-É.xhtml', b'case')
+    with warnings.catch_warnings():
+        warnings.filterwarnings('ignore', message='Duplicate name:', category=UserWarning)
+        archive.writestr('Тест/章节-é.xhtml', b'second')
+    # Local-header recovery stops at the last entry when it reaches EOF.
+    archive.writestr('tail.txt', b'tail')
+with zipfile.ZipFile(indexed) as archive:
+    central_directory = archive.start_dir
+(out / 'indexed.zip').write_bytes(indexed.getvalue())
+(out / 'indexed-local-headers.zip').write_bytes(indexed.getvalue()[:central_directory])
+with zipfile.ZipFile(out / 'rewind.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+    archive.writestr('chapter.xhtml', bytes((i * 37 + i // 251) % 256 for i in range(50000)))
+    archive.writestr('other.xhtml', b'other member')
+(out / 'empty.epub').write_bytes(b'')
 # OTA fixtures cover verified extraction, corruption, traversal and release identity.
 shared_ota = profile['build']['cmake'].get('CR3_SHARED_PACKAGE') == 'ON'
-compatibility = '632 U632.6.11.2001\n634 U634.6.10.3425\n700 U700.6.10.3209\n743G U743g.6.11.1683\n'
+compatibility = '629 U629.6.11.2020\n632 U632.6.11.2001\n634 U634.6.10.3425\n700 U700.6.10.3209\n743G U743g.6.11.1683\n'
 def add_shared_identity(entries, api=False):
     if shared_ota:
         entries['package-family.txt'] = 'pocketbook-armv7-softfp\n'
         entries['firmware-compatibility.txt'] = compatibility
         if api:
-            entries['firmware-api-compatibility.txt'] = '632 610\n634 610\n700 610\n743G 610\n'
+            entries['firmware-api-compatibility.txt'] = '629 610\n632 610\n634 610\n700 610\n743G 610\n'
     return entries
 for name in ('good', 'wrong-version', 'traversal', 'missing-binary', 'wrong-family', 'wrong-firmware', 'good-api', 'wrong-api'):
     with zipfile.ZipFile(out / ('ota-' + name + '.zip'), 'w', zipfile.ZIP_DEFLATED) as archive:
@@ -93,14 +126,134 @@ with zipfile.ZipFile(out / 'ota-ui-success.zip', 'w', zipfile.ZIP_DEFLATED) as a
 def png_chunk(kind, data):
     return struct.pack('!I', len(data)) + kind + data + struct.pack('!I', zlib.crc32(kind + data) & 0xffffffff)
 pixel = b'\x89PNG\r\n\x1a\n' + png_chunk(b'IHDR', struct.pack('!2I5B', 1, 1, 8, 2, 0, 0, 0)) + png_chunk(b'IDAT', zlib.compress(b'\x00\xff\x00\x00')) + png_chunk(b'IEND', b'')
+html_dir = out / 'loose-document'
+html_cache = out / 'loose-document-cache'
+shutil.rmtree(html_cache, ignore_errors=True)
+(html_dir / 'assets' / 'styles').mkdir(parents=True, exist_ok=True)
+(html_dir / 'assets' / 'изображение.png').write_bytes(pixel)
+(html_dir / 'assets' / 'theme.css').write_text('#styled { color: #345678; }', encoding='utf-8')
+(html_dir / 'assets' / 'styles' / 'book.css').write_text('@import url(../theme.css);', encoding='utf-8')
+html_book = html_dir / 'Книга.html'
+html_book.write_text(
+    '<html><head><meta charset="UTF-8"><title>Loose document</title>'
+    '<link rel="stylesheet" type="text/css" href="assets/styles/book.css"></head>'
+    '<body><p id="styled">Stylesheet test</p><img src="assets/изображение.png" width="48" height="36">'
+    + '<p>Cold and cached page rendering in a loose document.</p>' * 2500
+    + '</body></html>', encoding='utf-8')
 epub = out / 'regression-章节.epub'
 with zipfile.ZipFile(epub, 'w', zipfile.ZIP_DEFLATED) as book:
     book.writestr('mimetype', 'application/epub+zip', compress_type=zipfile.ZIP_STORED)
     book.writestr('META-INF/container.xml', '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
-    book.writestr('OPS/content.opf', '<package version="2.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>EPUB regression</dc:title><dc:language>ru</dc:language><dc:identifier id="id">regression</dc:identifier></metadata><manifest><item id="chapter" href="chapter.xhtml" media-type="application/xhtml+xml"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="image" href="pixel.png" media-type="image/png"/></manifest><spine toc="ncx"><itemref idref="chapter"/></spine></package>')
+    book.writestr('OPS/content.opf', '''<package version="2.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf" xmlns:extra="urn:regression">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>EPUB regression</dc:title><dc:language>ru</dc:language><dc:identifier id="id">regression</dc:identifier></metadata>
+        <manifest>
+            <item id="tail" href="tail.xhtml" media-type="application/xhtml+xml"/>
+            <extra:ignored id="ignored" href="excluded.xhtml" media-type="application/xhtml+xml"/>
+            <item id="chapter" href="chapter.xhtml" media-type="application/xhtml+xml"/>
+            <item id="chapter" href="excluded.xhtml" media-type="application/xhtml+xml"/>
+            <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+            <item id="image" href="pixel.png" media-type="image/png"/>
+        </manifest>
+        <spine toc="ncx">
+            <extra:ignored idref="tail"/>
+            <itemref idref="missing"/>
+            <itemref idref="chapter"/>
+            <itemref idref="ignored"/>
+            <itemref idref="tail" linear="no"/>
+        </spine>
+    </package>''')
     book.writestr('OPS/toc.ncx', '<ncx version="2005-1" xmlns="http://www.daisy.org/z3986/2005/ncx/"><head/><docTitle><text>EPUB regression</text></docTitle><navMap><navPoint id="chapter" playOrder="1"><navLabel><text>Chapter</text></navLabel><content src="chapter.xhtml"/></navPoint></navMap></ncx>')
     book.writestr('OPS/chapter.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter</title><style>p { text-indent: 1em; color: #111; }</style></head><body><h1>Проверка EPUB</h1><p>Привет! Unicode 😀.</p><img src="pixel.png" width="16" height="16"/>' + '<p>Paragraph layout and page rendering.</p>' * 40 + '</body></html>')
+    book.writestr('OPS/tail.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Nonlinear appendix.</p></body></html>')
+    book.writestr('OPS/excluded.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Excluded chapter.</p></body></html>')
     book.writestr('OPS/pixel.png', pixel)
+linked_styles_epub = out / 'linked-styles.epub'
+with zipfile.ZipFile(epub) as original, zipfile.ZipFile(linked_styles_epub, 'w', zipfile.ZIP_DEFLATED) as book:
+    book.writestr('mimetype', original.read('mimetype'), compress_type=zipfile.ZIP_STORED)
+    book.writestr('META-INF/container.xml', original.read('META-INF/container.xml'))
+    linked_chapters = [
+        ('shared.css', ''), ('shared.css', ''), ('shared.css', '<style>p { color: #aa2211; }</style>'),
+        ('shared.css', ''), ('other.css', ''), ('', ''),
+    ]
+    linked_items = ''.join(f'<item id="style{i}" href="style{i}.xhtml" media-type="application/xhtml+xml"/>'
+                           for i in range(len(linked_chapters)))
+    linked_spine = ''.join(f'<itemref idref="style{i}"/>' for i in range(len(linked_chapters)))
+    book.writestr('OPS/content.opf', f'''<package version="2.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Linked styles</dc:title>
+            <dc:language>en</dc:language><dc:identifier id="id">styles</dc:identifier></metadata>
+        <manifest>{linked_items}
+            <item id="shared-css" href="shared.css" media-type="text/css"/>
+            <item id="imported-css" href="colors.css" media-type="text/css"/>
+            <item id="other-css" href="other.css" media-type="text/css"/>
+        </manifest>
+        <spine>{linked_spine}</spine>
+    </package>''')
+    book.writestr('OPS/shared.css', '@import url(colors.css); p { font-weight: bold; }')
+    book.writestr('OPS/colors.css', 'p { color: #123456; }')
+    book.writestr('OPS/other.css', 'p { color: #334455; }')
+    for i, (css, inline) in enumerate(linked_chapters):
+        link = f'<link rel="stylesheet" type="text/css" href="{css}"/>' if css else ''
+        notes = ''
+        if i == 4:
+            notes = '<section role="doc-endnote" id="cross-note"><p>Cross-chapter note.</p></section>'
+        if i == 5:
+            notes = ('<p>Notes <a epub:type="noteref" href="#local-note"><sup>1</sup></a>, '
+                     '<a role="doc-noteref" href="style4.xhtml#cross-note"><sup>2</sup></a>, '
+                     'and <a href="#plain"><sup>3</sup></a>.</p>'
+                     '<aside epub:type="note footnote" id="local-note"><p>Tagged note.</p></aside>'
+                     '<aside id="plain"><p>Ordinary link target.</p></aside>')
+        book.writestr(f'OPS/style{i}.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml" '
+                      'xmlns:epub="http://www.idpf.org/2007/ops">'
+                      f'<head><title>Styles</title>{link}{inline}</head>'
+                      f'<body><p>Chapter stylesheet test.</p>{notes}</body></html>')
+# Exercise long scans in both directions between matches at opposite ends.
+search_epub = out / 'long-search.epub'
+with zipfile.ZipFile(epub) as original, zipfile.ZipFile(search_epub, 'w', zipfile.ZIP_DEFLATED) as book:
+    book.writestr('mimetype', original.read('mimetype'), compress_type=zipfile.ZIP_STORED)
+    book.writestr('META-INF/container.xml', original.read('META-INF/container.xml'))
+    chapter_count = 40
+    items = ''.join(f'<item id="c{i}" href="search{i}.xhtml" media-type="application/xhtml+xml"/>'
+                    for i in range(chapter_count))
+    spine = ''.join(f'<itemref idref="c{i}"/>' for i in range(chapter_count))
+    book.writestr('OPS/content.opf', f'''<package version="2.0" unique-identifier="id" xmlns="http://www.idpf.org/2007/opf">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Long search</dc:title>
+            <dc:language>en</dc:language><dc:identifier id="id">long-search</dc:identifier></metadata>
+        <manifest>{items}</manifest><spine>{spine}</spine></package>''')
+    paragraph = '<p>Several sentences fill the page. A different chapter contains the term you are looking for.</p>'
+    for i in range(chapter_count):
+        body = paragraph * 400
+        if i == 0:
+            body = '<p>Search beacon at the start.</p>' + body
+        if i == chapter_count - 1:
+            body += '<p>Search beacon at the end.</p>'
+        book.writestr(f'OPS/search{i}.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml">'
+                      f'<head><title>Chapter {i + 1}</title></head><body>{body}</body></html>')
+# Content sniffing and archive member order must agree with the FB2 association.
+fb2_fixtures = out / 'fb2-regressions'
+fb2_fixtures.mkdir(exist_ok=True)
+fb2_xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           '<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">'
+           '<description><title-info><book-title>Intended book</book-title>'
+           '<lang>en</lang></title-info></description>'
+           '<body><section><title><p>The only chapter</p></title>'
+           '<p>FictionBook body text.</p></section></body></FictionBook>')
+single_chapter = fb2_fixtures / 'single-chapter.fb2'
+single_chapter.write_text(fb2_xml)
+prefixed = re.sub(r'(</?)([A-Za-z][A-Za-z-]*)(?=[ >])', r'\1fb:\2', fb2_xml)
+(fb2_fixtures / 'prefixed.fb2').write_text(prefixed.replace('xmlns=', 'xmlns:fb=', 1))
+(fb2_fixtures / 'long-prolog.fb2').write_text(
+    fb2_xml.replace('<FictionBook', '<!--' + 'x' * 100000 + '-->\n<FictionBook', 1))
+with zipfile.ZipFile(fb2_fixtures / 'intended.fb2.zip', 'w', zipfile.ZIP_DEFLATED) as book:
+    book.writestr('README.txt', 'This is the archive README.')
+    book.writestr('__MACOSX/._intended.fb2', 'macOS resource fork')
+    book.writestr('other.fb2', fb2_xml.replace('Intended book', 'Other book'))
+    book.writestr('folder/INTENDED.FB2', fb2_xml)
+    book.writestr('index.html', '<html><body>Archive companion page.</body></html>')
+with zipfile.ZipFile(fb2_fixtures / 'single-chapter.fb2.zip', 'w', zipfile.ZIP_DEFLATED) as book:
+    book.writestr('README.txt', 'This is the archive README.')
+    book.writestr('folder/book.fb2', fb2_xml)
+with zipfile.ZipFile(fb2_fixtures / 'missing.fb2.zip', 'w', zipfile.ZIP_DEFLATED) as book:
+    book.writestr('README.txt', 'This archive contains no FictionBook.')
 # Flibusta-like FB2->EPUB notes: numeric/asterisk links and span/p targets.
 flibusta_epub = out / 'flibusta-footnotes-regression.epub'
 with zipfile.ZipFile(flibusta_epub, 'w', zipfile.ZIP_DEFLATED) as book:
@@ -229,21 +382,32 @@ for name, sources, engine, arguments in [
     ('standby-frontlight', ['tests/standby-frontlight.cpp'], False, []),
     ('css-null-ancestor', ['tests/css-selector-null-ancestor.cpp'], True, []),
     ('gray-buffer-copy', ['tests/gray-buffer-copy.cpp'], True, []),
+    ('image-scaling', ['tests/image-scaling.cpp'], True, []),
+    ('hyphenation-metadata', ['tests/hyphenation-metadata.cpp'], True, [out]),
+    ('fb2-embedded-binaries', ['tests/fb2-embedded-binaries.cpp'], True, []),
+    ('document-directory', ['tests/document-directory.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', html_book, html_cache]),
+    ('ordered-list-numbering', ['tests/ordered-list-numbering.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf']),
     ('performance-caches', ['tests/performance-caches.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out]),
+    ('in-book-search', ['tests/in-book-search.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf']),
     ('reader-checkpoint', ['tests/reader-checkpoint.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', out]),
-    ('settings-editor', ['tests/settings-editor.cpp', 'cr3gui/src/settings.cpp', 'cr3gui/src/fsmenu.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out, build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
+    ('settings-editor', ['tests/settings-editor.cpp', 'cr3gui/src/settings.cpp', 'cr3gui/src/fsmenu.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out, build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
+    ('file-associations', ['tests/file-associations.cpp', 'cr3gui/src/pb_file_associations.cpp'], True, [out]),
+    ('reader-screens', ['tests/reader-screens.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', build / 'i18n/ru/LC_MESSAGES/cr3.mo', out]),
+    ('reader-input', ['tests/reader-input.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', search_epub, single_chapter]),
+    ('quick-menu-icons', ['tests/quick-menu-icons.cpp'], True, [build / 'cr3gui/pb631fw5.cr3skin', build / 'cr3gui/pb626fw5.cr3skin']),
+    ('translation-lookup', ['tests/translation-lookup.cpp'], True, [build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('skin-language-symbol', ['tests/skin-language-symbol.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
-    ('document-render', ['tests/document-render-startup.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', root / profile['package']['assets'] / 'cr3-defaults.ini', root / 'cr3gui/data/hyph/', epub, root / 'cr3gui/data/fb2.css', flibusta_epub, root / 'cr3gui/data/epub.css', tolstoy_notes]),
+    ('document-render', ['tests/document-render-startup.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', firmware / 'ebrmain/cramfs/fonts/DejaVuSans-Bold.ttf', firmware / 'ebrmain/cramfs/fonts/DroidSans.ttf', root / profile['package']['assets'] / 'cr3-defaults.ini', root / 'cr3gui/data/hyph/', epub, root / 'cr3gui/data/fb2.css', linked_styles_epub, root / 'cr3gui/data/epub.css', fb2_fixtures, flibusta_epub, tolstoy_notes]),
     ('reading-state-migration', ['tests/reading-state-migration.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', out / 'migration.fb2', out / 'migration.zip']),
     ('dependency-compatibility', ['tests/dependency-compatibility.cpp'], True, [out]),
     ('web-tls', ['tests/web-tls.cpp', 'cr3gui/src/web.cpp', 'cr3gui/src/web_transfer.cpp'], True, [tls_url, out / 'trusted.crt', out / 'untrusted.crt', out]),
     ('dictionary-browser', ['tests/dictionary-browser.cpp'], True, []),
     ('dictionary-safety', ['tests/dictionary-safety.cpp'], True, []),
-    ('native-dictionary-api', ['tests/native-dictionary-api.cpp', 'cr3gui/src/pb_dictionary_engine.cpp', 'cr3gui/src/stardict.cpp'], True, []),
-    ('dictionary-download', ['tests/dictionary-download.cpp', 'cr3gui/src/stardict.cpp', 'cr3gui/src/stardict_install.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', out]),
+    ('native-dictionary-api', ['tests/native-dictionary-api.cpp', 'cr3gui/src/pb_dictionary_engine.cpp', 'cr3gui/src/stardict.cpp'], True, [dictionary_storage]),
+    ('dictionary-download', ['tests/dictionary-download.cpp', 'cr3gui/src/stardict.cpp', 'cr3gui/src/stardict_install.cpp'], True, [firmware / 'ebrmain/cramfs/fonts/DejaVuSans.ttf', build / 'cr3gui/pb631fw5.cr3skin', out, build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('stardict', ['tests/stardict.cpp', 'cr3gui/src/stardict.cpp', 'cr3gui/src/stardict_install.cpp'], True, [out]),
     ('history-persistence', ['tests/history-persistence.cpp'], True, [out]),
-    ('ota-ui', ['tests/ota-ui.cpp'], True, [out]),
+    ('ota-ui', ['tests/ota-ui.cpp'], True, [out, build / 'i18n/ru/LC_MESSAGES/cr3.mo']),
     ('ota-package', ['tests/ota-package.cpp'], True, [out]),
     ('archive-boundaries', ['tests/archive-boundaries.cpp'], True, [out]),
     ('atomic-faults', ['tests/atomic-faults.cpp'], True, [out]),
@@ -254,12 +418,28 @@ for name, sources, engine, arguments in [
         fixture = out / 'native-dictionary-fixture.so'
         subprocess.run([str(compiler).replace('-g++', '-gcc'), '-shared', '-fPIC',
                         'tests/native-dictionary-api-library.c', '-o', str(fixture)], check=True)
-        test_options = options + ['-DCR3_NATIVE_DICTIONARY_LIBRARY="' + str(fixture) + '"']
-    if name == 'settings-editor':
+        test_options = options + ['-DCR3_NATIVE_DICTIONARY_LIBRARY="' + str(fixture) + '"',
+                                  '-DCR3_DICTIONARY_STORAGE="' + str(dictionary_storage) + '"']
+    if name in ('settings-editor', 'reader-screens', 'reader-input', 'quick-menu-icons'):
         # The real menu must exercise the application's OTA/touch feature flags.
         app_flags = (build / 'cr3gui/CMakeFiles/cr3-pb.app.dir/flags.make').read_text()
         test_options = flags('CXX_DEFINES', app_flags) + flags('CXX_INCLUDES', app_flags) + flags('CXX_FLAGS', app_flags)
     command = [compiler] + test_options + sources
+    if name in ('reader-screens', 'quick-menu-icons'):
+        # Exercise the actual frontend screens without entering InkViewMain.
+        objects = sorted((build / 'cr3gui/CMakeFiles/cr3-pb.app.dir').rglob('*.o'))
+        entry = next(p for p in objects if p.name == 'cr3pocketbook.cpp.o')
+        renamed = out / (name + '-app.o')
+        subprocess.run([str(compiler).replace('-g++', '-objcopy'), '--redefine-sym',
+                        'main=cr3_application_main', str(entry), str(renamed)], check=True)
+        command += [renamed if p == entry else p for p in objects]
+    if name == 'reader-input':
+        # This regression includes the event handler and supplies its own InkView stubs.
+        objects = sorted((build / 'cr3gui/CMakeFiles/cr3-pb.app.dir').rglob('*.o'))
+        command += ['-DCR3_DICTIONARY_STORAGE="' + str(out / 'stardict-fixtures/scroll-storage') + '"',
+                    'cr3gui/src/pb_dictionary_engine.cpp']
+        command += [p for p in objects if p.name not in ('cr3pocketbook.cpp.o', 'pb_dictionary_engine.cpp.o')]
+        command += ['-Wl,--wrap=_ZN9LVDocView14getNodeByPointE7lvPointb']
     if engine:
         command += ['-Wl,--exclude-libs,ALL', '-Wl,--start-group'] + libraries + ['-Wl,--end-group', '-linkview'] + ['-l' + name for name in dependencies['runtime']]
     subprocess.run([str(x) for x in command + ['-o', binary]], check=True)

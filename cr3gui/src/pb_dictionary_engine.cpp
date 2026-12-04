@@ -8,6 +8,9 @@
 #ifndef CR3_NATIVE_DICTIONARY_LIBRARY
 #define CR3_NATIVE_DICTIONARY_LIBRARY "libdictionary.so"
 #endif
+#ifndef CR3_DICTIONARY_STORAGE
+#define CR3_DICTIONARY_STORAGE FLASHDIR
+#endif
 namespace {
 // Firmware 6 exposes the current C interface in libdictionary. Keep the old
 // InkView entry points as a fallback for firmware without that interface.
@@ -68,7 +71,7 @@ int nativeMove(bool forward,char **word,char **translation) {
 char **pbEnumDictionaries() {
     names.clear();paths.clear();pointers.clear();std::set<std::string> used;
     if(char **list=native().list?native().list():EnumDictionaries())for(unsigned i=0;list[i];++i){names.emplace_back(list[i]);used.insert(list[i]);}
-    for(const char *root:{FLASHDIR "/system/dictionaries",FLASHDIR "/applications/koreader/data/dict"})
+    for(const char *root:{CR3_DICTIONARY_STORAGE "/system/dictionaries", CR3_DICTIONARY_STORAGE "/applications/koreader/data/dict"})
         for(auto &item:stardict::discover(root)) {
             std::string label=item.name+" (StarDict)",base=label;unsigned n=2;
             while(used.count(label))label=base+" "+std::to_string(n++);
@@ -91,6 +94,13 @@ bool pbOpenDictionary(const char *name) {
     dictionary=std::move(next);return true;
 }
 bool pbUsingStarDict(){return bool(dictionary);}
+int pbLookupStarDict(const char *query, char **word, char **translation,
+                     std::vector<stardict::Suggestion> &suggestions, unsigned limit) {
+    suggestions.clear();
+    bool found = dictionary && dictionary->lookupWithSuggestions(query ? query : "", resultWord, resultText,
+                                                                  suggestions, limit);
+    return result(found, word, translation, 2);
+}
 int pbLookupWordExact(char *query,char **word,char **translation) {
     if(!dictionary)return nativeStatus(native().list?native().exact(query,word,translation):LookupWordExact(query,word,translation),word,translation);
     return result(dictionary->lookup(query?query:"",true,resultWord,resultText),word,translation,2);

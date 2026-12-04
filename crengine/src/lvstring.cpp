@@ -40,6 +40,8 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <time.h>
+#include <cmath>
+#include <limits>
 
 #if !defined(__SYMBIAN32__) && defined(_WIN32)
 extern "C" {
@@ -1493,72 +1495,65 @@ int decodeDecimal( const lChar32 * str, int len ) {
     return n;
 }
 
+template <typename Char, typename Int>
+static bool parseSignedDecimal(const Char *&s, Int &value)
+{
+    value = 0;
+    while (*s == ' ' || *s == '\t')
+        ++s;
+    const bool negative = *s == '-';
+    if (*s == '-' || *s == '+')
+        ++s;
+    if (*s < '0' || *s > '9')
+        return false;
+
+    // Accumulate negatively so the minimum signed value is representable.
+    const Int limit = negative ? std::numeric_limits<Int>::min() : -std::numeric_limits<Int>::max();
+    Int parsed = 0;
+    while (*s >= '0' && *s <= '9') {
+        const int digit = *s++ - '0';
+        if (parsed < (limit + digit) / 10)
+            return false;
+        parsed = parsed * 10 - digit;
+    }
+    value = negative ? parsed : -parsed;
+    return true;
+}
+
+template <typename Char>
+static bool parseInt(const Char *s, int &value)
+{
+    while (*s == ' ' || *s == '\t')
+        ++s;
+    if (s[0] != '0' || s[1] != 'x')
+        return parseSignedDecimal(s, value) && (*s == 0 || *s == ' ' || *s == '\t');
+
+    value = 0;
+    s += 2;
+    unsigned int bits = 0;
+    const auto maxBits = std::numeric_limits<unsigned int>::max();
+    const Char *start = s;
+    while (*s && *s != ' ' && *s != '\t') {
+        const int digit = hexDigit(*s++);
+        if (digit < 0 || bits > (maxBits - digit) / 16)
+            return false;
+        bits = bits * 16 + digit;
+    }
+    // Settings also use full-width hexadecimal colors, such as 0xFF000000.
+    value = bits <= std::numeric_limits<int>::max() ? static_cast<int>(bits)
+                                                   : -1 - static_cast<int>(maxBits - bits);
+    return s != start;
+}
+
 bool lString32::atoi( int &n ) const
 {
-    n = 0;
-    int sgn = 1;
-    const lChar32 * s = c_str();
-    while (*s == ' ' || *s == '\t')
-        s++;
-    if ( s[0]=='0' && s[1]=='x') {
-        s+=2;
-        for (;*s;) {
-            int d = hexDigit(*s++);
-            if ( d>=0 )
-                n = (n<<4) | d;
-        }
-        return true;
-    }
-    if (*s == '-')
-    {
-        sgn = -1;
-        s++;
-    }
-    else if (*s == '+')
-    {
-        s++;
-    }
-    if ( !(*s>='0' && *s<='9') )
-        return false;
-    while (*s>='0' && *s<='9')
-    {
-        if (n > INT_MAX/10) {
-            return false;
-        }
-        n = n * 10 + ( (*s++)-'0' );
-    }
-    if ( sgn<0 )
-        n = -n;
-    return *s=='\0' || *s==' ' || *s=='\t';
+    return parseInt(c_str(), n);
 }
 
 bool lString32::atoi( lInt64 &n ) const
 {
-    n = 0;
-    int sgn = 1;
-    const lChar32 * s = c_str();
-    while (*s == ' ' || *s == '\t')
-        s++;
-    if (*s == '-')
-    {
-        sgn = -1;
-        s++;
-    }
-    else if (*s == '+')
-    {
-        s++;
-    }
-    if ( !(*s>='0' && *s<='9') )
-        return false;
-    while (*s>='0' && *s<='9')
-    {
-        if (n > __INT64_MAX__/10)
-            return false;
-        n = n * 10 + ( (*s++)-'0' );
-    }
-    if ( sgn<0 )
-        n = -n;
-    return *s=='\0' || *s==' ' || *s=='\t';
+    const lChar32 *s = c_str();
+    return parseSignedDecimal(s, n) && (*s == 0 || *s == ' ' || *s == '\t');
 }
 
 double lString32::atod() const {
@@ -1567,80 +1562,51 @@ double lString32::atod() const {
     return res ? d : 0.0;
 }
 
-bool lString32::atod( double &d, char dp ) const {
-    // Simplified implementation without overflow checking
-    int sign = 1;
-    unsigned long intg = 0;
-    unsigned long frac = 0;
-    unsigned long frac_div = 1;
-    unsigned int exp = 0;
-    int exp_sign = 1;
-    bool res = false;
-    const value_type * s = c_str();
+bool lString32::atod( double &d, char dp ) const
+{
+    const lChar32 *s = c_str();
     while (*s == ' ' || *s == '\t')
-        s++;
-    if (*s == '-') {
-        sign = -1;
-        s++;
-    }
-    else if (*s == '+') {
-        s++;
-    }
-    if (*s>='0' && *s<='9') {
-        res = true;
-        while (*s>='0' && *s<='9') {
-            intg = intg * 10 + ( (*s)-'0' );
-            s++;
+        ++s;
+    const bool negative = *s == '-';
+    if (*s == '-' || *s == '+')
+        ++s;
+    if (*s < '0' || *s > '9')
+        return false;
+
+    double value = 0;
+    while (*s >= '0' && *s <= '9')
+        value = value * 10 + (*s++ - '0');
+    if (*s == dp) {
+        ++s;
+        if (*s < '0' || *s > '9')
+            return false;
+        double place = 0.1;
+        while (*s >= '0' && *s <= '9') {
+            value += place * (*s++ - '0');
+            place *= 0.1;
         }
     }
-    if (res && *s == dp) {
-        // decimal point found
-        s++;
-        res = false;
-        if (*s>='0' && *s<='9') {
-            res = true;
-            while (*s>='0' && *s<='9') {
-                frac = frac * 10 + ( (*s)-'0' );
-                s++;
-                frac_div *= 10;
-            }
+    if (*s == 'e' || *s == 'E') {
+        ++s;
+        const bool negativeExponent = *s == '-';
+        if (*s == '-' || *s == '+')
+            ++s;
+        if (*s < '0' || *s > '9')
+            return false;
+        int exponent = 0;
+        // Stop accumulating once the exponent is outside double's range.
+        while (*s >= '0' && *s <= '9') {
+            if (exponent < 1000)
+                exponent = exponent * 10 + (*s - '0');
+            ++s;
         }
+        if (value != 0 && exponent != 0)
+            value *= std::pow(10.0, negativeExponent ? -exponent : exponent);
     }
-    if (res && (*s == 'e' || *s == 'E')) {
-        // exponent part
-        s++;
-        if (*s == '-') {
-            exp_sign = -1;
-            s++;
-        }
-        else if (*s == '+') {
-            s++;
-        }
-        res = false;
-        if (*s>='0' && *s<='9') {
-            res = true;
-            while (*s>='0' && *s<='9') {
-                exp = exp * 10 + ( (*s)-'0' );
-                s++;
-            }
-        }
-    }
-    if (res && (*s != '\0' && *s != ' ' && *s != '\t')) {
-        // unprocessed characters left
-        res = false;
-    }
-    d = (double)intg;
-    if (frac_div > 1)
-        d += ((double)frac)/((double)frac_div);
-    if (exp > 1) {
-        double pwr = exp_sign > 0 ? 10.0 : 0.1;
-        for (unsigned int i = 0; i < exp; i++) {
-            d *= pwr;
-        }
-    }
-    if (sign < 0)
-        d = -d;
-    return res;
+    if ((*s != 0 && *s != ' ' && *s != '\t') || !std::isfinite(value))
+        return false;
+    d = negative ? -value : value;
+    return true;
 }
 
 #define STRING_HASH_MULT 31
@@ -2273,64 +2239,13 @@ int lString16::atoi() const
 
 bool lString16::atoi( int &n ) const
 {
-    n = 0;
-    int sgn = 1;
-    const lChar16 * s = c_str();
-    while (*s == ' ' || *s == '\t')
-        s++;
-    if ( s[0]=='0' && s[1]=='x') {
-        s+=2;
-        for (;*s;) {
-            int d = hexDigit(*s++);
-            if ( d>=0 )
-                n = (n<<4) | d;
-        }
-        return true;
-    }
-    if (*s == '-')
-    {
-        sgn = -1;
-        s++;
-    }
-    else if (*s == '+')
-    {
-        s++;
-    }
-    if ( !(*s>='0' && *s<='9') )
-        return false;
-    while (*s>='0' && *s<='9')
-    {
-        n = n * 10 + ( (*s++)-'0' );
-    }
-    if ( sgn<0 )
-        n = -n;
-    return *s=='\0' || *s==' ' || *s=='\t';
+    return parseInt(c_str(), n);
 }
 
 bool lString16::atoi( lInt64 &n ) const
 {
-    int sgn = 1;
-    const lChar16 * s = c_str();
-    while (*s == ' ' || *s == '\t')
-        s++;
-    if (*s == '-')
-    {
-        sgn = -1;
-        s++;
-    }
-    else if (*s == '+')
-    {
-        s++;
-    }
-    if ( !(*s>='0' && *s<='9') )
-        return false;
-    while (*s>='0' && *s<='9')
-    {
-        n = n * 10 + ( (*s++)-'0' );
-    }
-    if ( sgn<0 )
-        n = -n;
-    return *s=='\0' || *s==' ' || *s=='\t';
+    const lChar16 *s = c_str();
+    return parseSignedDecimal(s, n) && (*s == 0 || *s == ' ' || *s == '\t');
 }
 
 lUInt32 lString16::getHash() const
@@ -2654,28 +2569,27 @@ lString8 & lString8::append(const lChar8 * str)
     return *this;
 }
 
+template <typename String>
+static String &appendSignedDecimal(String &text, lInt64 value)
+{
+    typename String::value_type digits[24];
+    auto *end = digits + sizeof(digits) / sizeof(*digits);
+    auto *start = end;
+    lUInt64 magnitude = static_cast<lUInt64>(value);
+    if (value < 0)
+        magnitude = 0 - magnitude;
+    do {
+        *--start = '0' + magnitude % 10;
+        magnitude /= 10;
+    } while (magnitude);
+    if (value < 0)
+        *--start = '-';
+    return text.append(start, end - start);
+}
+
 lString8 & lString8::appendDecimal(lInt64 n)
 {
-    lChar8 buf[24];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return append(1, '0');
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n; n/=10 )
-    {
-        buf[i++] = '0' + (n % 10);
-    }
-    reserve(length() + i + negative);
-    if (negative)
-        append(1, '-');
-    for (int j=i-1; j>=0; j--)
-        append(1, buf[j]);
-    return *this;
+    return appendSignedDecimal(*this, n);
 }
 
 lString8 & lString8::appendHex(lUInt64 n)
@@ -2697,26 +2611,7 @@ lString8 & lString8::appendHex(lUInt64 n)
 
 lString16 & lString16::appendDecimal(lInt64 n)
 {
-    lChar16 buf[24];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return append(1, '0');
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n; n/=10 )
-    {
-        buf[i++] = '0' + (n % 10);
-    }
-    reserve(length() + i + negative);
-    if (negative)
-        append(1, '-');
-    for (int j=i-1; j>=0; j--)
-        append(1, buf[j]);
-    return *this;
+    return appendSignedDecimal(*this, n);
 }
 
 lString16 & lString16::appendHex(lUInt64 n)
@@ -2738,26 +2633,7 @@ lString16 & lString16::appendHex(lUInt64 n)
 
 lString32 & lString32::appendDecimal(lInt64 n)
 {
-    lChar32 buf[24];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return append(1, '0');
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n; n/=10 )
-    {
-        buf[i++] = '0' + (n % 10);
-    }
-    reserve(length() + i + negative);
-    if (negative)
-        append(1, '-');
-    for (int j=i-1; j>=0; j--)
-        append(1, buf[j]);
-    return *this;
+    return appendSignedDecimal(*this, n);
 }
 
 lString32 & lString32::appendHex(lUInt64 n)
@@ -3225,76 +3101,26 @@ lString8 & lString8::trim()
 
 int lString8::atoi() const
 {
-    int sgn = 1;
     int n = 0;
-    const lChar8 * s = c_str();
-    while (*s == ' ' || *s == '\t')
-        s++;
-    if (*s == '-')
-    {
-        sgn = -1;
-        s++;
-    }
-    else if (*s == '+')
-    {
-        s++;
-    }
-    while (*s>='0' && *s<='9')
-    {
-        n = n * 10 + ( (*s)-'0' );
-        s++;
-    }
-    return (sgn>0)?n:-n;
+    const lChar8 *s = c_str();
+    parseSignedDecimal(s, n);
+    return n;
 }
 
 lInt64 lString8::atoi64() const
 {
-    int sgn = 1;
     lInt64 n = 0;
-    const lChar8 * s = c_str();
-    while (*s == ' ' || *s == '\t')
-        s++;
-    if (*s == '-')
-    {
-        sgn = -1;
-        s++;
-    }
-    else if (*s == '+')
-    {
-        s++;
-    }
-    while (*s>='0' && *s<='9')
-    {
-        n = n * 10 + ( (*s)-'0' );
-        s++;
-    }
-    return (sgn>0) ? n : -n;
+    const lChar8 *s = c_str();
+    parseSignedDecimal(s, n);
+    return n;
 }
 
 // constructs string representation of integer
 lString8 lString8::itoa( int n )
 {
-    lChar8 buf[16];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return cs8("0");
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n; n/=10 )
-    {
-        buf[i++] = '0' + (n%10);
-    }
-    lString8 res;
-    res.reserve(i+negative);
-    if (negative)
-        res.append(1, '-');
-    for (int j=i-1; j>=0; j--)
-        res.append(1, buf[j]);
-    return res;
+    lString8 result;
+    result.appendDecimal(n);
+    return result;
 }
 
 // constructs string representation of integer
@@ -3318,27 +3144,9 @@ lString8 lString8::itoa( unsigned int n )
 // constructs string representation of integer
 lString8 lString8::itoa( lInt64 n )
 {
-    lChar8 buf[32];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return cs8("0");
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n; n/=10 )
-    {
-        buf[i++] = '0' + (n%10);
-    }
-    lString8 res;
-    res.reserve(i+negative);
-    if (negative)
-        res.append(1, '-');
-    for (int j=i-1; j>=0; j--)
-        res.append(1, buf[j]);
-    return res;
+    lString8 result;
+    result.appendDecimal(n);
+    return result;
 }
 
 // constructs string representation of integer
@@ -3356,27 +3164,9 @@ lString16 lString16::itoa( unsigned int n )
 // constructs string representation of integer
 lString16 lString16::itoa( lInt64 n )
 {
-    lChar16 buf[32];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return lString16("0");
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n && i<30; n/=10 )
-    {
-        buf[i++] = (lChar16)('0' + (n%10));
-    }
-    lString16 res;
-    res.reserve(i+negative);
-    if (negative)
-        res.append(1, L'-');
-    for (int j=i-1; j>=0; j--)
-        res.append(1, buf[j]);
-    return res;
+    lString16 result;
+    result.appendDecimal(n);
+    return result;
 }
 
 // constructs string representation of integer
@@ -3412,27 +3202,9 @@ lString32 lString32::itoa( unsigned int n )
 // constructs string representation of integer
 lString32 lString32::itoa( lInt64 n )
 {
-    lChar32 buf[32];
-    int i=0;
-    int negative = 0;
-    if (n==0)
-        return cs32("0");
-    else if (n<0)
-    {
-        negative = 1;
-        n = -n;
-    }
-    for ( ; n && i<30; n/=10 )
-    {
-        buf[i++] = (lChar32)('0' + (n%10));
-    }
-    lString32 res;
-    res.reserve(i+negative);
-    if (negative)
-        res.append(1, U'-');
-    for (int j=i-1; j>=0; j--)
-        res.append(1, buf[j]);
-    return res;
+    lString32 result;
+    result.appendDecimal(n);
+    return result;
 }
 
 // constructs string representation of integer

@@ -146,7 +146,7 @@ bool CRLinksDialog::onCommand( int command, int params )
             CRToolButton * button = _toolBar->getCurrentButton();
             if (NULL != button && button->isEnabled())
                 _wm->postCommand( button->getCommand(), button->getParam());
-            return false;
+            return true;
         } else if ( _docview->goSelectedLink() ) {
             activate( true );
         }

@@ -35,6 +35,16 @@ static int OpenTask(const char *file,int argc,const char *const *argv,int taskFl
 #include "../cr3gui/src/dictionary_ui.h"
 static void tick() { void (*callback)()=timer; timer=NULL; if (callback) callback(); }
 int main() {
+    CRGUIAcceleratorTableRef dictionaryKeys(new CRGUIAcceleratorTable());
+    CRGUIAcceleratorTableRef readerKeys(new CRGUIAcceleratorTable());
+    dictionaryKeys->add(12, 0, MCMD_CANCEL, 0);
+    readerKeys->add(12, 0, DCMD_PAGEUP, 0);
+    readerKeys->add(13, 0, DCMD_PAGEDOWN, 0);
+    auto activeKeys = dictview::withPageKeys(dictionaryKeys, readerKeys);
+    CHECK(activeKeys->findKeyAccelerator(12, 0)->commandId == MCMD_CANCEL);
+    CHECK(activeKeys->findKeyAccelerator(13, 0)->commandId == DCMD_PAGEDOWN);
+    CHECK(!dictionaryKeys->findKeyAccelerator(13, 0));
+    CHECK(dictview::withPageKeys(CRGUIAcceleratorTableRef(), readerKeys)->findKeyAccelerator(12, 0)->commandId == DCMD_PAGEUP);
     // No font manager is initialized: the title indicator must still render.
     LVGrayDrawBuf canvas(100,60,8); canvas.FillRect(0,0,100,60,0xffffff);
     dictview::dropdown(canvas,lvRect(0,0,100,60));

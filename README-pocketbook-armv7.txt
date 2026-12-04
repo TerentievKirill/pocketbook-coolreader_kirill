@@ -1,15 +1,25 @@
 CoolReader for PocketBook - shared ARMv7 Linux package
 =================================================================
 
-One application executable is used on all four models below. Runtime device
+One application executable provides 22 Linux device profiles, including the
+six firmware-qualified models below. Runtime device
 profiles select display defaults. This package is a laboratory-tested candidate;
 its current binary has NOT been tested on a physical reader.
 
 Models and firmware snapshots used for verification:
   Touch HD 3 / PB632   U632.6.11.2001
+  Verse / PB629       U629.6.11.2020
   Verse Pro / PB634    U634.6.10.3425
   Era / PB700         U700.6.10.3209
   InkPad 4 / PB743G   U743g.6.11.1683
+  InkPad Color 3 / PB743K3   U743k3.6.10.2854
+
+Experimental USB profiles: PB618, PB619, PB627, PB628, PB631, PB633,
+PB634K3, PB700K3, PB710, PB740, PB740-2, PB740-3, PB741, PB743C,
+PB970 and PB1040. These need firmware and hardware validation;
+they share the automatic update channel. Color screens display grayscale.
+InkPad One requires a separate hard-float build; Android models require an
+Android application and cannot run this package.
 
 These firmware snapshots are evidence, not an exact-version whitelist.
 Known models select the highest supported API level at or below the installed
@@ -19,6 +29,52 @@ are allowed; compatible system libraries remain necessary. This package requires
 modern ARM Linux soft-float userland; it is not an Android, ARM64 or hard-float
 build. Older PocketBook firmware may not supply its required system libraries.
 The compiled CPU baseline is ARMv7-A, NEON/VFPv3, softfp calling convention.
+
+New in 1.0.12
+-------------
+EPUB and FB2 opening, page turns and in-book search do less repeated work.
+Long dictionary definitions, the Entries list and search suggestions have
+vertical scrollbars. Swipe the content, drag the thumb or tap the track.
+Entries is available in the compact header. Dictionary entries preserve rich
+formatting and show bold headwords and italic pronunciation where identifiable.
+See doc/release-notes.md for details.
+
+New in 1.0.11
+-------------
+Choose the interface language in Settings. The choice is applied on Done and
+saved across restarts. Shipped translations cover the current interface.
+Reading and battery percentages remain visible with the chapter countdown.
+The battery percentage appears next to the icon, and percentages are whole numbers.
+InkPad Color 3 passes software checks on U743k3.6.10.2854.
+
+New in 1.0.10
+-------------
+CoolReader adds 12 dictionary downloads and remembers the dictionary chosen for
+each book. The chooser suggests options based on a new book's language.
+Missing lookups offer matching words and dictionary actions when available.
+Swipe to read long definitions. The optional dictionary toolbar is off by
+default. Touch HD 3 waits 250 ms before looking up a newly selected word.
+In-book search keeps its match-navigation controls visible on touch models.
+
+New in 1.0.9
+------------
+EPUB and FB2 opening, search, page lookup, contents and painting avoid repeated
+work. Bounded image caches and archive indexes reduce decoding and scanning.
+Opening a book directly skips the welcome document. Default-reader settings can
+apply multiple format groups together. All 22 registered Linux profiles share
+the automatic-update channel; the 17 additional profiles remain experimental.
+Color readers display grayscale. InkPad One and Android models need separate builds.
+See the bundled release notes for validation and compatibility limits.
+
+New in 1.0.8
+------------
+Settings no longer reads past the translation catalog when a key is missing,
+fixing the Russian-language Settings crash. The Russian catalog covers all
+current UI keys, including dictionary downloads, update dialogs and errors.
+Verse PB629 with U629.6.11.2020 now has a device profile with 212 DPI defaults.
+Book info, bookmarks, notes, recent books, contents, Help, shortcuts and tap-zone
+settings use the current navigation and typography. Book metadata is shown as
+stacked labels and values; long values wrap and special characters are preserved.
 
 Reader menu
 -----------
@@ -39,14 +95,25 @@ directions of English/Russian, English/Czech and Russian/Czech translation.
 Each item shows its download size and whether it is installed. Downloads can
 be cancelled, are verified before installation and keep existing files intact.
 Once installed, open Dictionary and tap its name at the top to select a pack;
-no restart is needed. The dictionary picker also has Get dictionaries.
-The lookup window has labeled Search, Entries, Pick word, Google, Wikipedia
-and Close controls. Tap an entire entry row to open its definition; use the
-Previous and Next buttons below the list to browse more entries.
+no restart is needed. CoolReader remembers the dictionary you choose for each
+book. On the first lookup in a book with no saved choice, the picker suggests
+an installed dictionary that matches the book language when one is available.
+The dictionary picker also has Get dictionaries.
+Enable Settings > Controls > Dictionary toolbar to show Search, Entries, Pick
+word, Google and Wikipedia in the lookup window. The toolbar is off by default.
+Tap an entry row to open its definition. Swipe up or down within a long
+definition to change pages, or tap the lower or upper half. The dictionary
+header shows your position when the definition spans multiple pages. Suggestions
+match the beginning of the word or a related form listed by the dictionary. If
+there are no matches, use Edit word or try a dictionary for the lookup language.
+If a suitable dictionary is available for download, you can start the download
+from the same panel.
 Packs are stored in system/dictionaries. To install your own StarDict dictionary,
-copy its whole folder there: .ifo, .idx (or .idx.gz), .dict (or .dict.dz), and
-optional .syn files. Dictionaries in applications/koreader/data/dict are also
-recognized, so CoolReader and KOReader can share the same files. Text and HTML
+extract the archive and copy its whole folder there. Keep the .ifo, .idx (or
+.idx.gz), .dict (or .dict.dz), and any .syn or .syn.gz files together. Open
+Dictionary and tap its name to refresh the picker and select the copied pack.
+Dictionaries in applications/koreader/data/dict are also recognized, so
+CoolReader and KOReader can share the same files. Text and HTML
 definitions are supported; audio and external dictionary media are not installed.
 Factory-protected dictionaries can
 remain unavailable to third-party apps; downloading a pack avoids that limit.
@@ -68,11 +135,12 @@ Install and return to a previous installation
    welcome book; subsequent launches reopen the last existing book.
 5. To return to the previous build, close CoolReader and restore your backups.
 
-Library file associations are optional and differ across firmware. Preserve the
-existing system/config/extensions.cfg. For a supported text format such as EPUB
-or FB2, append ,cr3-pb.app to its comma-separated application list, keeping the
-existing stock readers. Do not replace the configuration with the comment-only
-system/share/cr3/doc/extensions.cfg.example. PDFs remain with the existing PDF readers.
+To make CoolReader the default in PocketBook Library, open Settings > Default
+reader. Select one or more groups, such as FictionBook and EPUB, or select
+All supported formats. Tap Done to apply the selection. Other readers remain
+available through Open with. CoolReader backs up an existing
+system/config/extensions.cfg to extensions.cfg.bak when it changes the file.
+Reopen the Library if it still uses the previous reader.
 
 Defaults and runtime device selection
 ------------------------------------
@@ -139,7 +207,7 @@ model, exact firmware and logs:
   system/cr3-pb.crash.log
 
 system/share/cr3/metadata/build-info.json binds this package to its source, exact executable, primary ARM
-regressions and the three additional firmware qualification reports. Automated
+regressions and the four additional firmware qualification reports. Automated
 checks exercise software interfaces and rendering, not actual hardware behavior.
 
 Source and license: GPL version 2; see system/share/cr3/licenses/COPYING and

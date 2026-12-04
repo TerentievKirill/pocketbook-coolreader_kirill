@@ -1,3 +1,4 @@
+#include "reader_ui.h"
 //
 // C++ Implementation: bookmarks dialog
 //
@@ -25,7 +26,16 @@ void CRBookmarkMenuItem::Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin,
 {
     _itemDirty = false;
     if ( !_bookmark ) {
+        _label = (_menu && _menu->isSettingsEditor() ? lString32::itoa(_id) + U" · " : lString32()) + lString32(_("Empty slot"));
         CRMenuItem::Draw( buf, rc, skin, valueSkin, selected );
+        return;
+    }
+    if (_menu && _menu->isSettingsEditor()) {
+        _label = lString32(_("Page $1 ($2%)"));
+        _label.replaceIntParam(1, _page + 1);
+        _label.replaceIntParam(2, _bookmark->getPercent() / 100);
+        _label << "  " << _bookmark->getTitleText();
+        _menu->drawSettingsItem(*this, buf, rc, selected);
         return;
     }
     lvRect itemBorders = skin->getBorderWidths();
@@ -44,7 +54,7 @@ void CRBookmarkMenuItem::Draw( LVDrawBuf & buf, lvRect & rc, CRRectSkinRef skin,
     }
     lString32 postext(_("Page $1 ($2%)"));
     postext.replaceIntParam(1, _page+1);
-    postext.replaceParam(2, lString32::itoa( _bookmark->getPercent()/100 ) << "." << fmt::decimal(_bookmark->getPercent()%100));
+    postext.replaceIntParam(2, _bookmark->getPercent() / 100);
     postext << "  " << _bookmark->getTitleText();
     skin->drawText( buf, posRect, postext );
     if ( !text.empty() )
@@ -156,23 +166,14 @@ void CRBookmarkMenu::showContextMenu()
 	_contextMenu[2].type = item->getBookmark() ? ITEM_ACTIVE : ITEM_INACTIVE;
         int y = clientRect.top + (itemSize.y + separatorHeight) * (_selectedItem - _topItem) +
 			((itemSize.y + separatorHeight)/4);
-	if (_contextMenu[0].text == NULL) {
-		_contextMenu[0].text = (char *)_("Set bookmark");
-		_contextMenu[1].text = (char *)_("Go to bookmark");
-		_contextMenu[2].text = (char *)_("Delete bookmark");
-	}
+	_contextMenu[0].text = (char *)_("Set bookmark");
+	_contextMenu[1].text = (char *)_("Go to bookmark");
+	_contextMenu[2].text = (char *)_("Delete bookmark");
 	OpenMenu(_contextMenu, 
 		_goToMode ? DCMD_BOOKMARK_GO_N : DCMD_BOOKMARK_SAVE_N,
 		ScreenWidth()/4, 
 		y, 
 		handle_contextMenu);
-}
-
-void CRBookmarkMenu::handleContextMenu(int index)
-{
-    _wm->postCommand(index, 0);
-    _wm->processPostedEvents();
-    _wm->resetTillUp();
 }
 
 #endif
@@ -188,6 +189,7 @@ CRBookmarkMenu::CRBookmarkMenu(CRGUIWindowManager * wm, LVDocView * docview, int
         acc = _wm->getAccTables().get("menu");
     setAccelerators( acc );
     setSkinName(lString32("#bookmarks"));
+    styleReaderMenu(this);
     int mc = getSkin()->getMinItemCount();
     if ( _pageItems < mc )
         _pageItems = mc;
@@ -312,20 +314,12 @@ void CRCitesMenu::showContextMenu()
     lvPoint itemSize = getMaxItemSize();
     int y = clientRect.top + (itemSize.y + separatorHeight) * (_selectedItem - _topItem) +
                         ((itemSize.y + separatorHeight)/4);
-    if (_cites_contextMenu[0].text == NULL) {
-        _cites_contextMenu[0].text = (char *)_("Go to citation");
-        _cites_contextMenu[1].text = (char *)_("Delete citation");
-    }
+    _cites_contextMenu[0].text = (char *)_("Go to citation");
+    _cites_contextMenu[1].text = (char *)_("Delete citation");
     OpenMenu(_cites_contextMenu, DCMD_BOOKMARK_GO_N, ScreenWidth()/4, y,
                 handle_citesContextMenu);
 }
 
-void CRCitesMenu::handleContextMenu(int index)
-{
-    _wm->postCommand(index, 0);
-    _wm->processPostedEvents();
-    _wm->resetTillUp();
-}
 #endif
 
 CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numItems, lvRect & rc)
@@ -337,6 +331,7 @@ CRCitesMenu::CRCitesMenu(CRGUIWindowManager * wm, LVDocView * docview, int numIt
         acc = _wm->getAccTables().get("menu");
     setAccelerators( acc );
     setSkinName(lString32("#cites-list"), lString32("#bookmarks"));
+    styleReaderMenu(this);
     int mc = getSkin()->getMinItemCount();
     if ( _pageItems < mc )
         _pageItems = mc;
@@ -423,7 +418,7 @@ bool CRCitesMenu::onCommand( int command, int params )
 void CRCitesMenu::goToCitePage(int selecteditem)
 {
     if (selecteditem >= 0 && selecteditem < _items.length()) {
-        CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[_selectedItem]);
+        CRBookmarkMenuItem *item = static_cast<CRBookmarkMenuItem *>(_items[selecteditem]);
         if (item->getBookmark() == NULL)
             closeMenu(MCMD_CITE);
         else

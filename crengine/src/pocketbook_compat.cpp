@@ -1,4 +1,5 @@
 #include "lvdocview.h"
+#include "cri18n.h"
 
 // PocketBook navigation helpers carried forward from this fork.
 
@@ -51,41 +52,31 @@ LVArray<int> & LVDocView::getSectionBoundsPages() {
     return m_section_bounds_page;
 }
 
+int LVDocView::getChapterPagesRemaining(int pageIndex, int pageCount) {
+    const LVArray<int> &bounds = getSectionBounds();
+    int remaining = 0;
+    for (int i = 0; i < bounds.length(); ++i) {
+        int boundaryPage = (int)((lInt64)bounds[i] * pageCount / 10000);
+        if (boundaryPage >= pageIndex) {
+            remaining = boundaryPage - pageIndex;
+            if (i != bounds.length() - 1)
+                ++remaining;
+            break;
+        }
+    }
+    // Omit the countdown if it duplicates the number of pages left in the book.
+    return remaining + pageIndex + 1 == pageCount ? -1 : remaining;
+}
+
 lString32 LVDocView::getPageHeaderPages(int pageIndex, int pageCount, bool pagesTilChapterEnd) {
-
-    LVArray<int> dummy;
-
-    // Get page info
     lString32 pageinfo;
     if (pageCount > 0) {
-        pageinfo += fmt::decimal(pageIndex + 1);
-        if ( !pageinfo.empty() )
-            pageinfo += " / ";
-
-        if( pagesTilChapterEnd ) {
-            LVArray<int> & sbounds = dummy;
-            sbounds = getSectionBounds();
-            int pageToBorder = 0;
-            int lenght_index = sbounds.length();
-            if ( pageCount ) {
-                for ( int sbound_index = 0; sbound_index < lenght_index; sbound_index++ ) {
-                    int pTB = (int) ( ( (lInt64) sbounds[sbound_index] * pageCount ) / 10000 );
-
-                    if ( pTB >= pageIndex ) {
-                        pageToBorder = pTB - pageIndex;
-                        // last chapter
-                        if ( sbound_index != lenght_index - 1 )
-                            pageToBorder++;
-                        break;
-                    }
-                }
-            }
-            if( pageToBorder + pageIndex + 1 != pageCount ) {
-                pageinfo += fmt::decimal( pageToBorder );
-                pageinfo += " / ";
-            }
+        pageinfo << fmt::decimal(pageIndex + 1) << " / ";
+        if (pagesTilChapterEnd) {
+            int remaining = getChapterPagesRemaining(pageIndex, pageCount);
+            if (remaining >= 0)
+                pageinfo << fmt::decimal(remaining) << " / ";
         }
-
         pageinfo += fmt::decimal(pageCount);
     }
 
@@ -159,7 +150,7 @@ lString32 LVDocView::getCurrentChapterName(int currentPage) {
 
         // Start
         if( cp >= 1 ) {
-            plus = U" - Start";
+            plus = U" - " + _32("Start");
         }
         prevPage = page;
 
@@ -173,7 +164,7 @@ lString32 LVDocView::getCurrentChapterName(int currentPage) {
 
             index++;
             if( cp >= page ) {
-                plus = U" - Section " + lString32::itoa(index);
+                plus = U" - " + _32("Section") + U" " + lString32::itoa(index);
             }
             else {
                 break;
@@ -183,7 +174,7 @@ lString32 LVDocView::getCurrentChapterName(int currentPage) {
 
         // End
         if( cp == getPageCount() ) {
-            plus = U" - End";
+            plus = U" - " + _32("End");
         }
 
         // Return if got value
