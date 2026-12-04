@@ -2711,9 +2711,3 @@ msgstr "Език на устройството"
 
 msgid "Could not change the interface language."
 msgstr "Езикът на интерфейса не можа да се смени."
-
-msgid "Definition"
-msgstr "Определение"
-
-msgid "Swipe ↑↓"
-msgstr "Плъзнете ↑↓"

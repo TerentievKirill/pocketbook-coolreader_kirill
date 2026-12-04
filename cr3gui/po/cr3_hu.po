@@ -2719,9 +2719,3 @@ msgstr "A készülék nyelve"
 
 msgid "Could not change the interface language."
 msgstr "Nem sikerült megváltoztatni a kezelőfelület nyelvét."
-
-msgid "Definition"
-msgstr "Definíció"
-
-msgid "Swipe ↑↓"
-msgstr "Húzza ↑↓"

@@ -342,12 +342,22 @@ static void checkDictionaryScrolling(CRPocketBookWindowManager &wm, CRPocketBook
         CHECK(panel.onTouchEvent(x, forward ? top : bottom, CRTOUCH_UP));
     };
     auto &article = *dictionary.getDocView();
+    CHECK(article.getPageMargins().right >= dictview::Scrollbar::gutterWidth);
     CHECK(article.getPageCount() > 1 && article.getCurPage() == 0);
     swipe(true);
     CHECK(article.getCurPage() == 1 && !dictionary.isArticleListActive());
-    const dictview::PageNavigation definition(header.buttons[0], 1, article.getPageCount(), 1);
-    tap(definition.previous);
+    const dictview::Scrollbar secondPage(client, 1, article.getPageCount(), 1);
+    tap(lvRect(secondPage.hitArea.left, client.top, secondPage.hitArea.right, secondPage.track.top));
     CHECK(article.getCurPage() == 0);
+    const dictview::Scrollbar firstPage(client, 0, article.getPageCount(), 1);
+    const int thumbX = (firstPage.thumb.left + firstPage.thumb.right) / 2;
+    const int thumbY = (firstPage.thumb.top + firstPage.thumb.bottom) / 2;
+    CHECK(panel.onTouchEvent(thumbX, thumbY, CRTOUCH_DOWN));
+    CHECK(article.getCurPage() == 0);
+    CHECK(panel.onTouchEvent(thumbX, firstPage.hitArea.bottom, CRTOUCH_MOVE));
+    CHECK(panel.onTouchEvent(thumbX, firstPage.hitArea.bottom, CRTOUCH_UP));
+    CHECK(article.getCurPage() == article.getPageCount() - 1);
+    CHECK(!dictionary.hasCapturedTouch());
 
     const lvRect firstRow = dictview::Entries(client).row(0);
     const auto checkWord = [&](int index) {
@@ -365,21 +375,36 @@ static void checkDictionaryScrolling(CRPocketBookWindowManager &wm, CRPocketBook
     dictionary.translate(U"anchor");
     tap(header.buttons[PB_DICT_ARTICLE_LIST]);
     CHECK(panel.onCommand(DCMD_PAGEDOWN, 0));
-    const dictview::PageNavigation entries(header.buttons[0], true, true);
-    tap(entries.previous);
+    const dictview::Scrollbar entries(client, true, true);
+    tap(lvRect(entries.hitArea.left, client.top, entries.hitArea.right, entries.track.top));
     tap(firstRow);
     CHECK(!dictionary.isArticleListActive());
     CHECK(article.getDocument()->getRootNode()->getText().startsWith(U"anchor"));
 
-    dictionary.translate(U"word");
-    CHECK(dictionary.isArticleListActive());
-    const dictview::PageNavigation suggestions(header.buttons[0], 0, 8, rows);
-    tap(suggestions.next);
+    const auto dragScrollbar = [&](const dictview::Scrollbar &bar, int targetY) {
+        const int x = (bar.thumb.left + bar.thumb.right) / 2;
+        const int y = (bar.thumb.top + bar.thumb.bottom) / 2;
+        CHECK(panel.onTouchEvent(x, y, CRTOUCH_DOWN));
+        CHECK(panel.onTouchEvent(x, targetY, CRTOUCH_MOVE));
+        CHECK(panel.onTouchEvent(x, targetY, CRTOUCH_UP));
+        CHECK(!dictionary.hasCapturedTouch());
+    };
+    tap(header.buttons[PB_DICT_ARTICLE_LIST]);
+    const dictview::Scrollbar firstEntries(client, false, true);
+    dragScrollbar(firstEntries, firstEntries.track.bottom);
     tap(firstRow);
-    checkWord(rows);
+    checkWord(rows - 1);
 
     dictionary.translate(U"word");
-    tap(suggestions.next);
+    CHECK(dictionary.isArticleListActive());
+    const dictview::Scrollbar suggestions(client, 0, 8, rows);
+    dragScrollbar(suggestions, suggestions.hitArea.bottom);
+    tap(firstRow);
+    checkWord((8 - 1) / rows * rows);
+
+    dictionary.translate(U"word");
+    const dictview::Scrollbar secondSuggestions(client, rows, 8, rows);
+    tap(secondSuggestions.thumb);
     swipe(false);
     tap(firstRow);
     checkWord(0);

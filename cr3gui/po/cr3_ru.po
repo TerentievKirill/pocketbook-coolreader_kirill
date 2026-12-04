@@ -2832,9 +2832,3 @@ msgstr "Язык устройства"
 
 msgid "Could not change the interface language."
 msgstr "Не удалось изменить язык интерфейса."
-
-msgid "Definition"
-msgstr "Значение"
-
-msgid "Swipe ↑↓"
-msgstr "Смахните ↑↓"

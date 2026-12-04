@@ -2751,9 +2751,3 @@ msgstr "No s’ha pogut canviar l’idioma de la interfície."
 #, fuzzy
 #~ msgid "Go to cite"
 #~ msgstr "Vés a la pàgina"
-
-msgid "Definition"
-msgstr "Definició"
-
-msgid "Swipe ↑↓"
-msgstr "Llisqueu ↑↓"

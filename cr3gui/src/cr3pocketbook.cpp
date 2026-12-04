@@ -1896,11 +1896,15 @@ private:
     int _translateResult;
     PbDictionary::ArticleSnapshot _pendingArticle;
     dictview::TouchGesture _touch;
+    int _scrollbarGrabOffset = -1;
+    int _scrollbarDragY = 0;
 private:
     void scrollArticle(bool forward);
     void scrollDictionary(bool forward);
     bool canBrowseEntries();
-    dictview::PageNavigation pageNavigation(const lvRect &caption);
+    dictview::Scrollbar articleScrollbar();
+    bool onScrollbarTouch(const lvPoint &point, CRGUITouchEventType event);
+    void resetTouch() { _touch.reset(); _scrollbarGrabOffset = -1; }
     void searchDictionary();
     void showMiss(const lString32 &word);
     void showWordSuggestions();
@@ -1930,7 +1934,7 @@ public:
     virtual bool onCommand( int command, int params );
 
     virtual bool onTouchEvent( int x, int y, CRGUITouchEventType evType );
-    bool hasCapturedTouch() const { return _touch.captured(); }
+    bool hasCapturedTouch() const { return _touch.captured() || _scrollbarGrabOffset >= 0; }
     void prepareBookDictionary();
     void offerBookDictionary();
 
@@ -2003,7 +2007,8 @@ public:
     bool showSuggestions(const std::vector<stardict::Suggestion> &suggestions);
 #endif
     void scrollEntries(bool forward);
-    dictview::PageNavigation pageNavigation(const lvRect &caption) const;
+    dictview::Scrollbar scrollbar();
+    void seekSuggestions(int top, bool selectLast = false);
     void openEntryAt(const lvPoint &point);
     int getTopItem() { return _topItem; }
     int getSelectedItem() { return _selectedItem; }
@@ -3515,6 +3520,9 @@ CRPbDictionaryView::CRPbDictionaryView(CRGUIWindowManager * wm, CRPbDictionaryDi
             getDocView()->setPageMargins( clientSkin->getBorderWidths() );
         }
     }
+    lvRect margins = getDocView()->getPageMargins();
+    margins.right += dictview::Scrollbar::gutterWidth;
+    getDocView()->setPageMargins(margins);
     rect.top = rect.bottom - getDesiredHeight();
     _dictMenu = new CRPbDictionaryMenu(_wm, this);
     setRect(rect);
@@ -3559,7 +3567,7 @@ void CRPbDictionaryView::prepareBookDictionary()
     _pendingArticle.clear();
     _translateResult = 0;
     _selectedIndex = PB_DICT_DEACTIVATE;
-    _touch.reset();
+    resetTouch();
     loadDictionaries();
     if (openAvailableDictionary(savedBookDictionary(), defaultDictionary())) {
         getDocView()->createDefaultDocument(lString32::empty_str, Utf8ToUnicode(TR("@Word_not_found")));
@@ -3637,7 +3645,7 @@ CRPbDictionaryView::~CRPbDictionaryView()
 void CRPbDictionaryView::setRect( const lvRect & rc )
 {
     if (rc != _rect)
-        _touch.reset();
+        resetTouch();
     CRViewDialog::setRect(rc);
     _dictMenu->setRect(getRect());
 }
@@ -3676,12 +3684,8 @@ void CRPbDictionaryView::drawTitleBar()
     lvRect rc;
     CRWindowSkinRef skin = getSkin();
     if (skin.isNull() || !getTitleRect(rc)) return;
-    const bool toolbar = showToolbar();
-    const bool entries = canBrowseEntries();
     dictview::header(*_wm->getScreen()->getCanvas(),skin->getTitleSkin(),rc,
-        dictview::name(_caption),_selectedIndex,_active,toolbar,
-        pageNavigation(dictview::Header(rc, toolbar, entries).buttons[0]), entries,
-        isArticleListActive(), _wm->getScreen()->isTouchSupported());
+        dictview::name(_caption),_selectedIndex,_active,showToolbar(),canBrowseEntries());
 }
 
 void CRPbDictionaryView::draw()
@@ -3692,9 +3696,10 @@ void CRPbDictionaryView::draw()
     if (isArticleListActive()) {
         _dictMenu->draw();
     } else {
-        if (_missedWord.empty())
+        if (_missedWord.empty()) {
             CRViewDialog::draw();
-        else
+            articleScrollbar().draw(*_wm->getScreen()->getCanvas());
+        } else
             drawMiss();
         _dirty = false;
     }
@@ -3937,6 +3942,7 @@ void CRPbDictionaryView::launchDictBrowser(const char *urlBase) {
 
 void CRPbDictionaryView::closeDictionary()
 {
+    resetTouch();
     _active = false;
     _parent->activateDictView(false);
     _wm->postCommand(MCMD_CANCEL, 0);
@@ -4030,14 +4036,62 @@ bool CRPbDictionaryView::onCommand( int command, int params )
     return false;
 }
 
-dictview::PageNavigation CRPbDictionaryView::pageNavigation(const lvRect &caption)
+dictview::Scrollbar CRPbDictionaryView::articleScrollbar()
 {
-    if (isArticleListActive())
-        return _dictMenu->pageNavigation(caption);
-    if (!_missedWord.empty())
+    lvRect client;
+    if (!_missedWord.empty() || !getClientRect(client))
         return {};
     LVDocView *article = getDocView();
-    return dictview::PageNavigation(caption, article->getCurPage(), article->getPageCount(), article->getVisiblePageCount());
+    return dictview::Scrollbar(client, article->getCurPage(), article->getPageCount(), article->getVisiblePageCount());
+}
+
+bool CRPbDictionaryView::onScrollbarTouch(const lvPoint &point, CRGUITouchEventType event)
+{
+    if (event != CRTOUCH_DOWN && _scrollbarGrabOffset < 0)
+        return false;
+    const bool entries = isArticleListActive();
+    const auto scrollbar = entries ? _dictMenu->scrollbar() : articleScrollbar();
+    if (event == CRTOUCH_DOWN) {
+        if (!scrollbar.hitArea.isPointInside(point))
+            return false;
+        _touch.reset();
+        const bool onThumb = point.y >= scrollbar.thumb.top && point.y < scrollbar.thumb.bottom;
+        _scrollbarGrabOffset = onThumb ? point.y - scrollbar.thumb.top : scrollbar.thumb.height() / 2;
+        _scrollbarDragY = point.y;
+        if (onThumb)
+            return true;
+        if (scrollbar.relative) {
+            _dictMenu->scrollEntries(point.y >= scrollbar.thumb.bottom);
+            return true;
+        }
+    } else if (scrollbar.hitArea.isEmpty() || event == CRTOUCH_MULTI_TOUCH || event == CRTOUCH_DOUBLE) {
+        _scrollbarGrabOffset = -1;
+        return true;
+    } else if (event != CRTOUCH_MOVE && event != CRTOUCH_UP) {
+        return true;
+    }
+
+    const int top = point.y - _scrollbarGrabOffset;
+    if (event == CRTOUCH_UP)
+        _scrollbarGrabOffset = -1;
+    if (scrollbar.relative) {
+        const int distance = point.y - _scrollbarDragY;
+        if (std::abs(distance) >= std::max(16, scrollbar.track.height() / 4)) {
+            _scrollbarDragY = point.y;
+            _dictMenu->scrollEntries(distance > 0);
+        }
+        return true;
+    }
+    const int page = scrollbar.pageAt(top);
+    if (entries) {
+        if (top != scrollbar.thumb.top)
+            _dictMenu->seekSuggestions(page);
+        return true;
+    }
+    LVDocView *article = getDocView();
+    if (top != scrollbar.thumb.top && page != article->getCurPage() && article->goToPage(page))
+        Update();
+    return true;
 }
 
 void CRPbDictionaryView::scrollArticle(bool forward)
@@ -4062,6 +4116,7 @@ bool CRPbDictionaryView::onTouchEvent(int x,int y,CRGUITouchEventType evType)
 {
     if (!_active) return false;
     lvPoint point(x, y);
+    if (onScrollbarTouch(point, evType)) return true;
     lvRect title,client;
     switch (evType) {
     case CRTOUCH_DOWN:
@@ -4087,13 +4142,6 @@ bool CRPbDictionaryView::onTouchEvent(int x,int y,CRGUITouchEventType evType)
         return true;
     if (getTitleRect(title) && title.isPointInside(point)) {
         const dictview::Header header(title, showToolbar(), canBrowseEntries());
-        const auto navigation = pageNavigation(header.buttons[0]);
-        if (navigation.previous.isPointInside(point) || navigation.next.isPointInside(point)) {
-            scrollDictionary(navigation.next.isPointInside(point));
-            return true;
-        }
-        if (navigation.counter.isPointInside(point))
-            return true;
         int item = header.hit(x,y);
         if (item >= 0) {
             if (item==PB_DICT_GOOGLE || item==PB_DICT_WIKIPEDIA) {
@@ -4255,6 +4303,7 @@ void CRPbDictionaryView::translate(const lString32 &w)
 
 void CRPbDictionaryView::setTranslation(lString8 translation, bool html)
 {
+    resetTouch();
     _missedWord.clear();
     _suggestedDictionary.clear();
 #ifdef POCKETBOOK_FW6
@@ -4280,7 +4329,7 @@ void CRPbDictionaryView::doActivate()
 
 void CRPbDictionaryView::doDeactivate()
 {
-    _touch.reset();
+    resetTouch();
     setDirty();
     _parent->activateDictView(_active = false);
 }
@@ -4339,12 +4388,16 @@ void CRPbDictionaryMenu::draw()
     if (_pageUpdate) buf.FillRect(client,0xffffff);
     _parent->drawTitleBar();
     dictview::Entries layout(client);
+    const auto bar = scrollbar();
     CRMenuSkinRef skin = getSkin();
     for (int i = _topItem; i < getLastOnPage() && i - _topItem < layout.count; ++i) {
         if (!_pageUpdate && !_items[i]->isItemDirty()) continue;
         lvRect row = layout.row(i - _topItem);
+        if (!bar.hitArea.isEmpty())
+            row.right = bar.hitArea.left;
         _items[i]->Draw(buf,row,skin->getItemSkin(),skin->getValueSkin(),i==_selectedItem);
     }
+    bar.draw(buf);
     _pageUpdate = false; _dirty = false;
 }
 
@@ -4424,11 +4477,22 @@ bool CRPbDictionaryMenu::hasNextPage() const
     return _showingSuggestions ? _topItem + _pageItems < _items.length() : _entryPages.hasNextPage();
 }
 
-dictview::PageNavigation CRPbDictionaryMenu::pageNavigation(const lvRect &caption) const
+dictview::Scrollbar CRPbDictionaryMenu::scrollbar()
 {
+    lvRect client;
+    if (!getEntriesRect(client)) return {};
     if (_showingSuggestions)
-        return dictview::PageNavigation(caption, _topItem, _items.length(), _pageItems);
-    return dictview::PageNavigation(caption, hasPreviousPage(), hasNextPage());
+        return dictview::Scrollbar(client, _topItem, _items.length(), _pageItems);
+    return dictview::Scrollbar(client, hasPreviousPage(), hasNextPage());
+}
+
+void CRPbDictionaryMenu::seekSuggestions(int top, bool selectLast)
+{
+    if (top == _topItem) return;
+    _topItem = top;
+    _selectedItem = selectLast ? getLastOnPage() - 1 : _topItem;
+    invalidateMenu();
+    _parent->Update();
 }
 
 void CRPbDictionaryMenu::scrollEntries(bool forward)
@@ -4436,14 +4500,12 @@ void CRPbDictionaryMenu::scrollEntries(bool forward)
     if (forward ? !hasNextPage() : !hasPreviousPage())
         return;
     if (_showingSuggestions) {
-        _topItem += forward ? _pageItems : -_pageItems;
-        _selectedItem = forward ? _topItem : getLastOnPage() - 1;
-        invalidateMenu();
-    } else {
-        const bool changed = forward ? _entryPages.nextPage(_pageItems) : _entryPages.previousPage(_pageItems);
-        if (changed)
-            showPage(!forward);
+        seekSuggestions(_topItem + (forward ? _pageItems : -_pageItems), !forward);
+        return;
     }
+    const bool changed = forward ? _entryPages.nextPage(_pageItems) : _entryPages.previousPage(_pageItems);
+    if (changed)
+        showPage(!forward);
     _parent->Update();
 }
 

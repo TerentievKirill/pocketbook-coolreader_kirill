@@ -82,30 +82,46 @@ public:
         return moved ? TouchAction::None : TouchAction::Tap;
     }
 };
-inline lString32 articlePosition(int page, int pageCount, int visiblePages) {
-    if (visiblePages <= 0 || pageCount <= visiblePages)
-        return lString32();
-    int screens = (pageCount + visiblePages - 1) / visiblePages;
-    return lString32::itoa(std::min(screens, std::max(0, page) / visiblePages + 1)) + U" / " + lString32::itoa(screens);
-}
-struct PageNavigation {
-    lvRect previous, counter, next;
-    lString32 position;
-    bool canGoBack = false, canGoForward = false;
+struct Scrollbar {
+    static constexpr int gutterWidth = 24;
+    lvRect hitArea, track, thumb;
+    int lastSpread = 0;
+    int visiblePages = 1;
+    bool relative = false;
 
-    PageNavigation() = default;
-    PageNavigation(const lvRect &caption, int page, int pageCount, int visiblePages)
-        : PageNavigation(caption, visiblePages > 0 && page > 0, visiblePages > 0 && page + visiblePages < pageCount,
-                         articlePosition(page, pageCount, visiblePages)) {}
-    PageNavigation(const lvRect &caption, bool back, bool forward, const lString32 &label = lString32())
-        : position(label), canGoBack(back), canGoForward(forward) {
-        const int button = std::min((caption.width() - 36) / 8, caption.height());
-        if ((!back && !forward) || button <= 0)
+    Scrollbar() = default;
+    Scrollbar(const lvRect &client, int page, int pageCount, int visible)
+        : visiblePages(visible) {
+        if (visible <= 0 || pageCount <= visible || client.width() < gutterWidth || client.height() < 36)
             return;
-        const int left = caption.right - button * 4;
-        previous = lvRect(left, caption.top, left + button, caption.bottom);
-        next = lvRect(caption.right - button, caption.top, caption.right, caption.bottom);
-        counter = lvRect(previous.right, caption.top, next.left, caption.bottom);
+        lastSpread = (pageCount - 1) / visible;
+        hitArea = lvRect(client.right - gutterWidth, client.top, client.right, client.bottom);
+        const int center = (hitArea.left + hitArea.right) / 2;
+        track = lvRect(center - 2, client.top + 6, center + 2, client.bottom - 6);
+        const int thumbHeight = std::max(16, track.height() / (lastSpread + 1));
+        const int spread = std::max(0, std::min(lastSpread, page / visible));
+        const int top = track.top + static_cast<int>(static_cast<lInt64>(track.height() - thumbHeight) * spread / lastSpread);
+        thumb = lvRect(center - 5, top, center + 5, top + thumbHeight);
+    }
+
+    // A cursor-based dictionary only exposes its immediate neighbors.
+    Scrollbar(const lvRect &client, bool earlier, bool later)
+        : Scrollbar(client, earlier ? 1 : 0, earlier && later ? 3 : (earlier || later ? 2 : 1), 1) {
+        relative = true;
+    }
+
+    int pageAt(int thumbTop) const {
+        const int travel = track.height() - thumb.height();
+        if (travel <= 0) return 0;
+        const int offset = std::max(0, std::min(travel, thumbTop - track.top));
+        const int spread = static_cast<int>((static_cast<lInt64>(offset) * lastSpread + travel / 2) / travel);
+        return spread * visiblePages;
+    }
+
+    void draw(LVDrawBuf &buf) const {
+        if (hitArea.isEmpty()) return;
+        buf.FillRect(track, 0xaaaaaa);
+        buf.FillRect(thumb, 0x000000);
     }
 };
 struct Entries {
@@ -146,43 +162,8 @@ inline void dropdown(LVDrawBuf &buf,const lvRect &rc) {
     int x=rc.right-24, y=(rc.top+rc.bottom)/2-4;
     for (int row=0;row<8;++row) buf.FillRect(x-8+row,y+row,x+8-row,y+row+1,0);
 }
-inline void pageArrow(LVDrawBuf &buf, lvRect rect, bool down, bool enabled) {
-    rect.shrinkBy(lvRect(4, 6, 4, 6));
-    if (rect.isEmpty()) return;
-    const lUInt32 color = enabled ? 0x000000 : 0xaaaaaa;
-    buf.DrawFrame(rect, color, 1);
-    const int size = std::min(10, std::min(rect.width() / 4, rect.height() / 4));
-    const int x = (rect.left + rect.right) / 2;
-    const int y = (rect.top + rect.bottom - size) / 2;
-    for (int row = 0; row < size; ++row) {
-        const int half = down ? size - row - 1 : row;
-        buf.FillRect(x - half, y + row, x + half + 1, y + row + 1, color);
-    }
-}
-inline void pageCaption(LVDrawBuf &buf, CRRectSkinRef skin, const PageNavigation &navigation,
-                        int size, bool browsingEntries, bool touchSupported) {
-    lvRect row = navigation.counter;
-    const lString32 title = Utf8ToUnicode(browsingEntries ? _("Entries") : _("Definition"));
-    const bool showSwipe = !browsingEntries && touchSupported;
-    const int lines = 1 + (!navigation.position.empty() ? 1 : 0) + (showSwipe ? 1 : 0);
-    const int lineHeight = row.height() / lines;
-    if (lineHeight <= 0) return;
-    row.bottom = row.top + lineHeight;
-    label(buf, skin, row, title, std::min(size, lineHeight), true, true);
-    if (!navigation.position.empty()) {
-        row.top = row.bottom;
-        row.bottom += lineHeight;
-        label(buf, skin, row, navigation.position, std::min(size, lineHeight), false, true);
-    }
-    if (showSwipe) {
-        row.top = row.bottom;
-        row.bottom += lineHeight;
-        label(buf, skin, row, Utf8ToUnicode(_("Swipe ↑↓")), std::min(size - 2, lineHeight), false, true);
-    }
-}
 inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lString32 &caption,int selected,bool active,bool showToolbar,
-                   const PageNavigation &navigation = PageNavigation(), bool showEntries = false,
-                   bool browsingEntries = false, bool touchSupported = false) {
+                   bool showEntries = false) {
     skin->draw(buf,rc);
     Header layout(rc,showToolbar,showEntries);
     const char *labels[]={"",_("Close"),_("Google"),_("Wikipedia"),_("Entries"),_("Pick word"),_("Search")};
@@ -192,12 +173,6 @@ inline void header(LVDrawBuf &buf,CRRectSkinRef skin,const lvRect &rc,const lStr
         if (r.isEmpty()) continue;
         lvRect text(r);
         if (i == 0) {
-            if (!navigation.previous.isEmpty()) {
-                text.right = navigation.previous.left;
-                pageCaption(buf, skin, navigation, std::max(14, size - 9), browsingEntries, touchSupported);
-                pageArrow(buf, navigation.previous, false, navigation.canGoBack);
-                pageArrow(buf, navigation.next, true, navigation.canGoForward);
-            }
             dropdown(buf, text);
             text.right -= 36;
         }

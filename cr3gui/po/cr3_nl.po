@@ -2721,9 +2721,3 @@ msgstr "Taal van het apparaat"
 
 msgid "Could not change the interface language."
 msgstr "De interfacetaal kon niet worden gewijzigd."
-
-msgid "Definition"
-msgstr "Definitie"
-
-msgid "Swipe ↑↓"
-msgstr "Veeg ↑↓"

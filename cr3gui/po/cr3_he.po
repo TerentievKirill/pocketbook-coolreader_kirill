@@ -2692,9 +2692,3 @@ msgstr "לא ניתן לשנות את שפת הממשק."
 
 #~ msgid "Disable"
 #~ msgstr "השבת"
-
-msgid "Definition"
-msgstr "הגדרה"
-
-msgid "Swipe ↑↓"
-msgstr "החליקו ↑↓"
