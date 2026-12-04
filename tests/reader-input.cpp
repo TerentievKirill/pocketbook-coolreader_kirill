@@ -119,7 +119,9 @@ static void checkPageTurns(CRPocketBookWindowManager &wm, LVDocView &view)
            (samples[5] + samples[6]) / 2, samples[10], fullUpdates - startFull,
            softUpdates - startSoft, pointLookups - startLookups);
     CHECK(fullUpdates == startFull + 4 && softUpdates == startSoft + 8);
-    CHECK(pointLookups == startLookups);
+    // The fork checks every short tap for an EPUB hyperlink before acting on
+    // a tap-zone command. Keep exactly one DOM lookup per tap (no duplicates).
+    CHECK(pointLookups == startLookups + 12);
 
     const int before = fullUpdates + softUpdates;
     const int events = pageEvents;
