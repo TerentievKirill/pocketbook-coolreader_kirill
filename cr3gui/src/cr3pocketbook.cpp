@@ -4953,16 +4953,16 @@ static void probeBluetoothKeyConfig()
         return;
     }
 
-    fprintf(report, "PocketBook Bluetooth key configuration probe\\n");
-    fprintf(report, "config=%s\\n", configPath);
+    fprintf(report, "PocketBook Bluetooth key configuration probe\n");
+    fprintf(report, "config=%s\n", configPath);
     FILE *config = fopen(configPath, "rb");
     if (!config) {
-        fprintf(report, "read=FAILED errno=%d\\n", errno);
+        fprintf(report, "read=FAILED errno=%d\n", errno);
         fclose(report);
         return;
     }
 
-    fprintf(report, "read=OK\\n");
+    fprintf(report, "read=OK\n");
     int matches = 0;
     char line[1024];
     while (fgets(line, sizeof(line), config)) {
@@ -4971,12 +4971,12 @@ static void probeBluetoothKeyConfig()
             strncmp(line, "pkey.bt", 7) == 0 ||
             strncmp(line, "gkey.bt", 7) == 0) {
             fputs(line, report);
-            if (!strchr(line, '\\n'))
-                fputc('\\n', report);
+            if (!strchr(line, '\n'))
+                fputc('\n', report);
             ++matches;
         }
     }
-    fprintf(report, "matching_lines=%d\\n", matches);
+    fprintf(report, "matching_lines=%d\n", matches);
     fclose(config);
     fclose(report);
     CRLog::info("Bluetooth config probe: %d mapping lines, report %s", matches, reportPath);
