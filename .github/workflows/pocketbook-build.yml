@@ -34,3 +34,67 @@ jobs:
           name: coolreader-${{ matrix.target }}
           path: dist/*
           if-no-files-found: error
+
+  publish:
+    name: Publish direct-download release
+    # Never publish artifacts built from an untrusted pull request.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified PocketBook packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coolreader-*
+          path: artifacts
+          merge-multiple: false
+      - name: Prepare public release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p release
+          for target in pb632-fw6 pocketbook-armv7-softfp; do
+            packages=(artifacts/coolreader-"${target}"/*.zip)
+            if (( ${#packages[@]} != 1 )); then
+              echo "::error::Expected exactly one ZIP for ${target}, found ${#packages[@]}"
+              exit 1
+            fi
+            cp "${packages[0]}" "release/coolreader-${target}.zip"
+          done
+          (cd release && sha256sum *.zip > SHA256SUMS)
+          version="$(sed -n 's/^set(CR3_RELEASE_VERSION "\([^"]*\)".*/\1/p' cr3gui/CMakeLists.txt | head -n1)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Cannot determine CoolReader version"
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+          echo "FORK_TAG=bookferry-v${version}-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+          cat > release-notes.md <<EOF
+          CoolReader ${version}, custom PocketBook build from the BookFerry fork.
+
+          - Preserves Flibusta EPUB footnotes and the hyperlink-first tap behavior.
+          - Supports Bluetooth page-turn keys using PocketBook's system/config/global.cfg.
+          - Keeps the upstream version number, including upstream update notifications.
+          - Both PocketBook packages passed the ARM build and automated test suite.
+
+          **Install:** download the appropriate ZIP, extract its system/ and applications/
+          folders to the PocketBook's storage root (backup your current files first).
+
+          The \`pocketbook-armv7-softfp\` package is intended for supported ARMv7 devices,
+          including Verse Pro PB634. Physical-reader behavior may depend on firmware.
+          EOF
+      - name: Publish GitHub Release with permanent URLs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$FORK_TAG" release/*.zip release/SHA256SUMS \
+            --target "$GITHUB_SHA" \
+            --title "CoolReader $VERSION — BookFerry fork (build $GITHUB_RUN_NUMBER)" \
+            --notes-file release-notes.md \
+            --latest
