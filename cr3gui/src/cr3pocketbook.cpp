@@ -5,6 +5,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <cctype>
+#include <cerrno>
+#include <map>
+#include <string>
 #include <functional>
 #include <utility>
 #include <crengine.h>
@@ -4938,6 +4942,82 @@ protected:
     }
 };
 
+#ifdef POCKETBOOK_FW6
+// InkView 6.5+ sends Linux input scan codes for Bluetooth/USB keyboards.
+// The SDK bundled with some targets predates these event names.
+static const int PB_EVT_KEYPRESS_EXT = 40;
+static const int PB_EVT_KEYRELEASE_EXT = 41;
+static const int PB_EVT_KEYREPEAT_EXT = 42;
+static std::map<int, std::pair<int, int> > bluetoothKeyCommands;
+
+static std::string trimBluetoothValue(const std::string &value)
+{
+    const size_t start = value.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos)
+        return "";
+    const size_t end = value.find_last_not_of(" \t\r\n");
+    return value.substr(start, end - start + 1);
+}
+
+static void loadBluetoothKeyCommands()
+{
+    bluetoothKeyCommands.clear();
+    FILE *config = fopen(GLOBALCONFIGFILE, "rb");
+    if (!config) {
+        CRLog::error("Bluetooth keys: cannot read %s (errno %d)", GLOBALCONFIGFILE, errno);
+        return;
+    }
+
+    std::map<int, int> scanCodes;
+    std::map<int, std::string> readingActions;
+    char buffer[1024];
+    while (fgets(buffer, sizeof(buffer), config)) {
+        const std::string line(buffer);
+        const size_t eq = line.find('=');
+        if (eq == std::string::npos)
+            continue;
+        const std::string key = trimBluetoothValue(line.substr(0, eq));
+        const std::string value = trimBluetoothValue(line.substr(eq + 1));
+        int slot = 0;
+        char tail = '\0';
+        if (sscanf(key.c_str(), "btkeys.bt%d.scanCode%c", &slot, &tail) == 1 &&
+            slot > 0 && slot <= 32) {
+            char *end = NULL;
+            const long code = strtol(value.c_str(), &end, 10);
+            if (end != value.c_str() && *end == '\0' && code > 0 && code < 768)
+                scanCodes[slot] = static_cast<int>(code);
+        } else if (sscanf(key.c_str(), "tkey.bt%d.0%c", &slot, &tail) == 1 &&
+                   slot > 0 && slot <= 32) {
+            readingActions[slot] = value;
+        }
+    }
+    fclose(config);
+
+    for (std::map<int, int>::const_iterator it = scanCodes.begin(); it != scanCodes.end(); ++it) {
+        int command = -1;
+        int param = 0;
+        const std::string &action = readingActions[it->first];
+        if (!action.empty()) {
+            for (unsigned i = 0; i < sizeof(pbActions) / sizeof(pbActions[0]); ++i) {
+                if (action == pbActions[i].pbAction) {
+                    command = pbActions[i].commandId;
+                    param = pbActions[i].commandParam;
+                    break;
+                }
+            }
+        } else if (it->second == 108) { // Linux KEY_DOWN
+            command = DCMD_PAGEDOWN;
+        } else if (it->second == 103) { // Linux KEY_UP
+            command = DCMD_PAGEUP;
+        }
+        if (command != -1 && command != GCMD_PASS_TO_PARENT)
+            bluetoothKeyCommands[it->second] = std::make_pair(command, param);
+    }
+    CRLog::info("Bluetooth keys: loaded %d mappings from %s",
+                static_cast<int>(bluetoothKeyCommands.size()), GLOBALCONFIGFILE);
+}
+#endif
+
 static void loadPocketBookKeyMaps(CRGUIWindowManager & winman)
 {
     CRGUIAcceleratorTable pbTable;
@@ -5395,6 +5475,9 @@ int InitDoc(const char *exename, char *fileName)
             return 0;
         }
         loadPocketBookKeyMaps(*wm);
+#ifdef POCKETBOOK_FW6
+        loadBluetoothKeyCommands();
+#endif
         {
             LVPerfScope timing("startup.hyphenation");
             HyphMan::initDictionaries(lString32(USERDATA"/share/cr3/hyph/"), true,
@@ -5522,6 +5605,14 @@ const char * getEventName(int evt)
         return "EVT_KEYRELEASE";
     case EVT_KEYREPEAT:
         return "EVT_KEYREPEAT";
+#ifdef POCKETBOOK_FW6
+    case PB_EVT_KEYPRESS_EXT:
+        return "EVT_KEYPRESS_EXT";
+    case PB_EVT_KEYRELEASE_EXT:
+        return "EVT_KEYRELEASE_EXT";
+    case PB_EVT_KEYREPEAT_EXT:
+        return "EVT_KEYREPEAT_EXT";
+#endif
     case EVT_POINTERUP:
         return "EVT_POINTERUP";
     case EVT_POINTERDOWN:
@@ -6174,12 +6265,19 @@ int main_handler(int type, int par1, int par2)
         case EVT_ORIENTATION:
         case EVT_POINTERUP:
         case EVT_KEYRELEASE:
+#ifdef POCKETBOOK_FW6
+        case PB_EVT_KEYRELEASE_EXT:
+#endif
             exitStandByMode();
             return 0;
 
         // Ignored events
         case EVT_KEYPRESS:
         case EVT_KEYREPEAT:
+#ifdef POCKETBOOK_FW6
+        case PB_EVT_KEYPRESS_EXT:
+        case PB_EVT_KEYREPEAT_EXT:
+#endif
         case EVT_POINTERDOWN:
         case EVT_POINTERMOVE:
         case EVT_POINTERLONG:
@@ -6318,6 +6416,29 @@ int main_handler(int type, int par1, int par2)
         CRPocketBookDocView::instance->onAutoRotation(par1);
         restartStandByTimer();
         break;
+#ifdef POCKETBOOK_FW6
+    case PB_EVT_KEYPRESS_EXT: {
+        // Apply the same PocketBook reading action as its configured BT key.
+        // Never turn pages while a menu or the onscreen keyboard is active.
+        const std::map<int, std::pair<int, int> >::const_iterator match =
+            bluetoothKeyCommands.find(par1);
+        if (match != bluetoothKeyCommands.end() && main_win &&
+            CRPocketBookWindowManager::instance->getTopVisibleWindow() == main_win &&
+            !CRPocketBookScreen::instance->isKeyboardOpen()) {
+            CRPocketBookWindowManager::instance->postCommand(match->second.first,
+                                                             match->second.second);
+            process_events = true;
+            restartStandByTimer();
+            ret = 1;
+        }
+        break;
+    }
+    case PB_EVT_KEYRELEASE_EXT:
+    case PB_EVT_KEYREPEAT_EXT:
+        // One page per keypress; ignore the corresponding release/repeats.
+        ret = bluetoothKeyCommands.count(par1) ? 1 : 0;
+        break;
+#endif
     case EVT_KEYPRESS:
         if (par1 == KEY_POWER) {
             return 0;
