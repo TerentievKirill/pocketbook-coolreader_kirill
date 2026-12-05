@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <cerrno>
+#include <cstdio>
 #include <functional>
 #include <utility>
 #include <crengine.h>
@@ -4938,6 +4940,48 @@ protected:
     }
 };
 
+// Temporary on-device probe for PocketBook Bluetooth key configuration.
+// Never edits global.cfg. Writes only Bluetooth-related assignments in a
+// plain text report at the visible root of the reader's USB storage.
+static void probeBluetoothKeyConfig()
+{
+    const char *configPath = GLOBALCONFIGFILE;
+    const char *reportPath = USERDATA "/bookferry-btkeys-probe.txt";
+    FILE *report = fopen(reportPath, "wb");
+    if (!report) {
+        CRLog::error("Bluetooth config probe: cannot create %s (errno=%d)", reportPath, errno);
+        return;
+    }
+
+    fprintf(report, "PocketBook Bluetooth key configuration probe\\n");
+    fprintf(report, "config=%s\\n", configPath);
+    FILE *config = fopen(configPath, "rb");
+    if (!config) {
+        fprintf(report, "read=FAILED errno=%d\\n", errno);
+        fclose(report);
+        return;
+    }
+
+    fprintf(report, "read=OK\\n");
+    int matches = 0;
+    char line[1024];
+    while (fgets(line, sizeof(line), config)) {
+        if (strncmp(line, "btkeys.", 7) == 0 ||
+            strncmp(line, "tkey.bt", 7) == 0 ||
+            strncmp(line, "pkey.bt", 7) == 0 ||
+            strncmp(line, "gkey.bt", 7) == 0) {
+            fputs(line, report);
+            if (!strchr(line, '\\n'))
+                fputc('\\n', report);
+            ++matches;
+        }
+    }
+    fprintf(report, "matching_lines=%d\\n", matches);
+    fclose(config);
+    fclose(report);
+    CRLog::info("Bluetooth config probe: %d mapping lines, report %s", matches, reportPath);
+}
+
 static void loadPocketBookKeyMaps(CRGUIWindowManager & winman)
 {
     CRGUIAcceleratorTable pbTable;
@@ -5395,6 +5439,7 @@ int InitDoc(const char *exename, char *fileName)
             return 0;
         }
         loadPocketBookKeyMaps(*wm);
+        probeBluetoothKeyConfig();
         {
             LVPerfScope timing("startup.hyphenation");
             HyphMan::initDictionaries(lString32(USERDATA"/share/cr3/hyph/"), true,
