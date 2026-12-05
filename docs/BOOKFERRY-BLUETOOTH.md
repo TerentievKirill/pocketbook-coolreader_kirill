@@ -1,4 +1,4 @@
-# CoolReader 10.0.12 — Bluetooth keyboard buttons (BookFerry fork)
+# BookFerry fork — Bluetooth keyboard support on CoolReader 1.0.12
 
 - Read Bluetooth button scan codes and reading actions from PocketBook's `system/config/global.cfg` without changing the file.
 - Handle InkView extended key events for configured Bluetooth/USB keyboard buttons.
